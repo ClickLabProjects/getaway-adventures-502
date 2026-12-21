@@ -1,121 +1,122 @@
 # Módulos
 
-Ronda 1b · 2026-11-24. El conjunto de módulos sigue siendo `[PROPUESTA]` hasta que el dueño confirme el alcance (P-16).
+Ronda 2 · 2026-12-21. El conjunto de módulos sigue siendo `[PROPUESTA]` hasta que el dueño confirme el alcance (P-16).
 
-**Cambio de plataforma (D-13 a D-22):** el sitio y el panel dejan de hablar directo con Supabase y pasan a hablar con
-una **API propia** (NestJS) sobre PostgreSQL, en AWS Lightsail. Login del panel con Cognito, correos con SES, imágenes
-en S3, sitio en S3 + CloudFront con dominio propio. **No se lanza la versión actual** (D-18): todo lo de Fase 1 se
-construye sobre la plataforma nueva. Por eso el estado "existe" ahora significa "existe en el sitio actual y hay que
-llevarlo a la API".
+**Plataforma (D-13 a D-22):** el sitio y el panel hablan con una **API propia** (NestJS) sobre PostgreSQL en AWS
+Lightsail; login del panel con Cognito, correos con SES, imágenes en S3, sitio en S3 + CloudFront. **No se lanza la
+versión actual** (D-18). "Existe" significa "existe en el sitio actual y hay que llevarlo a la API".
+
+**Cambios de la ronda 2 (respuestas de la agencia, D-40 a D-66):** el catálogo recibe datos reales (`tours.md`) y dos
+salidas el mismo día en Pueblos ATV; Reservas incorpora el flujo "la agencia confirma el cupo y luego cobra el anticipo",
+el plazo de 3 h y la política de 48 h; Pagos pasa a ser imprescindible en Fase 1 (hay anticipo) y la agencia pide
+**pago con tarjeta en el sitio** (fase por decidir, P-11); Promociones agrega la cortesía manual y el tope del 50 %.
+El detalle de qué cambia en lo ya construido está en `impacto-ronda-2.md`.
 
 | Código | Módulo | Estado | Fase principal | Historias |
 |---|---|---|---|---|
-| CAT | Catálogo de tours y salidas | existe (pasar a la API) | 1 | `historias/catalogo.md` |
-| RES | Reservas | parcial (reglas clave ya en la base nueva) | 1 | `historias/reservas.md` |
-| PAG | Pagos y anticipos | nuevo | 1 (registro manual) · 2 (en línea) | `historias/pagos.md` |
-| NOT | Notificaciones y comprobantes | nuevo | 1 | `historias/notificaciones.md` |
-| CTA | Cuentas e inicio de sesión | parcial (roles ya en la base nueva) | 1 (panel con Cognito) · 2 (usuarios del panel, "Mi reserva") · 3 (clientes) | `historias/cuentas.md` |
+| CAT | Catálogo de tours y salidas | existe (pasar a la API) · falta hora por salida | 1 | `historias/catalogo.md` |
+| RES | Reservas | parcial (reglas clave ya en la base nueva) | 1 · 2 | `historias/reservas.md` |
+| PAG | Pagos y anticipos | nuevo | 1 (registro manual del anticipo) · 2 (tarjeta en el sitio, salvo que P-11 lo suba) | `historias/pagos.md` |
+| NOT | Notificaciones y comprobantes | nuevo | 1 · 2 | `historias/notificaciones.md` |
+| CTA | Cuentas e inicio de sesión | parcial (roles ya en la base nueva) | 1 · 2 · 3 | `historias/cuentas.md` |
 | OPE | Panel de operación | parcial | 1 · 2 · 3 | `historias/operacion.md` |
 | DSH | Dashboard | existe (pasar a la API) | 1 · 2 | `historias/dashboard.md` |
-| PRO | Promociones | existe (corrección de alcance ya en la base) | 1 · 2 | `historias/promociones.md` |
+| PRO | Promociones | existe (alcance corregido en la base) | 1 · 2 | `historias/promociones.md` |
 | CLI | Clientes y marketing | parcial (consentimiento ya en la base) | 1 · 2 | `historias/clientes.md` |
-| POL | Contenido y políticas | nuevo | 1 | `historias/politicas.md` |
+| POL | Contenido y políticas | nuevo | 1 · 2 | `historias/politicas.md` |
 | RSN | Reseñas y fidelización | nuevo | 3 | `historias/resenas.md` |
 
-Módulos con trabajo en cada fase: **Fase 1: 10** (todos menos RSN; PAG y CTA en su parte mínima) ·
-**Fase 2: 10** (ampliaciones; lo nuevo es pago en línea, usuarios del panel, "Mi reserva" y valores editables) ·
-**Fase 3: 4** (CTA cuentas de cliente, OPE vista del guía, PRO privadas por cliente, RSN).
+Módulos con trabajo en cada fase: **Fase 1: 10** (todos menos RSN) · **Fase 2: 10** (lo nuevo: pago con tarjeta,
+"Mi reserva", recordatorio, asistencia, usuarios del panel, valores editables) · **Fase 3: 4** (CTA cuentas de cliente,
+OPE vista del guía, PRO privadas por cliente, RSN).
 
 ---
 
 ## CAT · Catálogo de tours y salidas
-- **Objetivo:** mostrar cada tour con fotos, qué incluye, horario, punto de salida, precio y fechas con cupo, en EN/ES.
-- **Roles:** visitante (ve), admin y dueño (crean, editan, dan de baja, abren y cierran fechas).
-- **Estado:** existe `[ACTUAL]` (7 tours, salidas diarias, precio especial, mapa, fotos, bilingüe). En la base nueva ya
-  están la hora de salida y las horas de corte por tour, el cupo que no baja de lo vendido y la hora de Guatemala `[DECIDIDO]`.
-- **Falta:** leer el catálogo desde la API; fotos en S3; enlaces directos `/tour/...` con vista previa en WhatsApp (D-21);
-  pantalla para hora de salida y corte por tour; tarifa de acompañante en ATV y cupo por vehículo (D-34, P-3); punto de
-  encuentro; error de red distinto de "no existe".
-- **Depende de:** POL (textos por tour), plataforma (API, S3).
-- **Fase:** 1; 2 (tours privados, información práctica).
+- **Objetivo:** mostrar cada tour con fotos, qué incluye, hora de salida, punto de encuentro, precio y fechas con cupo, en EN/ES.
+- **Roles:** visitante (ve), dueño y administrador (crean, editan, dan de baja), personal (abre y cierra fechas, cupo).
+- **Estado:** existe `[ACTUAL]`. En la base nueva: hora de salida y horas de corte por tour, cupo que no baja de lo
+  vendido, hora de Guatemala `[DECIDIDO]`. Datos de la agencia en `tours.md` `[DECIDIDO]` (D-45 a D-50).
+- **Falta:** leer desde la API; cargar los datos reales (Offroad Q2,250, 7:00 am, lunes a jueves; cupos 40 y 30; cierres);
+  **dos salidas el mismo día** para Pueblos ATV (P-A10); cierre a hora fija del día anterior (P-A12); tarifa de
+  acompañante y cupo en cuatrimotos (D-34, D-48); punto de encuentro en la oficina con mapa (D-50); vista previa en WhatsApp (D-21).
+- **Depende de:** POL (textos), plataforma (API, S3). **Bloqueado en parte por:** A-6, A-7, A-9 c.
+- **Fase:** 1; 2 (tours privados, días de operación guardados por tour, precio en USD si A-6 lo pide).
 
 ## RES · Reservas
-- **Objetivo:** que el turista aparte su lugar y la agencia gestione la reserva de principio a fin.
-- **Roles:** visitante (crea), personal/admin/dueño (gestionan), sistema (vence pendientes).
-- **Estado:** parcial. Sitio actual: crea con cupo, código GA-XXXXXX, promo y consentimiento; el panel cambia estado y
-  exporta CSV `[ACTUAL]`. Base nueva: cupo protegido, estado `vencida` con plazo, corte por tour, protección contra
-  duplicados, límites configurables `[DECIDIDO]`.
-- **Falta:** crear la reserva a través de la API con Turnstile y los límites; cambiar fecha o personas; cancelar con
-  motivo; cancelación masiva; historial de cambios; aceptación de políticas.
-- **Depende de:** CAT, NOT, POL, PAG.
+- **Objetivo:** que el turista aparte su lugar y la agencia lo confirme, lo cobre y lo gestione de principio a fin.
+- **Roles:** visitante (crea), personal/administrador/dueño (confirman y gestionan), sistema (libera pendientes a las 3 h).
+- **Estado:** parcial. Base nueva: cupo protegido, `vencida` con plazo, corte por tour, duplicados, límites
+  configurables, tope de cupo retenido `[DECIDIDO]`; la API ya crea reservas con esos límites.
+- **Falta:** cargar los valores de la agencia (5 personas, 3 h); confirmar cupo → pedir anticipo (D-43); elegir horario
+  (D-49); conductor y acompañante (D-48); casilla de factura (D-53); cambiar fecha manteniendo precio y descuento (D-55,
+  D-60); cancelar con motivo (D-56) y monto a reembolsar según la política (D-54); historial; reserva desde el panel.
+- **Depende de:** CAT, NOT, POL, PAG. **Bloqueado en parte por:** A-1, A-2, A-3, A-4, A-5.
 - **Fase:** 1; 2 ("Mi reserva" por enlace al correo).
 
 ## PAG · Pagos y anticipos
-- **Objetivo:** saber cuánto debe cada reserva, cuánto pagó, cómo y cuándo; más adelante, cobrar en línea.
-- **Roles:** personal (registra pagos), admin/dueño (reembolsos y correcciones), turista (ve su saldo; paga en línea en F2).
-- **Estado:** nuevo. Hoy solo existe el estado `pagada` sin monto, método ni fecha `[ACTUAL]`. Modelo decidido: pagos
-  que solo se agregan, con moneda y tipo de cambio (D-33).
-- **Fase:** 1 = registrar pagos manuales y anticipo; 2 = pago en línea (depende de P-11 y P-19).
-- **Depende de:** RES, POL (forma de pago, P-2), NOT.
+- **Objetivo:** saber cuánto debe cada reserva, cuánto pagó, cómo y cuándo; cobrar el anticipo con tarjeta desde el sitio.
+- **Roles:** personal (registra pagos), dueño/administrador (reembolsos, correcciones), turista (paga anticipo con tarjeta, F2).
+- **Estado:** nuevo. Hoy solo existe el estado `pagada`, sin monto ni método `[ACTUAL]`. Modelo decidido (D-33).
+  **La agencia pide anticipo** (D-51) que se cobra después de confirmar el cupo (D-43), y **quiere pago con tarjeta en
+  el sitio** (D-52).
+- **Fase:** 1 = registrar anticipo y saldo a mano (efectivo Q/USD, transferencia, depósito, tarjeta en oficina, enlace),
+  mostrar el anticipo en sitio y correos; 2 = enlace de pago del anticipo con tarjeta al confirmar (recomendado como
+  primera entrega de la Fase 2; sube a Fase 1 si el dueño lo decide, P-11, A-8).
+- **Depende de:** RES, POL, NOT; proveedor de cobros y contrato de la agencia (A-8).
 
 ## NOT · Notificaciones y comprobantes
-- **Objetivo:** que nadie dependa de abrir el panel: aviso inmediato al operador y comprobante al turista.
-- **Roles:** sistema (envía), admin/dueño (definen destinatarios), turista y personal (reciben).
-- **Estado:** nuevo. Hoy no hay ningún aviso `[ACTUAL]`.
-- **Decidido:** envío por correo con SES, con cola y reintentos (D-17, D-32). **WhatsApp automático no entra en Fase 1**:
-  el aviso al operador llega por correo y el personal escribe al turista por WhatsApp a mano (botón de un clic, H-OPE-4).
-- **Fase:** 1 = aviso al operador por correo, comprobante al turista en su idioma, confirmación que sobrevive a la
-  recarga; 2 = recordatorio, aviso de cambio/cancelación/vencimiento, resumen diario, enlace de "Mi reserva".
-- **Depende de:** RES, POL; dominio y remitente de la agencia (P-9).
+- **Objetivo:** que nadie dependa de abrir el panel: aviso inmediato al operador, comprobante y confirmación al turista.
+- **Roles:** sistema (envía), dueño (define destinatarios), turista y personal (reciben).
+- **Estado:** nuevo. Decidido: correo con SES, cola y reintentos (D-17, D-32); avisos al correo principal de la agencia
+  y comprobante desde reservas@ de su dominio (D-57). **Con 3 h para confirmar, el aviso inmediato es crítico.**
+- **Fase:** 1 = aviso al operador, comprobante "pendiente" y correo "tu lugar está confirmado, paga el anticipo"
+  (sube a "debe" por D-43); 2 = recordatorio (primera mejora, D-66), avisos de cambio y vencimiento, resumen diario.
+- **Depende de:** RES, POL. **Bloqueado por:** A-9 a, b (correo y dominio).
 
 ## CTA · Cuentas e inicio de sesión
 - **Objetivo:** que cada persona entre con el nivel de acceso que le corresponde.
-- **Estado:** parcial. Sitio actual: login de administradores con correo y contraseña `[ACTUAL]`. Decidido: Cognito,
-  sin registro público, segundo factor obligatorio; la base ya guarda el rol de cada persona (dueño, admin, personal,
-  guía) y si está activa (D-16, D-37).
-- **Fase:** 1 = login del panel con Cognito y segundo factor, recuperar contraseña, alta de usuarios hecha por el equipo
-  técnico; 2 = permisos distintos por rol y pantalla para que el dueño administre usuarios (suben a Fase 1 si P-17 dice
-  que hay empleados desde el inicio), "Mi reserva" por enlace al correo (D-35); 3 = cuentas de cliente.
-- **Depende de:** plataforma (Cognito), RES, CLI.
+- **Estado:** parcial. Decidido: Cognito, sin registro público, segundo factor (D-16, D-37); permisos por rol (D-63).
+- **Fase:** 1 = login del panel, recuperar contraseña, alta por el equipo técnico; permisos por rol **si hay empleados**
+  (A-9 f); 2 = pantalla de usuarios para el dueño, "Mi reserva" (D-35); 3 = cuentas de cliente.
 
 ## OPE · Panel de operación
-- **Objetivo:** el trabajo diario: qué sale hoy y mañana, quién va, quién no ha pagado.
-- **Roles:** personal, admin, dueño; guía (F3).
-- **Estado:** parcial — pestañas Reservaciones y Tours y salidas `[ACTUAL]`. El panel pasa a hablar con la API, con
-  páginas de resultados (sin límite de 1000 filas) (D-22).
-- **Falta:** lista de viajeros por salida, pendientes por vencer, asistencia y no-show (F2), editar valores del negocio
-  (F2, H-OPE-9), vista del guía (F3).
+- **Objetivo:** el trabajo diario: qué vence pronto, qué sale hoy y mañana, quién va, quién no ha pagado el anticipo.
+- **Roles:** personal, administrador, dueño; guía (F3).
+- **Estado:** parcial `[ACTUAL]`. Páginas de resultados en el servidor (D-22).
+- **Falta:** vista "Por confirmar" ordenada por vencimiento (sube a "debe" por las 3 h), vista "Esperando anticipo",
+  lista de viajeros por salida y hora, plantilla de WhatsApp con el anticipo; asistencia (F2); valores editables (F2); guía (F3).
 - **Fase:** 1 · 2 · 3.
 
 ## DSH · Dashboard
-- **Objetivo:** ventas, cobrado, por cobrar, ocupación y promociones de un vistazo.
-- **Estado:** existe `[ACTUAL]`. Las cifras pasan a calcularse en el servidor (D-22), así que son correctas con cualquier volumen.
-- **Falta:** "por cobrar" sin viajes pasados; cobrado basado en pagos reales (PAG).
-- **Fase:** 1 (pasar a la API y correcciones); 2 (no-show, origen del cliente, idioma, exportar).
+- **Objetivo:** ventas, cobrado, anticipos por cobrar, ocupación y promociones de un vistazo.
+- **Estado:** existe `[ACTUAL]`; cifras en el servidor (D-22). El personal solo ve ocupación (D-63).
+- **Falta:** "cobrado" desde los pagos reales; anticipos por cobrar; cortesías aparte.
+- **Fase:** 1; 2 (no-show, origen, idioma).
 
 ## PRO · Promociones
-- **Objetivo:** atraer reservas con descuentos visibles en la portada o por código.
-- **Estado:** existe `[ACTUAL]`. En la base nueva cada promo vale para un tour o "para todos" a propósito, y se desactiva
-  si se borra su tour `[DECIDIDO]` (D-29).
-- **Falta:** casilla "para todos los tours" en el panel; aplicar el código aunque no se pulse "Apply"; confirmar
-  descuentos de 100 %; revisar y reactivar las promociones globales que quedaron pausadas (P-24).
+- **Objetivo:** atraer reservas con descuentos visibles o por código; regalar cortesías controladas.
+- **Estado:** existe `[ACTUAL]`; alcance por tour o "todos" en la base (D-29). **La agencia no tiene promociones al
+  lanzar** (D-58): no se carga ninguna.
+- **Falta:** tope del 50 % para códigos (hoy se permite 100 %, D-59); cortesía del 100 % aplicada por el personal a una
+  reserva (H-PRO-8, P-31, P-A15); aplicar el código sin "Apply"; portada sin promociones.
 - **Fase:** 1; 2 (privadas, límite de usos, monto fijo).
 
 ## CLI · Clientes y marketing
 - **Objetivo:** base de clientes para volver a venderles, con consentimiento válido.
-- **Estado:** parcial `[ACTUAL]` (base por correo, segmentos, mensajes, exportación). En la base nueva el consentimiento
-  es un historial y vale la última decisión `[DECIDIDO]` (D-30).
-- **Falta:** enlace para darse de baja, marcar baja desde el panel, anonimizar a petición, CSV seguro.
-- **Fase:** 1 (baja, anonimizar); 2 (envíos desde el sistema, segmentos guardados).
+- **Estado:** parcial `[ACTUAL]`. Consentimiento como historial y bajas que solo revierte el personal (D-30, D-38, D-62).
+  Conservar 5 años y 3 años; confirmación por correo (D-61). No se migran clientes (D-44).
+- **Falta:** confirmación por correo, baja con un clic, anonimizar a petición, exportación solo para dueños.
+- **Fase:** 1; 2 (envíos desde el sistema, limpieza automática a 3 y 5 años).
 
 ## POL · Contenido y políticas
-- **Objetivo:** que el turista sepa, antes de reservar, cómo paga, qué pasa si cancela, dónde se encuentra con el guía y cómo se usan sus datos.
-- **Estado:** nuevo. **El contenido lo redacta o aprueba la agencia** (P-1, P-2, P-10, P-14, P-20). Las políticas
-  tienen versiones y cada reserva guarda la que aceptó (D-36).
-- **Fase:** 1 (cancelación, forma de pago, punto de encuentro, privacidad, términos; aceptación al reservar);
-  2 (editar desde el panel, qué llevar, preguntas frecuentes).
-- **Depende de:** nada técnico; bloquea RES, NOT y PAG.
+- **Objetivo:** que el turista sepa antes de reservar cómo paga, qué pasa si cancela, dónde se presenta y cómo se usan sus datos.
+- **Estado:** nuevo. El equipo redacta en ES/EN y la agencia aprueba (D-64). Políticas con versiones (D-36).
+  Contenido decidido: cancelación con 48 h y reglas de clima (D-54), anticipo después de confirmar (D-43, D-51),
+  oficina 15 min antes (D-50), plazos de datos (D-61).
+- **Fase:** 1 (cancelación, pago, punto de encuentro, privacidad, términos); 2 (editar desde el panel, qué llevar, FAQ).
+- **Bloqueado en parte por:** A-1, A-4, A-9 c, d, e.
 
 ## RSN · Reseñas y fidelización
-- **Objetivo:** pedir reseña después del tour, mostrarlas y premiar al cliente que vuelve.
+- **Objetivo:** pedir reseña en Google y TripAdvisor después del tour (D-65), mostrarlas y premiar al que vuelve.
 - **Estado:** nuevo. **Fase:** 3. **Depende de:** NOT, CLI, OPE (asistencia).

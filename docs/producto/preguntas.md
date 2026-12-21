@@ -1,179 +1,100 @@
 # Preguntas abiertas
 
-Ronda 1b · 2026-11-24. Al responder basta con "P-n: sí / no / otro valor". Las respuestas pasan a `decisiones.md`.
-Las preguntas para la agencia están redactadas para ella en `cuestionario-cliente.md` (cada pregunta lleva su P-n).
+Ronda 2 · 2026-12-21. Al responder basta con "P-n: sí / no / otro valor". Las respuestas pasan a `decisiones.md`.
 
-**Cambios desde la ronda 1:** las preguntas al arquitecto P-A1..A9 quedaron resueltas (ver al final y D-20..D-37).
-P-13 cambia: los respaldos ya están resueltos con la base administrada de Lightsail. P-4, P-5 y P-6 dejan de bloquear
-el desarrollo porque los valores son parametrizables (D-28), pero la agencia debe confirmarlos antes del lanzamiento.
-Se agregan P-17 a la agencia, P-18 a P-24 y P-A10, P-A11. Ronda 1c (2026-11-24): se agregan P-25 a P-28 para la agencia.
+**Cambios desde la ronda 1b:** la agencia respondió el cuestionario el 2026-12-18. Quedaron resueltas (expresamente o
+por defecto) P-12, P-15, P-18, P-20, P-21, P-22, P-24, P-25, P-26 y P-28 (ver D-40 a D-66). Las demás preguntas a la
+agencia se resolvieron **en parte** y lo que falta se convirtió en **9 aclaraciones** (`aclaraciones-ronda-2.md`,
+A-1 a A-9), que reemplazan a P-1..P-10, P-14, P-17, P-19 y P-27. Se agregan P-29 a P-31 y P-A12 a P-A19.
 
 ## Las 5 más urgentes (bloquean la Fase 1)
-1. **P-1 · Política de cancelación** (agencia): sin ella no se puede mostrar en la reserva ni en el comprobante.
-2. **P-2 · Forma de pago y anticipo** (agencia): qué métodos aceptan, si piden anticipo y de cuánto, y si cobran en USD.
-3. **P-3 · Acompañante en ATV** (agencia): precio del copiloto en cada tour ATV y si el cupo se cuenta en cuatrimotos o en personas.
-4. **P-9 · Avisos, dominio y correo** (agencia): a qué correo llega cada reserva nueva, qué dominio usa el sitio y desde qué dirección sale el comprobante.
-5. **P-6 · Hora de salida y corte de cada tour** (agencia): la base ya lo soporta; falta el dato real por tour (y si Pueblos ATV tiene dos salidas al día).
+1. **A-1 · Anticipo 25 % o 30 %** (agencia): la agencia escribió los dos números; sin él no hay comprobante ni texto de pago.
+2. **A-4 · Cuánto se devuelve si cancela el turista** (agencia): el límite de 48 h está decidido, pero no qué se devuelve antes y después.
+3. **A-9 · Datos para publicar** (agencia): correo de avisos, dominio, dirección de la oficina, razón social y NIT, cuenta bancaria y personas del panel. Sin el correo y el dominio no hay avisos (bloqueante 3 del informe).
+4. **A-2 · "3 horas" de noche y plazo para pagar el anticipo** (agencia) + **P-A13** (arquitecto): define el modelo de estados de la reserva.
+5. **P-11 · Pago con tarjeta en el sitio: ¿en qué fase y está en lo vendido?** (dueño): la agencia lo pidió (D-52); es el mayor cambio de alcance.
+
+Siguen de cerca: A-7 (precio del acompañante en Pacaya ATV y cierre de los ATV) y A-3 (4 o 5 personas por reserva).
 
 ---
 
 ## Para el cliente (la agencia)
 
-**P-1 · Política de cancelación**
-- Por qué importa: es lo primero que busca un turista extranjero; sin ella hay disputas y reembolsos a criterio.
-- Bloquea: H-POL-1, H-RES-8, H-RES-11, H-RES-16, H-NOT-2, R27.
-- Recomendación: la de R27 (más de 72 h: reembolso total; 72-24 h: cambio de fecha o 50 %; menos de 24 h o no se presenta: sin reembolso; si la agencia cancela por clima o volcán: cambio o reembolso total). ¿Excepciones por tour (Semuc, Acatenango 4x4)?
+Las preguntas vigentes para la agencia están redactadas para ella en **`aclaraciones-ronda-2.md`**:
 
-**P-2 · Forma de pago, anticipo y moneda**
-- Por qué importa: hoy el sitio dice "no se te cobra ahora" sin explicar cómo se paga; sin anticipo, los no-shows bloquean cupo.
-- Bloquea: H-POL-2, H-PAG-1..3, R31–R34, H-DSH-3.
-- Recomendación: anticipo del 30 % para confirmar (transferencia, depósito o enlace de pago); saldo en efectivo o tarjeta antes de salir. Aceptar USD con tipo de cambio del día fijado por la agencia. ¿Recargo con tarjeta?
+| Aclaración | Reemplaza | Tema | Bloquea |
+|---|---|---|---|
+| A-1 | P-2, P-7 | Anticipo 25 % o 30 % | R32, H-PAG-1, H-POL-2, H-NOT-2 |
+| A-2 | P-5, P-7 | 3 h de noche; plazo para pagar el anticipo tras confirmar | R21, R21b, H-RES-4, H-RES-18 |
+| A-3 | P-4, P-27 | ¿4 o 5 personas por reserva? ¿tope de pendientes por salida? | R9, R10b |
+| A-4 | P-1 | Reembolso cuando cancela el turista; desde cuándo se cuentan las 48 h | R27, H-POL-1, H-RES-11 |
+| A-5 | P-8 | Recargo por cambio de fecha tardío; cambios gratis | R25, H-RES-10 |
+| A-6 | P-6 | Offroad 4x4: precio en USD, cupo 30, hora de regreso | R12b, `tours.md` |
+| A-7 | P-3, P-6, P-14 | ATV: acompañante de Pacaya, cierre "un día antes", edad, punto de Pacaya | R2, R14, H-RES-9, H-CAT-5 |
+| A-8 | P-19 | Pago con tarjeta: cuándo, proveedor, comisión | R30, R34b, H-PAG-6, H-PAG-7 |
+| A-9 | P-9, P-10, P-14, P-17 | Correo de avisos, dominio, oficina, datos legales, cuenta bancaria, personas del panel | H-NOT-1, H-NOT-2, H-POL-3, H-CAT-4, H-CTA-1 |
 
-**P-3 · Acompañante en ATV**
-- Por qué importa: el sitio cobra "por persona", pero los textos dicen "copiloto paga extra" (Pacaya) y "copiloto paga 50 %" (Pueblos). Un turista con pareja ve un total que no es el real.
-- Bloquea: H-RES-9, H-CAT-5, R14.
-- Recomendación: precio por conductor + precio de acompañante (Pueblos: Q300); máximo un acompañante por cuatrimoto; cupo contado en cuatrimotos. Falta el precio de Pacaya y la edad mínima del acompañante (la arquitectura admite cupo en personas o en vehículos, D-34).
+Otras preguntas a la agencia (no urgentes, no van en las aclaraciones):
 
-**P-4 · Máximo de personas por reserva en línea y pendientes por persona**
-- Por qué importa: evita que una sola reserva falsa llene una salida (bloqueante 1). Ya es parametrizable (D-28).
-- Bloquea: confirmar valores de R9 y R10 antes del lanzamiento (no bloquea desarrollo).
-- Recomendación: 10 personas por reserva en línea (grupos más grandes por WhatsApp); 2 reservas sin confirmar a la vez por correo o teléfono.
-
-**P-5 · Vencimiento de pendientes**
-- Por qué importa: sin vencimiento, una reserva sin respuesta ocupa lugar para siempre. Ya es parametrizable (D-28).
-- Bloquea: confirmar valor de R21.
-- Recomendación: 24 horas. Si se aprueba anticipo, que venza si no llega el anticipo en ese plazo.
-
-**P-6 · Hora de salida y horas de corte por tour**
-- Por qué importa: hoy se puede reservar una salida que ya partió. La base ya admite hora de salida y corte por tour (D-26).
-- Bloquea: carga de datos reales del catálogo (H-CAT-8, H-RES-5).
-- Recomendación: corte por defecto 12 h antes de la salida. Tours de madrugada (Atitlán 5:30) quizá 12-14 h; Pueblos ATV 2 h. ¿Pueblos ATV sale a las 10:00 y a las 14:00 todos los días? (ver P-A10).
-
-**P-7 · Estados de la reserva y significado de "confirmada"**
-- Por qué importa: hoy "pagada" no dice cuánto se pagó y no hay forma de marcar que alguien no se presentó.
-- Bloquea: R20–R22, H-OPE-7.
-- Recomendación: pendiente / confirmada / pagada / cancelada / vencida (ya en la base) y, en Fase 2, completada y no se presentó; el pago se lleva aparte (sin pago, anticipo, pagado, reembolsado). ¿"Confirmada" significa "ya pagó anticipo" o "solo hablamos por WhatsApp"?
-
-**P-8 · Cambio de fecha con precio distinto**
-- Por qué importa: si la nueva fecha tiene precio especial, hay que decidir quién paga la diferencia.
-- Bloquea: H-RES-10, R25.
-- Recomendación: por defecto se cobra la diferencia si la nueva fecha es más cara y no se devuelve si es más barata; el personal puede mantener el precio original. ¿Cuántos cambios de fecha gratis?
-
-**P-9 · Avisos, dominio y remitente**
-- Por qué importa: es el bloqueante 3 (hoy nadie se entera de una reserva). El aviso sale por correo (D-32); WhatsApp automático no entra en la Fase 1.
-- Bloquea: H-NOT-1, H-NOT-2, puesta en marcha del correo (SES) y del dominio (D-21).
-- Recomendación: aviso a un correo de la agencia (y que el personal lo reciba en el celular); comprobante desde una dirección del dominio de la agencia (por ejemplo reservas@...). ¿Tienen dominio propio? ¿Quién lo administra?
-
-**P-10 · Privacidad, conservación de datos y doble confirmación**
-- Por qué importa: turistas de EE. UU. y Europa esperan aviso de privacidad y poder borrar sus datos.
-- Bloquea: H-POL-3, H-CLI-4, H-CLI-5, R39, R41.
-- Recomendación: conservar reservas 5 años (contabilidad) y borrar datos de marketing tras 3 años sin reservar; doble confirmación del consentimiento por correo. Falta el responsable legal (razón social, NIT, dirección).
-
-**P-12 · Reseñas** (Fase 3)
-- Por qué importa: define dónde se piden reseñas.
-- Bloquea: H-RSN-1.
-- Recomendación: Google y TripAdvisor; solo a quien no se dio de baja.
-
-**P-14 · Punto de encuentro y recogida en hotel**
-- Por qué importa: el turista necesita saber dónde presentarse; hoy solo dice "Antigua Guatemala".
-- Bloquea: H-CAT-4.
-- Recomendación: dirección de la agencia con enlace de mapa, presentarse 15 minutos antes; si recogen en hoteles de Antigua, pedir el hotel en la reserva. ¿Tiene costo? En Pacaya ATV, ¿el turista elige La Parada o Condesa?
-
-**P-15 · Facturación**
-- Por qué importa: algunos turistas o empresas piden factura (FEL).
-- Bloquea: nada en Fase 1 si se hace fuera del sistema.
-- Recomendación: factura fuera del sistema en Fase 1; casilla opcional "necesito factura".
-
-**P-17 · Quiénes usarán el panel y con qué permisos** (agencia + dueño del proyecto)
-- Por qué importa: la base ya distingue dueño, admin, personal y guía (D-16); falta saber si hay empleados desde el lanzamiento. Todos necesitarán una app autenticadora en el celular (D-37).
-- Bloquea: si H-CTA-5 y H-CTA-6 suben a Fase 1.
-- Recomendación: si hay empleados además del dueño, subir los roles a Fase 1 (los empleados sin exportar clientes ni ver ventas totales). Lista de personas con nombre, correo y rol.
-
-**P-18 · Prioridades después del lanzamiento** (nueva)
-- Por qué importa: ordena la Fase 2 según lo que más le duele a la agencia.
-- Bloquea: orden de la Fase 2.
-- Recomendación: 1) recordatorio el día antes, 2) asistencia/no se presentó, 3) "Mi reserva", 4) pago del anticipo en línea.
-
-**P-19 · Interés en cobrar en línea** (nueva)
-- Por qué importa: el pago en línea cobra una comisión por cada pago (varía según el proveedor) y requiere un contrato de la agencia con el proveedor.
-- Bloquea: decisión P-11 del dueño.
-- Recomendación: empezar con registro manual y decidir tras 1-2 meses de operación.
-
-**P-20 · Contenido del sitio** (nueva)
-- Por qué importa: los textos de políticas, "qué llevar", dificultad, edad mínima y las traducciones al inglés los debe dar o aprobar la agencia.
-- Bloquea: H-POL-1..4 (Fase 1), H-POL-6, H-POL-7 (Fase 2).
-- Recomendación: la agencia aprueba los textos; el equipo propone un borrador en ES y EN.
-
-**P-21 · Reservas reales en el sitio actual** (nueva)
-- Por qué importa: si el sitio actual ya recibió reservas reales, hay que pasarlas a la base nueva antes del cambio.
-- Bloquea: el plan de migración de datos (paso 15 de la arquitectura).
-- Recomendación: pasar solo el catálogo y las reservas futuras activas.
-
-**P-22 · Motivos de cancelación** (nueva)
-- Por qué importa: el panel pedirá un motivo al cancelar (R23); la lista sirve para medir por qué se pierden ventas.
-- Bloquea: H-RES-11.
-- Recomendación: cliente lo pidió, no pagó, clima o volcán, agencia canceló, duplicada, abuso, otro.
-
-**P-24 · Promociones actuales y descuentos especiales** (nueva)
-- Por qué importa: las promociones sin tour quedaron pausadas en la base nueva (D-29); hay que saber cuáles valen para todos los tours. Además, ¿se permiten descuentos del 100 % (cortesías)?
-- Bloquea: carga inicial de promociones; H-PRO-5.
-- Recomendación: la agencia lista las promociones vigentes con su tour o "todos"; 100 % solo con confirmación explícita.
-
-**P-25 · Descuento máximo de un código público** (nueva, ronda 1c)
-- Por qué importa: hoy el sistema acepta hasta 100 %; un código público del 100 % dejaría reservar gratis a cualquiera que lo vea en la portada.
-- Bloquea: H-PRO-5, R19b, R19c.
-- Recomendación: máximo 50 % para códigos públicos; descuentos mayores solo como cortesía que registra el personal desde el panel.
-
-**P-26 · Vigencia de una promoción: ¿día de la reserva o día del viaje?** (nueva, ronda 1c)
-- Por qué importa: promo válida hasta el 30 de noviembre; alguien reserva el 29 para viajar el 15 de diciembre. ¿Aplica?
-- Bloquea: R16, H-PRO-3.
-- Recomendación: cuenta el día en que se reserva (así funciona hoy).
-
-**P-27 · Porcentaje del cupo que pueden apartar las reservas sin confirmar** (nueva, ronda 1c)
-- Por qué importa: evita que reservas falsas llenen un tour. Efecto real: en el Offroad 4x4 (cupo 8), con 60 % caben como máximo 4 personas sin confirmar; un grupo de 5 tendría que confirmar por WhatsApp.
-- Bloquea: solo confirmar el valor (ya implementado y configurable, D-39; rango 10-100).
-- Recomendación: 60 % del cupo de cada salida.
-
-**P-28 · Volver a suscribir a quien se dio de baja** (nueva, ronda 1c)
-- Por qué importa: si un cliente pidió no recibir promociones, marcar la casilla en una reserva nueva no lo vuelve a suscribir; solo el personal desde el panel, cuando el cliente lo pida. Ya implementado así (D-38); la agencia solo lo confirma.
-- Bloquea: nada (confirmación).
-- Recomendación: sí.
+**P-31 · ¿Quién puede dar una cortesía (100 %)?** (nueva)
+- Por qué importa: la agencia dijo que la cortesía "únicamente deberá ser confirmada por alguien de nuestro staff" (D-59). Una cortesía es dinero que no entra.
+- Bloquea: H-PRO-8 (quién ve el botón).
+- Recomendación: solo dueños y administradores; quien atiende reservas puede pedirla, no darla. Si en la Fase 1 solo usan el panel los dueños, se puede lanzar así y preguntarlo después.
 
 ## Para el dueño del proyecto
 
-**P-11 · Pagos en línea: ¿se incluyen en lo vendido y en qué fase?**
-- Por qué importa: es el cambio de mayor alcance (pasarela, comisiones, contrato de la agencia con el proveedor).
-- Bloquea: planificación de Fase 2 (H-PAG-6, H-PAG-7). Depende de P-19.
-- Recomendación: Fase 2, tras 1-2 meses de registro manual.
+**P-11 · Pago con tarjeta en el sitio: ¿está en lo vendido y en qué fase?** (actualizada)
+- Por qué importa: la agencia lo pidió expresamente (D-52), pero también pidió confirmar el cupo antes de cobrar (D-43). Encaja como **enlace de pago del anticipo que se envía al confirmar**, no como pago al reservar. Requiere contrato de la agencia con un proveedor de cobros y comisión por pago.
+- Bloquea: el plan de Fase 1 o 2 (H-PAG-6, H-PAG-7) y su presupuesto.
+- Recomendación: lanzar la Fase 1 con registro manual del anticipo (lo que la agencia ya hace) y entregar el enlace de pago con tarjeta como **primera entrega de la Fase 2**, en cuanto la agencia tenga contrato con el proveedor (A-8 b). Si la agencia lo exige desde el primer día, la salida a producción se retrasa por el contrato con el proveedor, no por el desarrollo.
 
-**P-13 · Cuenta de AWS: a nombre de quién y quién paga** (reformulada)
-- Por qué importa: los datos de los turistas viven ahí; los ≈ 25-30 USD/mes (D-19) deben tener un responsable. Los respaldos ya están resueltos (base administrada con respaldos diarios, D-15).
+**P-13 · Cuenta de AWS: a nombre de quién y quién paga**
+- Por qué importa: los datos de los turistas viven ahí; los ≈ 25-30 USD/mes (D-19) deben tener un responsable.
 - Bloquea: la salida a producción.
-- Recomendación: cuenta a nombre de la agencia o facturada a ella, con acceso administrado por el dueño del proyecto. Ver también las decisiones pendientes en `docs/arquitectura/backend-propio-aws.md` (región, base de pruebas, quién aprueba despliegues).
+- Recomendación: cuenta a nombre de la agencia o facturada a ella, con acceso administrado por el dueño del proyecto.
 
-**P-16 · Alcance contratado**
-- Por qué importa: hay que saber si cuentas de cliente, guías y reseñas son parte de lo vendido o trabajo adicional.
+**P-16 · Alcance contratado** (actualizada)
+- Por qué importa: las respuestas suman trabajo que no estaba en el borrador de Fase 1: dos salidas el mismo día (D-49), cierre a hora fija del día anterior (P-A12), casilla de factura (D-53), cortesía manual (D-59), recargo por cambio tardío (D-55), confirmación por correo del consentimiento (D-61) y pago con tarjeta (D-52).
 - Bloquea: confirmar `fases.md` y `modulos.md`.
-- Recomendación: vender Fase 1 como lo acordado; Fase 2 y 3 como mejoras con su propio presupuesto.
+- Recomendación: los cinco primeros entran en Fase 1 (son pequeños y la agencia los necesita para operar); el pago con tarjeta y el recargo automático, en Fase 2 (ver `fases.md`).
 
-**P-23 · ¿El sistema servirá a otras agencias en los próximos 12 meses?** (nueva)
-- Por qué importa: si sí, cada dato debe separarse por empresa desde el inicio; agregarlo después es caro.
+**P-23 · ¿El sistema servirá a otras agencias en los próximos 12 meses?**
+- Por qué importa: si sí, cada dato debe separarse por empresa desde el inicio.
 - Bloquea: diseño de la base antes de la Fase 1.
 - Recomendación: si no hay un plan concreto, no hacerlo.
+
+**P-29 · Tope de 5 por reserva en los tours ATV: ¿personas o cuatrimotos?** (nueva)
+- Por qué importa: el cupo de los ATV se cuenta en cuatrimotos (D-48) y el tope de la agencia habla de "personas" (D-40). 5 personas pueden ser 3 cuatrimotos (3 conductores + 2 acompañantes).
+- Bloquea: H-RES-3 y H-RES-9 en los ATV.
+- Recomendación: contar **personas** (conductores + acompañantes), como lo dijo la agencia; es lo que el turista entiende.
+
+**P-30 · Valores que se cargan si las aclaraciones no llegan antes del lanzamiento** (nueva)
+- Por qué importa: el sitio no puede salir sin un % de anticipo, un cierre para los ATV ni una política de reembolso escrita.
+- Bloquea: la carga de datos de producción.
+- Recomendación (solo si la agencia no responde a tiempo, y avisándole): anticipo **30 %** (lo aceptó con "está perfecto" en la 3.1 y era la propuesta); cierre de ATV **24 h**; Atitlán **11 h**; política: con 48 h o más, reembolso total del anticipo o cambio de fecha; con menos, se pierde el anticipo; tope de pendientes 60 %; vencimiento **3 h** sin pausa nocturna. Pacaya ATV no se publica hasta tener el precio del acompañante.
 
 ## Para el arquitecto
 
 ### Abiertas
-**P-A10 · Dos horarios el mismo día en un tour:** Pueblos en ATV sale a las 10:00 y a las 14:00, pero la base guarda una sola hora de salida por tour. ¿Hora por salida, o dos tours? Depende de la respuesta de la agencia en P-6. (Bloquea H-CAT-8 para ese tour.)
-**P-A11 · Pendiente que llega al corte antes de vencer:** la base vence por horas desde la creación; R21 propone vencerla también al llegar el corte o al pasar la fecha del tour, para que no queden pendientes viejas en el panel. ¿Lo hace el proceso que marca vencidas? (No afecta el cupo: después del corte nadie más puede reservar.)
+**P-A10 · Dos horarios el mismo día en un tour** (actualizada): la agencia confirmó dos salidas diarias de Pueblos ATV, cada una con su cupo (D-49). La base guarda una hora por tour y una salida por tour y día (`salidas_tour_id_fecha_key`). ¿Hora por salida (recomendado) o dos tours? (Bloquea H-CAT-8 y H-RES-1 para ese tour.)
 
-### Resueltas (ronda 1b, propuesta de arquitectura aceptada por el dueño)
-- **P-A1 · Anti-robots y límites:** Turnstile + protección contra duplicados + límites dentro de la operación de la API + límite por IP; ya no hay acceso directo a la base (D-20, D-31).
-- **P-A2 · Vencimiento:** el cupo ignora al instante las pendientes vencidas; un proceso las marca como `vencidas` cada 5 minutos y avisa (D-23).
-- **P-A3 · Avisos:** cola en la misma operación que la reserva, envío por SES con reintentos y alarma; WhatsApp manual en Fase 1 (D-32).
-- **P-A4 · Pagos:** registros que solo se agregan; correcciones como registro nuevo; moneda y tipo de cambio; saldo calculado (D-33).
-- **P-A5 · Acompañante:** tarifas por tour y líneas por reserva; el tour define si el cupo se cuenta en personas o vehículos (D-34).
-- **P-A6 · "Mi reserva":** enlace de un solo uso por correo, vence en 24 h, respuesta siempre igual, límite por IP, sin Cognito (D-35).
-- **P-A7 · Versiones de políticas:** versiones inmutables; la reserva guarda la que se aceptó (D-36).
-- **P-A8 · Hosting:** S3 + CloudFront con dominio propio; `/tour/*` devuelve HTML con vista previa (D-21).
-- **P-A9 · Panel con mucho volumen:** paginación, métricas en el servidor e índices (D-22).
+**P-A11 · Pendiente que llega al corte antes de vencer:** con 3 h de vencimiento casi no ocurre, pero sigue posible (reserva a las 6:59 pm con cierre a las 7 pm). ¿Lo hace el proceso que marca vencidas?
+
+**P-A12 · Cierre "hasta las X del día anterior"** (nueva): la agencia piensa el cierre como una hora fija del día anterior. Atitlán (5:30 am, cierre 7 pm) da 10 h 30 min, que `tours.horas_corte` (entero) no guarda. ¿Horas de corte en minutos, o una "hora de cierre del día anterior" opcional por tour? Recomendación de producto: la segunda, porque es como la agencia lo dice y lo escribiría en el panel.
+
+**P-A13 · Plazo para pagar el anticipo después de confirmar** (nueva): hoy solo `pendiente` vence; una `confirmada` sin anticipo retiene cupo para siempre. Si la agencia fija un plazo (A-2 b), ¿vencimiento también para `confirmada` sin pagos, o un estado nuevo?
+
+**P-A14 · Reloj detenido de noche** (nueva, depende de A-2 a): si la agencia pide que las reservas de la noche no venzan antes de que abra, el vencimiento deja de ser "creación + N horas". ¿Cómo se configura un horario de atención?
+
+**P-A15 · Cortesía y tope de códigos** (nueva): la cortesía del 100 % pasa a ser un descuento manual del personal sobre una reserva (con quién, cuándo y motivo), no un código (D-59). Los códigos quedan con un máximo del 50 % (hoy el CHECK permite 100). ¿CHECK en la base o regla en la API? ¿Cómo convive con `promo_id` y `descuento_q`?
+
+**P-A16 · Recargos y cargos extra en una reserva** (nueva): el recargo por cambio de fecha tardío (D-55) es un cargo que sube el total después de creada la reserva. ¿Línea de cargo dentro del modelo de tarifas y líneas (D-34)?
+
+**P-A17 · Enlace de pago del anticipo con tarjeta** (nueva, depende de P-11 y A-8): flujo "la agencia confirma → el turista recibe un enlace → paga → se registra solo". Requisitos: confirmación del proveedor que no dependa del navegador, sin pagos dobles, pago que llega después de vencida la reserva.
+
+**P-A18 · Precio fijo en dólares** (nueva, depende de A-6): si los USD 300 del Offroad son un precio fijo, el tour necesita un precio en USD además del de quetzales, y el pago en dólares no se convierte al tipo de cambio del día.
+
+**P-A19 · Valores nuevos en `ga.configuracion`** (nueva): el % de anticipo y las 48 h de cancelación son valores del negocio que deberían cambiarse sin programar, pero el CHECK de claves de `ga.configuracion` solo admite las 5 actuales. Confirmar que se agregan con una migración nueva (y sus rangos: anticipo 0-100, horas 0-168).
+
+### Resueltas (ronda 1b)
+P-A1 a P-A9: ver D-20 a D-37.

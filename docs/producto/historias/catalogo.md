@@ -1,5 +1,7 @@
 # Historias · CAT · Catálogo de tours y salidas
 
+Ronda 2 · 2026-12-21: horarios, días, cierres, precios y cupos de la agencia en `tours.md` (D-45 a D-50).
+
 ### H-CAT-1: ver tours en mi idioma
 Como visitante quiero ver los tours en inglés o español para entender qué compro.
 Criterios de aceptación:
@@ -23,19 +25,22 @@ Criterios de aceptación:
 - Dado que comparto el enlace `/tour/acatenango` por WhatsApp, cuando se genera la vista previa, entonces muestra nombre, foto y descripción del tour, y al abrirlo carga directo (D-21).
 Fase: 1 · Prioridad: debe · Estado: [PROPUESTA] (error de red) / [DECIDIDO] (enlace directo, D-21)
 
-### H-CAT-4: punto de encuentro y qué llevar
-Como visitante quiero saber exactamente dónde y a qué hora me recogen.
+### H-CAT-4: punto de encuentro y hora de presentación
+Como visitante quiero saber exactamente dónde y a qué hora presentarme.
 Criterios de aceptación:
-- Dado un tour, cuando veo su página y mi comprobante, entonces aparece el punto de encuentro con dirección y enlace de mapa, y la hora de presentación.
-- Dado un tour con varios puntos (por ejemplo Pacaya ATV: La Parada o Condesa), cuando reservo, entonces elijo uno y queda en la reserva.
-Fase: 1 · Prioridad: debe · Estado: [PROPUESTA]
+- Dado cualquier tour, cuando veo su página y mi comprobante, entonces aparece "Punto de encuentro: oficina de Getaway Adventures" con la dirección y el enlace de mapa, y "preséntate 15 minutos antes de la salida" con la hora calculada (por ejemplo, Atitlán: 5:15 am).
+- Dado la página de un tour, cuando la veo, entonces no aparece la recogida en hotel.
+- Dado Pacaya ATV, cuando lo veo, entonces ya no dice "La Parada o Condesa", salvo que la agencia confirme otro punto para ese tour (A-7 d).
+Fase: 1 · Prioridad: debe · Estado: [DECIDIDO] (oficina, 15 min, D-50) · dirección [PROPUESTA] (A-9 c)
 
 ### H-CAT-5: precio por conductor y acompañante en ATV
 Como visitante quiero ver claramente el precio por cuatrimoto y por acompañante.
 Criterios de aceptación:
-- Dado un tour ATV, cuando veo el precio, entonces dice "por conductor" y muestra el precio del acompañante (R14), en EN y ES.
+- Dado Pueblos en ATV, cuando veo el precio, entonces dice "Q600 por conductor · acompañante Q300" (en EN: "per driver · passenger"), y que cada cuatrimoto lleva como máximo un acompañante.
+- Dado Pacaya ATV sin precio de acompañante cargado, cuando lo veo, entonces dice "Q850 por conductor" y "¿vas en pareja? escríbenos", sin inventar un monto.
 - Dado un tour no ATV, cuando veo el precio, entonces dice "por persona".
-Fase: 1 · Prioridad: debe · Estado: [DECIDIDO] (tarifas por tour, D-34) · precios [PROPUESTA] (P-3)
+- Dado el Offroad 4x4, cuando veo el precio, entonces dice Q2,250 por persona; si la agencia lo pide (A-6 a), también "≈ USD 300".
+Fase: 1 · Prioridad: debe · Estado: [DECIDIDO por defecto] (D-48) · Pacaya y USD [PROPUESTA] (A-7, A-6)
 
 ### H-CAT-6: administrar tours
 Como administrador quiero crear, editar, dar de baja y reactivar tours con fotos y versión en inglés.
@@ -48,19 +53,23 @@ Fase: 1 · Prioridad: debe · Estado: [ACTUAL] (los dos primeros) / [PROPUESTA] 
 ### H-CAT-7: administrar salidas y cupo
 Como administrador quiero abrir y cerrar fechas, cambiar el cupo y poner precios especiales.
 Criterios de aceptación:
-- Dado un tour, cuando genero salidas para un rango de fechas, entonces se crean con el cupo por omisión sin duplicar las existentes.
+- Dado un tour, cuando genero salidas para un rango de fechas, entonces se crean con el cupo indicado sin duplicar las existentes.
+- Dado Acatenango, cuando abro el generador, entonces propone cupo 40; Offroad 4x4, 30; los demás, 12 (`tours.md`).
+- Dado el Offroad 4x4, cuando genero salidas, entonces el generador propone solo lunes a jueves.
+- Dado Pueblos en ATV, cuando genero salidas, entonces se crean dos por día (10:00 y 14:00), cada una con su cupo (H-RES-19).
 - Dado una salida con 6 personas reservadas, cuando intento bajar el cupo a 4, entonces se rechaza (R8).
 - Dado que cierro una salida con reservas, cuando la cierro, entonces deja de verse en el sitio y el panel me avisa cuántas reservas tiene.
-Fase: 1 · Prioridad: debe · Estado: [ACTUAL] (generar y cerrar) / [DECIDIDO] (R8, en base) / [PROPUESTA] (aviso)
+Fase: 1 · Prioridad: debe · Estado: [ACTUAL] (generar con días y cerrar) / [DECIDIDO] (R8 en base; cupos y días D-45, D-47) / [PROPUESTA] (cupo y días sugeridos por tour, aviso)
 
-### H-CAT-8: hora de corte por tour
-Como administrador quiero definir hasta qué hora se puede reservar cada tour.
+### H-CAT-8: hora de salida y cierre por tour
+Como administrador quiero definir a qué hora sale cada tour y hasta qué hora se puede reservar en línea.
 Criterios de aceptación:
-- Dado el editor de un tour, cuando pongo hora de salida 05:30 y 12 horas de corte, entonces el sitio deja de ofrecer cada salida a las 17:30 del día anterior (hora de Guatemala).
-- Dado un tour sin horas de corte, cuando se calcula, entonces usa el valor por defecto (12 h, configurable) (R2).
+- Dado el editor de Acatenango, cuando pongo salida 8:00 y cierre "7 pm del día anterior" (13 h), entonces el sitio deja de ofrecer cada salida a las 19:00 del día anterior (hora de Guatemala).
+- Dado un tour sin cierre propio, cuando se calcula, entonces usa el valor por defecto (12 h, configurable) (R2).
 - Dado un tour sin hora de salida, cuando lo guardo activo, entonces el panel me pide la hora (sin ella el cierre se calcula desde las 00:00).
-- Dado que pongo más de 168 horas de corte, cuando guardo, entonces se rechaza.
-Fase: 1 · Prioridad: debe · Estado: [DECIDIDO] (en base, D-26) · pantalla y datos por tour [PROPUESTA] (P-6, P-A10)
+- Dado que pongo un cierre de más de 168 horas, cuando guardo, entonces se rechaza.
+- Dado un cierre que no es de horas enteras (Atitlán, 7 pm para salir a las 5:30), cuando lo guardo, entonces se acepta tal cual si P-A12 se resuelve con minutos u hora fija; mientras tanto el panel solo acepta horas enteras.
+Fase: 1 · Prioridad: debe · Estado: [DECIDIDO] (en base, D-26; valores D-45, D-46) · pantalla y cierres no enteros [PROPUESTA] (P-A12, P-A10)
 
 ### H-CAT-9: tours privados y fechas a pedido
 Como visitante quiero pedir una fecha o un tour privado que no aparece.

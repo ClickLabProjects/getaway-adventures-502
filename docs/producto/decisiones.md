@@ -4,8 +4,10 @@ Registro de decisiones de producto. Formato: `D-n · fecha · quién decidió ·
 
 - Ronda 1 (2026-11-23): hechos que ya estaban en el código o que el dueño del proyecto dijo en el encargo.
 - Ronda 1b (2026-11-24): decisiones de arquitectura del dueño del proyecto y reglas ya implementadas en la base nueva
-  (`db/migrations/`, ver `db/README.md`). **La agencia todavía no ha confirmado ninguna decisión**: sus respuestas
-  llegarán por `cuestionario-cliente.md`.
+  (`db/migrations/`, ver `db/README.md`).
+- Ronda 2 (2026-12-18): respuestas de la agencia al cuestionario (`respuestas/cuestionario-respondido-2026-12-18.pdf`).
+  Las respuestas en blanco se registran como **"por defecto"**: se usa la propuesta del cuestionario, pero la agencia no
+  la confirmó con sus palabras. Lo ambiguo **no** se decidió: quedó en `aclaraciones-ronda-2.md` (A-1 a A-9).
 
 Cuando una decisión reemplaza a otra, la anterior se marca como *reemplazada* y no se borra.
 
@@ -14,7 +16,7 @@ Cuando una decisión reemplaza a otra, la anterior se marca como *reemplazada* y
 | # | Fecha | Quién | Decisión | Fuente |
 |---|---|---|---|---|
 | D-1 | 2026-11-23 | Dueño del proyecto | El proyecto se vendió a la agencia y sale a producción. | Encargo ronda 1 |
-| D-2 | 2026-11-23 | Dueño del proyecto | No hay pagos en línea: la reserva queda pendiente y el operador confirma por WhatsApp. | Encargo ronda 1; `TourPage.tsx`, `i18n.tsx` |
+| D-2 | 2026-11-23 | Dueño del proyecto | No hay pagos en línea: la reserva queda pendiente y el operador confirma por WhatsApp. **En revisión por D-52** (la agencia quiere pago con tarjeta en el sitio; la fase la decide el dueño, P-11). | Encargo ronda 1; `TourPage.tsx`, `i18n.tsx` |
 | D-3 | 2026-11-23 | Dueño del proyecto | Solo existe inicio de sesión para el personal de la agencia; no hay cuentas de clientes. | Encargo ronda 1; `AdminApp.tsx` |
 | D-4 | 2026-11-23 | Dueño del proyecto | El producto llevará varios módulos: inicio de sesión, reservas, dashboard y otros por definir. | Encargo ronda 1 |
 | D-5 | 2026-11-23 | Dueño del proyecto (técnica) | ~~El backend es Supabase (Postgres, RLS, funciones SQL, Edge Functions).~~ **Reemplazada por D-13 y D-14.** | Encargo ronda 1 |
@@ -53,10 +55,10 @@ lo usen. Los **valores** de D-28 son propuestas hasta que la agencia los confirm
 | D-25 | 2026-11-24 | Dueño del proyecto | Todas las fechas del negocio ("hoy", vencimientos, cortes) se calculan en hora de Guatemala. | Migración |
 | D-26 | 2026-11-24 | Dueño del proyecto | Cada tour puede tener su **hora de salida** y sus **horas de corte** (cuántas horas antes de salir se cierra la reserva en línea). Si el tour no las define, se usa el valor por defecto. El panel puede registrar una reserva fuera de plazo; el sitio público no. | Migración |
 | D-27 | 2026-11-24 | Dueño del proyecto | Protección contra reservas duplicadas: si el turista reenvía por doble clic o red caída, se crea una sola reserva. | Migración (`client_ref`) |
-| D-28 | 2026-11-24 | Dueño del proyecto | Los valores de negocio son **parametrizables** (se cambian sin programar y cada cambio queda registrado). Valores iniciales, **pendientes de confirmar por la agencia**: vencimiento de pendientes 24 h; máximo 10 personas por reserva en línea; máximo 2 pendientes por correo/teléfono en la misma salida; % máximo del cupo retenido por pendientes 60 % (D-39); corte por defecto 12 h antes de la salida. | Migración (`ga.configuracion`); `db/README.md` |
+| D-28 | 2026-11-24 | Dueño del proyecto | *(Valores actualizados en ronda 2: ver D-40, D-41, D-42, D-62; el 60 % sigue por aclarar, A-3.)* Los valores de negocio son **parametrizables** (se cambian sin programar y cada cambio queda registrado). Valores iniciales, **pendientes de confirmar por la agencia**: vencimiento de pendientes 24 h; máximo 10 personas por reserva en línea; máximo 2 pendientes por correo/teléfono en la misma salida; % máximo del cupo retenido por pendientes 60 % (D-39); corte por defecto 12 h antes de la salida. | Migración (`ga.configuracion`); `db/README.md` |
 | D-29 | 2026-11-24 | Dueño del proyecto | Promociones con alcance explícito: valen para **un tour** o para **todos los tours** (marcado a propósito). Al borrar un tour, sus promociones se desactivan. Las promociones sin tour que existían quedaron desactivadas y se reactivan a mano si de verdad eran para todos. | Migración; `db/README.md` |
 | D-30 | 2026-11-24 | Dueño del proyecto | ~~El consentimiento de marketing vale la decisión más reciente del cliente.~~ **Reemplazada en parte por D-38.** Se mantiene: el consentimiento se guarda como historial (reserva, baja, panel). | Migración (`ga.consentimientos`, vista `clientes`) |
-| D-38 | 2026-11-24 | Dueño del proyecto | Vale la decisión más reciente del cliente, **salvo una baja**: una baja solo la revierte un consentimiento posterior registrado por el personal desde el panel. Marcar la casilla en una reserva nueva no vuelve a suscribir a quien se dio de baja. Implementado; la agencia solo lo confirma (P-28). | Migración (vista `ga.clientes`); `db/README.md` |
+| D-38 | 2026-11-24 | Dueño del proyecto | *(Confirmada por la agencia por defecto, D-63.)* Vale la decisión más reciente del cliente, **salvo una baja**: una baja solo la revierte un consentimiento posterior registrado por el personal desde el panel. Marcar la casilla en una reserva nueva no vuelve a suscribir a quien se dio de baja. Implementado; la agencia solo lo confirma (P-28). | Migración (vista `ga.clientes`); `db/README.md` |
 | D-39 | 2026-11-24 | Dueño del proyecto | Las reservas sin confirmar hechas en el sitio no pueden retener más de un % del cupo de cada salida (valor configurable, inicial **60 %**, rango 10-100, pendiente de confirmar por la agencia). Si se supera, el sitio rechaza la reserva e invita a contactar a la agencia. Implementado en la base y la API. | Migración (`pct_max_cupo_pendiente_web`); API (`GA_CUPO_RETENIDO`) |
 
 ## Ronda 1b · 2026-11-24 · Respuestas del arquitecto aceptadas (P-A1..A9)
@@ -70,3 +72,52 @@ lo usen. Los **valores** de D-28 son propuestas hasta que la agencia los confirm
 | D-35 | 2026-11-24 | Dueño del proyecto | "Mi reserva" sin cuenta: el turista pide acceso y recibe **un enlace por correo** de un solo uso que vence en 24 h. La pantalla responde igual exista o no la reserva y limita intentos. No usa Cognito. | P-A6 |
 | D-36 | 2026-11-24 | Dueño del proyecto | Políticas con versiones que no se modifican; cada reserva guarda qué versión aceptó el turista. | P-A7 |
 | D-37 | 2026-11-24 | Dueño del proyecto | Panel sin registro público y con segundo factor obligatorio (app autenticadora) para todo el personal. Las cuentas de clientes, si llegan (Fase 3), van separadas. | Diseño de arquitectura aceptado (sección 5) |
+
+## Ronda 2 · 2026-12-18 · Respuestas de la agencia al cuestionario
+
+Quién: **agencia** (cuestionario respondido el 2026-12-18). "Expresa" = la agencia lo escribió; "por defecto" = dejó la
+casilla en blanco y vale la propuesta del cuestionario. La pregunta del cuestionario va entre paréntesis con su P-n.
+
+**Nota de lectura:** el PDF y el texto extraído coinciden, y cada respuesta está en la casilla de su pregunta (también
+"unas 3 horas", bajo la 1.3). Solo dos respuestas se cruzan con otra pregunta y quedaron por aclarar: 1.3b con 1.1
+(4 o 5 personas, A-3) y 1.4 con 3.1 (anticipo de 25 % o 30 %, A-1). Ninguna respuesta sobre cancelaciones aparece
+bajo la 3.3 (factura): ahí dice "no tenemos preferencia". En la tabla B, la columna "Cupo hoy en el sitio" de
+Acatenango dice 25 (el cuestionario decía 20); no afecta, porque el cupo correcto que dieron es 40.
+
+| # | Fecha | Quién | Decisión | Tipo | Pregunta |
+|---|---|---|---|---|---|
+| D-40 | 2026-12-18 | Agencia | Máximo **5 personas** por reserva en línea; si son más, el sitio ofrece contacto directo con la agencia (WhatsApp). Pendiente de confirmar si el número es 4 o 5 (A-3, por la respuesta de la 1.3b). | Expresa | 1.1 (P-4) |
+| D-41 | 2026-12-18 | Agencia | Máximo **2 reservas sin confirmar a la vez** por correo o teléfono para el mismo tour y fecha. | Por defecto | 1.2 (P-4) |
+| D-42 | 2026-12-18 | Agencia | Una reserva sin confirmar guarda el lugar **3 horas** desde que se hizo; luego se libera sola. Qué pasa de noche: A-2. | Expresa | 1.3 (P-5) |
+| D-43 | 2026-12-18 | Agencia | Flujo de confirmación: **la agencia confirma primero que hay cupo y después cobra el anticipo**. El anticipo no se cobra al reservar. Porcentaje (25 % o 30 %): A-1. Plazo para pagarlo después de confirmar: A-2. | Expresa | 1.4 (P-7) |
+| D-44 | 2026-12-18 | Agencia | La agencia vende solo por Instagram y WhatsApp: **no hay reservas reales en el sitio actual que migrar**. Al sistema nuevo pasa solo el catálogo, con los datos de la ronda 2. | Expresa | 1.5 (P-21) |
+| D-45 | 2026-12-18 | Agencia | Horarios, días y cierre de reserva en línea por tour según `tours.md`: Acatenango 8:00 am, hasta 7 pm del día anterior, diario; Offroad 4x4 **7:00 am**, hasta 3 pm del día anterior, **lunes a jueves**; Atitlán 5:30 am, hasta 7 pm del día anterior, diario; Pacaya ATV 7:00 am, diario; Pueblos ATV 10:00 am y 2:00 pm, diario. Cierre de los ATV ("un día antes"): A-7. | Expresa | 2.1 tabla A (P-6) |
+| D-46 | 2026-12-18 | Agencia | Rapel en Cascada (7:00 am) y Semuc Champey (8:00 am): hora actual, salidas diarias y cierre 12 horas antes. | Por defecto | 2.1 tabla A (P-6) |
+| D-47 | 2026-12-18 | Agencia | Precios y cupos: Acatenango Q650, cupo **40**; Offroad 4x4 **Q2,250 o USD 300** por persona, cupo **30**; Atitlán Q450, Pacaya ATV Q850 por conductor, Pueblos ATV Q600 por conductor, Rapel Q650, Semuc Q1,450, todos con cupo 12. Detalles del Offroad (USD, cupo, regreso): A-6. | Expresa (Acatenango, Offroad) · por defecto (resto) | 2.1 tabla B (P-6, P-3) |
+| D-48 | 2026-12-18 | Agencia | Tours ATV: precio por conductor + tarifa de acompañante; Pueblos ATV acompañante **Q300**; máximo un acompañante por cuatrimoto; **cupo contado en cuatrimotos**. Precio del acompañante en Pacaya y edad mínima: A-7. | Por defecto | 2.2 (P-3) |
+| D-49 | 2026-12-18 | Agencia | Pueblos en ATV tiene **dos salidas al día (10:00 am y 2:00 pm), cada una con su propio cupo**; el turista elige el horario al reservar. | Expresa | 2.3 (P-6, P-A10) |
+| D-50 | 2026-12-18 | Agencia | Punto de encuentro de todos los tours: **la oficina de la agencia**; presentarse **15 minutos antes**. El sitio no ofrece recogida en hotel. Dirección: A-9; caso Pacaya: A-7. | Expresa (oficina) · por defecto (15 min) | 2.4 (P-14) |
+| D-51 | 2026-12-18 | Agencia | **Sí hay anticipo.** Aceptan todas las formas de pago: efectivo en quetzales y en dólares, transferencia, depósito, tarjeta en oficina y enlace de pago. El saldo se paga el día del tour antes de salir; los dólares, al tipo de cambio del día que fija la agencia. Porcentaje: A-1. | Expresa (anticipo y formas) · por defecto (saldo y tipo de cambio) | 3.1 (P-2) |
+| D-52 | 2026-12-18 | Agencia | La agencia **quiere pago con tarjeta desde el sitio**. Cuándo y con qué proveedor: A-8 y P-11 (dueño). | Expresa | 3.2 (P-19) |
+| D-53 | 2026-12-18 | Agencia | La factura se sigue haciendo fuera del sistema; la reserva tiene una casilla "necesito factura". | Por defecto ("no tenemos preferencia") | 3.3 (P-15) |
+| D-54 | 2026-12-18 | Agencia | Política de cancelación: cancelaciones y cambios de fecha u horario **hasta 48 horas antes** del tour; si la agencia cancela por clima antes de que el tour se realice, **reembolso del 100 %**; si el tour ya se está realizando y el clima no deja ver o disfrutar lo esperado, **no hay devolución**. Misma regla para todos los tours (no mencionaron excepciones). Cuánto se devuelve cuando cancela el turista: A-4. | Expresa | 4.1 (P-1) |
+| D-55 | 2026-12-18 | Agencia | Cambio de fecha: **el precio se mantiene** aunque cambie la fecha; el cambio se pide **hasta 48 horas antes**; después, se aplica un **recargo** (monto: A-5). Un cambio gratis (A-5 b). | Expresa · por defecto (un cambio gratis) | 4.2 (P-8) |
+| D-56 | 2026-12-18 | Agencia | Motivos de cancelación: el cliente lo pidió · no pagó · clima o volcán · la agencia canceló · reserva duplicada · reserva falsa · otro. | Por defecto ("no tenemos preferencia") | 4.3 (P-22) |
+| D-57 | 2026-12-18 | Agencia | Avisos: al correo principal de la agencia; comprobante al turista desde reservas@ del dominio de la agencia; WhatsApp para turistas **5633-3618**. Faltan el correo y el dominio: A-9. | Por defecto | 5.1 (P-9) |
+| D-58 | 2026-12-18 | Agencia | **No hay promociones vigentes** ("tal vez más adelante"). No se carga ninguna; las promociones del sistema anterior no se pasan ni se reactivan. | Expresa | 6.1 (P-24) |
+| D-59 | 2026-12-18 | Agencia | **Cortesías del 100 % permitidas, pero solo las confirma alguien del personal de la agencia** (no un código público). Los códigos públicos tienen un descuento máximo del **50 %**. | Expresa (cortesía) · por defecto (50 %) | 6.1 b y 6.2 (P-24, P-25) |
+| D-60 | 2026-12-18 | Agencia | "Si se ganó una promoción, cuenta hasta que el cliente haga su tour": la vigencia se mide el **día en que se reserva** y el descuento obtenido se **conserva hasta el tour**, aunque la promoción venza antes del viaje o la reserva cambie de fecha. | Expresa (interpretación, ver nota) | 6.3 (P-26) |
+| D-61 | 2026-12-18 | Agencia | Conservar las reservas **5 años**; borrar los datos de marketing de quien no reserva en **3 años**; pedir **confirmación por correo** (un clic) a quien acepta promociones. Faltan razón social, NIT y dirección: A-9. | Por defecto | 7.1 (P-10) |
+| D-62 | 2026-12-18 | Agencia | Quien se dio de baja de las promociones **no se vuelve a suscribir** marcando la casilla en otra reserva; solo el personal lo hace desde el panel a pedido del cliente. Confirma D-38. | Por defecto | 7.2 (P-28) |
+| D-63 | 2026-12-18 | Agencia | Accesos al panel: **acceso completo solo para los dueños**; quienes atienden reservas ven y gestionan reservas y salidas y registran pagos, pero **no descargan la lista de clientes ni ven las ventas totales**. Vista de guías: más adelante. Lista de personas: A-9. | Por defecto | 8.1 (P-17) |
+| D-64 | 2026-12-18 | Agencia | Textos del sitio: el equipo prepara un borrador en español e inglés y la agencia lo aprueba. | Por defecto | 9.1 (P-20) |
+| D-65 | 2026-12-18 | Agencia | Reseñas (más adelante): Google y TripAdvisor, solo a quien no pidió dejar de recibir correos. | Por defecto | 9.2 (P-12) |
+| D-66 | 2026-12-18 | Agencia | Orden de mejoras después del lanzamiento: 1) recordatorio el día antes, 2) marcar quién llegó, 3) ver la reserva desde el correo, 4) cobro con tarjeta. **Choca con D-52** (la agencia sí pidió tarjeta): el lugar del cobro con tarjeta se define con A-8. | Por defecto | 10.1 (P-18) |
+
+**Nota sobre D-60:** se leyó "la promoción cuenta hasta que el cliente haga su tour" como "una vez obtenida, se
+respeta hasta el tour". Así funciona hoy (el precio queda fijo al reservar, R19) y solo agrega que un cambio de fecha
+no quita el descuento. **No** se leyó como "la promoción vale para cualquier viaje hasta la fecha de fin" ni como
+"se puede pedir el descuento después de reservar". Si el líder o la agencia lo leen distinto, se reabre como aclaración.
+
+**Sin decidir (siguen abiertas):** P-27 (porcentaje del cupo retenido, A-3), edad mínima del acompañante (A-7), recargo
+por pagar con tarjeta (A-8), datos de A-9. Las preguntas no respondidas que no tenían valor por defecto siguen en `preguntas.md`.

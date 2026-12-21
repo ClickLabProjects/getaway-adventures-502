@@ -5,7 +5,8 @@ Como dueño quiero ver ventas, cobrado, por cobrar, ticket promedio y tasa de ca
 Criterios de aceptación:
 - Dado reservas en el periodo, cuando elijo "30 días", entonces ventas = suma de totales de reservas no canceladas creadas en esos 30 días.
 - Dado que cambio de periodo, cuando lo cambio, entonces todas las cifras y gráficas se recalculan.
-Fase: 1 · Prioridad: debe · Estado: [ACTUAL]
+- Dado un usuario con rol personal, cuando abre el dashboard, entonces no ve ventas totales ni cobrado (D-63); solo la ocupación de las próximas salidas.
+Fase: 1 · Prioridad: debe · Estado: [ACTUAL] / [DECIDIDO por defecto] (permisos, D-63)
 
 ### H-DSH-2: cifras correctas con muchos datos
 Como dueño quiero que las cifras sean correctas aunque haya miles de reservas.
@@ -18,6 +19,8 @@ Como dueño quiero que "por cobrar" sea solo lo que todavía se puede cobrar y q
 Criterios de aceptación:
 - Dado una reserva confirmada de un tour que ya pasó, cuando veo "por cobrar", entonces no aparece ahí (aparece como "sin cobrar de viajes pasados" aparte).
 - Dado una reserva con anticipo de Q390, cuando veo "cobrado", entonces suma Q390 aunque la reserva no esté `pagada` (depende de PAG).
+- Dado reservas confirmadas sin anticipo, cuando veo el dashboard, entonces aparece "anticipos por cobrar" con su suma.
+- Dado cortesías otorgadas, cuando veo el dashboard, entonces aparece su número y el valor regalado aparte (H-PRO-8).
 - Dado un reembolso, cuando veo "cobrado", entonces se resta.
 Fase: 1 · Prioridad: debe · Estado: [PROPUESTA]
 

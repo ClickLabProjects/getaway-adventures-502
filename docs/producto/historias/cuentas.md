@@ -2,6 +2,8 @@
 
 Ronda 1b · 2026-11-24: el panel entra con Amazon Cognito (D-16); la base guarda el rol y si la persona está activa;
 sin registro público y con segundo factor obligatorio (D-37).
+Ronda 2 · 2026-12-21: permisos por defecto (D-63): acceso completo solo dueños; quien atiende reservas gestiona reservas,
+salidas y pagos, sin exportar clientes ni ver ventas totales. Falta la lista de personas (A-9 f).
 
 ### H-CTA-1: entrar al panel
 Como persona del panel quiero entrar a /admin con mi correo, contraseña y segundo factor.
@@ -36,9 +38,10 @@ Fase: 1 · Prioridad: debería · Estado: [PROPUESTA]
 ### H-CTA-5: roles personal y dueño
 Como dueño quiero dar acceso al personal sin que vean finanzas ni exporten clientes.
 Criterios de aceptación:
-- Dado una persona con rol `personal` (el rol ya existe en la base), cuando entra, entonces ve Reservaciones, Salidas y registro de pagos, y no ve Dashboard financiero, exportar CSV de clientes, reembolsos ni edición de precios (tabla de `roles.md`).
+- Dado una persona con rol `personal` (el rol ya existe en la base), cuando entra, entonces ve Reservaciones, Salidas y registro de pagos, y no ve ventas totales del dashboard, exportar CSV de clientes, reembolsos, cortesías (P-31) ni edición de precios (tabla de `roles.md`).
+- Dado una persona con rol `dueno`, cuando entra, entonces ve y hace todo.
 - Dado que un usuario personal intenta una acción prohibida directamente contra la API, cuando la intenta, entonces se rechaza.
-Fase: 2 (1 si P-17 dice que hay empleados desde el lanzamiento) · Prioridad: debería · Estado: [PROPUESTA]
+Fase: 1 si la lista de A-9 f incluye empleados que no son dueños; si no, 2 · Prioridad: debe en ese caso · Estado: [DECIDIDO por defecto] (permisos, D-63)
 
 ### H-CTA-6: administrar usuarios del panel
 Como dueño quiero invitar, cambiar el rol y quitar el acceso a usuarios del panel sin pedírselo al programador.
