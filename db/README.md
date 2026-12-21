@@ -3,7 +3,8 @@
 ## Carpetas
 - `migrations/`: migraciones de dbmate (`AAAAMMDDHHMMSS_nombre.sql`, con `-- migrate:up` / `-- migrate:down`).
 - `bootstrap/roles.sql`: roles de base de datos. Se corre una vez por ambiente, a mano, fuera de las migraciones.
-- `seed/local.sql`: datos de ejemplo falsos, solo para desarrollo local. No destructivo y re-ejecutable.
+- `datos/catalogo-tours.sql`: catálogo real de los 7 tours y generación de salidas (producción y local).
+- `seed/local.sql`: datos de ejemplo falsos, solo para desarrollo local (promo de prueba). No destructivo y re-ejecutable.
 - `legacy/`: volcado real del Supabase anterior. Solo referencia, NO se ejecuta.
 - `.env.local.example`: URL local de ejemplo. Copia a `db/.env.local` (ignorado por git).
 
@@ -114,3 +115,15 @@ normalizado sin el token del captcha): la misma clave con otro cuerpo da `GA_IDE
 ## Revertir la migración de correcciones de negocio
 `db:local:rollback` de `20261124120000_correcciones_negocio` falla con `down destructivo: respaldar antes` si hay filas en
 `consentimientos`, `configuracion_historial` o reservaciones `vencida`. No se revierte en producción sin respaldo.
+
+## Carga del catálogo en producción
+`db/datos/catalogo-tours.sql` carga los 7 tours reales (precios, horas, cierre, cupos) y genera las salidas. Lo corre
+una persona con el rol dueño/migrador (nunca la API), después de migrar y de crear los roles:
+```
+psql "<URL de ga_migrator>" -v ON_ERROR_STOP=1 -v dias=90 -f db/datos/catalogo-tours.sql
+```
+Es re-ejecutable: no duplica salidas, solo sube cupos y desactiva las salidas de Offroad de viernes a domingo que no
+tengan reservas (si las tienen, avisa con `NOTICE`). Para extender el calendario, vuelve a correrlo con más días.
+Por defecto NO toca los tours que ya existen (no pisa lo editado en el panel). Solo con `-v actualizar_tours=1` reescribe
+textos, imágenes, precio y horas de los 7 tours (carga corregida a propósito).
+En local, `db:local:seed` lo concatena (con `actualizar_tours=1`) antes de `seed/local.sql`.
