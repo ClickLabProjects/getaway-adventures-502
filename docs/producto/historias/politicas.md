@@ -14,9 +14,9 @@ Fase: 1 · Prioridad: debe · Estado: [DECIDIDO] (D-54) · montos [PROPUESTA] (A
 ### H-POL-2: forma de pago visible
 Como visitante quiero saber cómo pago y cuánto de anticipo.
 Criterios de aceptación:
-- Dado la portada ("Cómo reservar") y el formulario, cuando los veo, entonces explican: reservas sin pagar, la agencia confirma el cupo, luego pides el anticipo del X %, el saldo el día del tour antes de salir; formas de pago aceptadas; dólares al tipo de cambio del día (R30-R34).
+- Dado la portada ("Cómo reservar") y el formulario, cuando los veo, entonces explican: reservas sin pagar, la agencia confirma el cupo en horario de atención, luego pide el anticipo (el % de cada tour se ve en su página), el saldo el día del tour antes de salir; formas de pago aceptadas; dólares al tipo de cambio del día (R30-R34).
 - Dado el texto actual "No se cobra nada ahora. Confirmamos el pago contigo directamente.", cuando se publica la Fase 1, entonces ya no aparece.
-Fase: 1 · Prioridad: debe · Estado: [DECIDIDO] (D-43, D-51) · % [PROPUESTA] (A-1)
+Fase: 1 · Prioridad: debe · Estado: [DECIDIDO] (D-43, D-51; % por tour D-67) · 25 % por confirmar (P-32)
 
 ### H-POL-3: aviso de privacidad
 Como visitante quiero saber qué hacen con mis datos.
@@ -30,7 +30,7 @@ Fase: 1 · Prioridad: debe · Estado: [DECIDIDO por defecto] (plazos, D-61) / [D
 Como agencia quiero que el turista acepte condiciones de participación (riesgos, requisitos físicos, menores, clima).
 Criterios de aceptación:
 - Dado el formulario, cuando reservo, entonces la casilla obligatoria de H-RES-8 enlaza a términos, cancelación y privacidad.
-- Dado los términos, cuando los leo, entonces incluyen que el tour puede no cumplir las expectativas por el clima una vez iniciado, sin devolución (D-54), y la edad mínima del acompañante en ATV cuando la agencia la defina (A-7 c).
+- Dado los términos, cuando los leo, entonces incluyen que el tour puede no cumplir las expectativas por el clima una vez iniciado, sin devolución (D-54), y la edad mínima del acompañante en ATV cuando la agencia la defina (A-7 c, aplazada, D-72).
 Fase: 1 · Prioridad: debe · Estado: [PROPUESTA]
 
 ### H-POL-5: editar textos de políticas sin programador

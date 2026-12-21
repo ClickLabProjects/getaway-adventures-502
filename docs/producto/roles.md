@@ -9,14 +9,14 @@ si hay empleados que no son dueños, los permisos por rol entran en la Fase 1.
 ## Lista de roles
 | Rol | Existe hoy | Descripción | Fase |
 |---|---|---|---|
-| **Visitante / turista** | Sí `[ACTUAL]` | Cualquiera sin cuenta. Ve tours, promociones vigentes y fechas con cupo; crea reservas de hasta 5 personas (D-40); para grupos más grandes, WhatsApp. No ve datos de nadie. | 1 |
-| **Turista con reserva** (sin cuenta) | No · mecanismo `[DECIDIDO]` (D-35) | Recibe el comprobante y la confirmación por correo. En Fase 2, con un enlace de un solo uso (vence en 24 h) ve su reserva, pide cambio o cancelación hasta 48 h antes (D-54) y se da de baja. Si el dueño lo incluye (P-11), paga el anticipo con tarjeta desde un enlace. | 1 (correos) · 2 (enlace) |
+| **Visitante / turista** | Sí `[ACTUAL]` | Cualquiera sin cuenta. Ve tours, promociones vigentes y fechas con cupo; crea reservas de hasta 4 personas o el máximo del tour (D-69); para grupos más grandes, WhatsApp. No ve datos de nadie. | 1 |
+| **Turista con reserva** (sin cuenta) | No · mecanismo `[DECIDIDO]` (D-35) | Recibe el comprobante y la confirmación por correo. En Fase 2, con un enlace de un solo uso (vence en 24 h) ve su reserva, pide cambio o cancelación hasta 48 h antes (D-54) y se da de baja. Si la agencia contrata el pago con tarjeta (requerimiento aparte, D-73), paga el anticipo con tarjeta desde un enlace. | 1 (correos) · 2 (enlace) |
 | **Cliente registrado** | No `[PROPUESTA]` | Turista con cuenta, separado del panel (D-37). Ve el historial de sus reservas, incluidas las hechas sin cuenta con el mismo correo. | 3 |
 | **Dueño** | Rol `dueno` en la base · permisos `[DECIDIDO por defecto]` (D-63) | Acceso completo: dashboard con ventas, reservas, tours y precios, promociones, cortesías, clientes y exportación, reembolsos. En Fase 2 además administra usuarios del panel y valores del negocio. | 1 |
 | **Administrador** | Sí `[ACTUAL]` · rol `admin` en la base | "Administra todo" según el cuestionario: mismos permisos que el dueño salvo administrar usuarios y valores del negocio. Si la agencia no tiene a nadie así (A-9 f), el rol no se usa al lanzar. | 1 |
 | **Personal de reservas** | Rol `personal` en la base · permisos `[DECIDIDO por defecto]` (D-63) | Atiende WhatsApp: ve y gestiona reservas (crear, confirmar, cambiar fecha, cancelar con motivo) y salidas (abrir, cerrar, cupo), registra pagos. **No** ve ventas totales, **no** exporta clientes, no edita precios, no registra reembolsos ni da cortesías (P-31). | 1 si hay empleados (A-9 f) · si no, 2 |
 | **Guía / operador** | Rol `guia` en la base · pantallas `[PROPUESTA]` | Ve solo la lista de viajeros de sus salidas y marca asistencia. La agencia lo dejó para más adelante (D-63). | 3 |
-| **Sistema** | Parcial | Procesos automáticos de la API: liberar pendientes a las 3 h (el cupo se libera al instante; el estado `vencida` se marca cada pocos minutos), enviar avisos y comprobantes por correo con reintentos, recordatorios (F2), registrar pagos con tarjeta (F2). | 1 |
+| **Sistema** | Parcial | Procesos automáticos de la API: liberar pendientes a las 3 h de horario de atención (D-68) (el cupo se libera al instante; el estado `vencida` se marca cada pocos minutos), enviar avisos y comprobantes por correo con reintentos, recordatorios (F2), registrar pagos con tarjeta (F2). | 1 |
 
 Nadie puede registrarse en el panel por su cuenta (D-37). En Fase 1 el alta la hace una persona del equipo técnico
 (en Cognito y en la base); en Fase 2, el dueño desde el panel (H-CTA-6).
@@ -27,8 +27,8 @@ Leyenda: **V** ver · **C** crear · **E** editar · **B** borrar/cancelar · **
 | Módulo | Visitante | Turista con reserva | Cliente registrado *(prop.)* | Personal | Guía *(prop.)* | Administrador | Dueño |
 |---|---|---|---|---|---|---|---|
 | Catálogo de tours y salidas | V (activos) | V | V | V, E salidas (abrir/cerrar, cupo) | V sus salidas | V C E B | V C E B |
-| Reservas | C (hasta 5 personas) | V la suya, pedir cambio/cancelación hasta 48 h antes *(F2)* | V las suyas, C | V C E B (con motivo) | V sus salidas (lista) | V C E B | V C E B |
-| Pagos y anticipos | — | V lo pagado; pagar anticipo con tarjeta *(F2, P-11)* | V | V C (registrar pago) | — | V C E (reembolsos) | V C E (reembolsos) |
+| Reservas | C (hasta 4 personas o el máximo del tour) | V la suya, pedir cambio/cancelación hasta 48 h antes *(F2)* | V las suyas, C | V C E B (con motivo) | V sus salidas (lista) | V C E B | V C E B |
+| Pagos y anticipos | — | V lo pagado; pagar anticipo con tarjeta *(F2, si se contrata, D-73)* | V | V C (registrar pago) | — | V C E (reembolsos) | V C E (reembolsos) |
 | Cortesías (100 %) | — | — | — | — *(P-31)* | — | C *(P-31)* | C |
 | Notificaciones | recibe | recibe | recibe | recibe avisos de reservas | recibe lista del día | configura | configura |
 | Cuentas e inicio de sesión | registrarse *(F3)* | pedir enlace al correo *(F2)* | E sus datos, borrar cuenta | entrar al panel (2.º factor) | entrar al panel (2.º factor) | entrar (2.º factor) | E usuarios del panel *(F2)* |

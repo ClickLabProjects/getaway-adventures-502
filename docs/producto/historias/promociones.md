@@ -41,11 +41,12 @@ Como administrador quiero crear, pausar y editar promociones con imagen, código
 Criterios de aceptación:
 - Dado una promo nueva con 15% para Atitlán del 1 al 15, cuando la guardo, entonces se ve "Vigente", "Programada" o "Vencida" según la fecha.
 - Dado que pongo más de 50 % en un código, cuando guardo, entonces se rechaza con "máximo 50 %; para una cortesía usa la opción en la reserva" (R19c); la API también lo rechaza.
+- Dado que el tope configurable se cambia a 40 % (D-79), cuando intento guardar un código de 45 %, entonces se rechaza sin cambiar el programa; con 40 % se acepta.
 - Dado que pongo 0%, cuando guardo, entonces se avisa que solo sirve como anuncio y el código no dará descuento.
 - Dado que borro un tour con promociones, cuando se borra, entonces sus promociones quedan pausadas (R18, en base).
 - Dado una promo nueva sin tour, cuando la guardo activa, entonces el panel me obliga a elegir un tour o marcar "para todos los tours"; sin eso no se guarda activa (en base).
 - Dado el lanzamiento, cuando se cargan los datos de producción, entonces no se carga ninguna promoción (D-58).
-Fase: 1 · Prioridad: debe · Estado: [ACTUAL] (crear/editar) / [DECIDIDO] (alcance y borrado D-29; 50 % D-59; sin promos D-58) / [PROPUESTA] (0 %)
+Fase: 1 · Prioridad: debe · Estado: [ACTUAL] (crear/editar) / [DECIDIDO] (alcance y borrado D-29; 50 % D-59, configurable y en construcción D-79; sin promos D-58) / [PROPUESTA] (0 %)
 
 ### H-PRO-6: promociones privadas y límite de usos
 Como administrador quiero códigos que no salgan en la portada y que se puedan usar un número limitado de veces.

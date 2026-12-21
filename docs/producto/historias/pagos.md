@@ -2,23 +2,26 @@
 
 Reglas relacionadas: R27–R34c.
 
-Ronda 2 · 2026-12-21: hay anticipo (25 % o 30 %, A-1) que se cobra **después** de que la agencia confirma el cupo
-(D-43); se aceptan efectivo Q y USD, transferencia, depósito, tarjeta en oficina y enlace de pago (D-51); la agencia
-quiere pago con tarjeta en el sitio (D-52, fase por decidir: P-11, A-8).
+Ronda 2b · 2026-12-21: hay anticipo, con % **definido por tour** (25 % si el tour no tiene el suyo; la reserva guarda su
+copia, D-67), que se cobra **después** de que la agencia confirma el cupo (D-43); se aceptan efectivo Q y USD,
+transferencia, depósito, tarjeta en oficina y enlace de pago (D-51). El pago con tarjeta **en el sitio** es Fase 2 y
+requerimiento adicional fuera del alcance contratado (D-73).
 
 ### H-PAG-1: ver cómo pagar antes de reservar
 Como visitante quiero saber cómo y cuándo pago antes de apartar mi lugar.
 Criterios de aceptación:
-- Dado el formulario de reserva, cuando lo veo, entonces dice que no pago nada al reservar, que la agencia confirmará el cupo y después pedirá un anticipo del X % (con el monto calculado para mis personas), y que el saldo se paga el día del tour antes de salir, en mi idioma.
+- Dado el formulario de reserva de Acatenango (anticipo 25 %) con 2 personas, cuando lo veo, entonces dice que no pago nada al reservar, que la agencia confirmará el cupo y después pedirá un anticipo del 25 % (Q325), y que el saldo (Q975) se paga el día del tour antes de salir, en mi idioma.
+- Dado que cambio el número de personas en el formulario, cuando lo cambio, entonces el monto del anticipo se actualiza.
+- Dado un tour con anticipo 0 %, cuando veo el formulario, entonces no menciona anticipo y dice que todo se paga el día del tour.
 - Dado el formulario, cuando lo veo, entonces lista las formas de pago: efectivo en quetzales o dólares, transferencia, depósito, tarjeta en la oficina y enlace de pago.
 - Dado la confirmación y el comprobante, cuando los veo, entonces muestran el monto del anticipo, el saldo y cómo pagar (datos bancarios si la agencia los da, A-9 e).
-Fase: 1 · Prioridad: debe · Estado: [DECIDIDO] (D-43, D-51) · % [PROPUESTA] (A-1)
+Fase: 1 · Prioridad: debe · Estado: [DECIDIDO] (D-43, D-51, D-67) · 25 % por confirmar (P-32)
 
 ### H-PAG-2: registrar un pago manual
 Como personal quiero registrar cada pago que recibo (anticipo o saldo) para saber cuánto debe cada reserva.
 Criterios de aceptación:
-- Dado una reserva confirmada de Q1,300 con anticipo del 30 %, cuando registro Q390 por transferencia, entonces la reserva muestra pagado Q390, saldo Q910 y estado de pago "anticipo".
-- Dado que registro el saldo de Q910 en efectivo el día del tour, cuando lo guardo, entonces el saldo es Q0 y la reserva pasa a `pagada`.
+- Dado una reserva confirmada de Q1,300 con anticipo guardado del 25 % (Q325), cuando registro Q325 por transferencia, entonces la reserva muestra pagado Q325, saldo Q975 y estado de pago "anticipo".
+- Dado que registro el saldo de Q975 en efectivo el día del tour, cuando lo guardo, entonces el saldo es Q0 y la reserva pasa a `pagada`.
 - Dado que registro un pago menor al anticipo, cuando lo guardo, entonces se acepta y el panel muestra "anticipo incompleto".
 - Dado que registro un monto mayor al saldo, cuando guardo, entonces se pide confirmación explícita.
 - Dado que registro un monto 0 o negativo, cuando guardo, entonces se rechaza.
@@ -58,12 +61,12 @@ Criterios de aceptación:
 - Dado que el proveedor confirma el mismo pago dos veces, cuando llega el segundo aviso, entonces no se registra doble.
 - Dado que la reserva ya se canceló o se liberó, cuando llega un pago tardío, entonces se avisa al personal para reembolsar o reubicar.
 - Dado una reserva pendiente (sin confirmar), cuando busco pagar, entonces no hay enlace: primero confirma la agencia (D-43).
-Fase: 2 (Fase 1 si el dueño lo decide, P-11) · Prioridad: debe en su fase · Estado: [DECIDIDO] (la agencia lo quiere, D-52) · fase, proveedor y comisión [PROPUESTA] (P-11, A-8, P-A17)
+Fase: 2 · **requerimiento adicional fuera del alcance contratado, cotización aparte (D-73)** · Prioridad: debe si se contrata · Estado: [DECIDIDO] (fase y alcance, D-73) · proveedor y comisión: solo si se contrata (A-8 b, c; P-A17)
 
 ### H-PAG-7: enlace de pago desde el panel
 Como personal quiero mandar por correo o WhatsApp un enlace de pago con el monto exacto (anticipo o saldo).
 Criterios de aceptación:
-- Dado una reserva confirmada con anticipo pendiente de Q390, cuando genero el enlace, entonces cobra Q390 y al pagarse se registra solo en la reserva.
-- Dado una reserva con saldo Q910, cuando genero el enlace del saldo, entonces cobra Q910.
+- Dado una reserva confirmada con anticipo pendiente de Q325, cuando genero el enlace, entonces cobra Q325 y al pagarse se registra solo en la reserva.
+- Dado una reserva con saldo Q975, cuando genero el enlace del saldo, entonces cobra Q975.
 - Dado que la agencia decide cobrar un recargo por tarjeta (A-8 c), cuando genero el enlace, entonces el monto lo incluye y se ve por separado.
-Fase: 2 (junto con H-PAG-6) · Prioridad: debería · Estado: [PROPUESTA] (P-11, A-8)
+Fase: 2 (junto con H-PAG-6, mismo requerimiento adicional, D-73) · Prioridad: debería si se contrata · Estado: [PROPUESTA]

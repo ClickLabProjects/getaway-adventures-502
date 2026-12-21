@@ -26,10 +26,10 @@ tiempo real y un registro único de reservas y clientes. `[ACTUAL]`
 ## Cómo gana dinero la agencia
 - Venta de tours por persona o por cuatrimoto (precios en quetzales: de Q450 a Q2,250 por persona; ATV Q600-Q850 por conductor + acompañante; ver `tours.md`). `[DECIDIDO]` (D-47, D-48)
 - Precios especiales por fecha (salidas con precio propio) y promociones con código de descuento. `[ACTUAL]`
-- **Anticipo** (25 % o 30 %, A-1) que se cobra después de que la agencia confirma el cupo; saldo el día del tour.
+- **Anticipo** (% definido por cada tour; 25 % si el tour no tiene el suyo, D-67) que se cobra después de que la agencia confirma el cupo; saldo el día del tour.
   Efectivo en quetzales o dólares, transferencia, depósito, tarjeta en oficina o enlace de pago. `[DECIDIDO]` (D-43, D-51)
-- Pago del anticipo **con tarjeta en el sitio**: la agencia lo quiere (D-52); fase por decidir (P-11, recomendado Fase 2).
-- Acompañante en ATV (Pueblos Q300; Pacaya por definir, A-7) y, más adelante, tours privados. `[DECIDIDO por defecto]` (D-48) / `[PROPUESTA]`
+- Pago del anticipo **con tarjeta en el sitio**: la agencia lo quiere (D-52); es Fase 2 y un requerimiento adicional fuera del alcance contratado, con cotización aparte (D-73).
+- Acompañante opcional en ATV (Pueblos Q300; Pacaya aplazado, D-72) y, más adelante, tours privados. `[DECIDIDO por defecto]` (D-48) / `[PROPUESTA]`
 - Cambios de fecha tardíos con recargo (monto por definir, A-5). `[DECIDIDO]` (D-55)
 
 ## Estado actual en una frase

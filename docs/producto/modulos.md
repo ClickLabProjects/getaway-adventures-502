@@ -1,6 +1,6 @@
 # Módulos
 
-Ronda 2 · 2026-12-21. El conjunto de módulos sigue siendo `[PROPUESTA]` hasta que el dueño confirme el alcance (P-16).
+Ronda 2b · 2026-12-21. El conjunto de módulos sigue siendo `[PROPUESTA]` hasta que el dueño confirme el alcance (P-16).
 
 **Plataforma (D-13 a D-22):** el sitio y el panel hablan con una **API propia** (NestJS) sobre PostgreSQL en AWS
 Lightsail; login del panel con Cognito, correos con SES, imágenes en S3, sitio en S3 + CloudFront. **No se lanza la
@@ -9,14 +9,17 @@ versión actual** (D-18). "Existe" significa "existe en el sitio actual y hay qu
 **Cambios de la ronda 2 (respuestas de la agencia, D-40 a D-66):** el catálogo recibe datos reales (`tours.md`) y dos
 salidas el mismo día en Pueblos ATV; Reservas incorpora el flujo "la agencia confirma el cupo y luego cobra el anticipo",
 el plazo de 3 h y la política de 48 h; Pagos pasa a ser imprescindible en Fase 1 (hay anticipo) y la agencia pide
-**pago con tarjeta en el sitio** (fase por decidir, P-11); Promociones agrega la cortesía manual y el tope del 50 %.
+**pago con tarjeta en el sitio** (Fase 2 y requerimiento aparte, D-73); Promociones agrega la cortesía manual y el tope del 50 %.
+**Ronda 2b (D-67 a D-80):** anticipo por tour, reloj de vencimiento detenido de noche, máximo de personas por tour,
+cierre a hora fija del día anterior; en construcción: hora por salida, casilla de factura, motivo de cancelación y tope
+configurable de códigos.
 El detalle de qué cambia en lo ya construido está en `impacto-ronda-2.md`.
 
 | Código | Módulo | Estado | Fase principal | Historias |
 |---|---|---|---|---|
 | CAT | Catálogo de tours y salidas | existe (pasar a la API) · falta hora por salida | 1 | `historias/catalogo.md` |
 | RES | Reservas | parcial (reglas clave ya en la base nueva) | 1 · 2 | `historias/reservas.md` |
-| PAG | Pagos y anticipos | nuevo | 1 (registro manual del anticipo) · 2 (tarjeta en el sitio, salvo que P-11 lo suba) | `historias/pagos.md` |
+| PAG | Pagos y anticipos | nuevo | 1 (registro manual del anticipo) · 2 (tarjeta en el sitio, requerimiento aparte, D-73) | `historias/pagos.md` |
 | NOT | Notificaciones y comprobantes | nuevo | 1 · 2 | `historias/notificaciones.md` |
 | CTA | Cuentas e inicio de sesión | parcial (roles ya en la base nueva) | 1 · 2 · 3 | `historias/cuentas.md` |
 | OPE | Panel de operación | parcial | 1 · 2 · 3 | `historias/operacion.md` |
@@ -38,9 +41,10 @@ OPE vista del guía, PRO privadas por cliente, RSN).
 - **Estado:** existe `[ACTUAL]`. En la base nueva: hora de salida y horas de corte por tour, cupo que no baja de lo
   vendido, hora de Guatemala `[DECIDIDO]`. Datos de la agencia en `tours.md` `[DECIDIDO]` (D-45 a D-50).
 - **Falta:** leer desde la API; cargar los datos reales (Offroad Q2,250, 7:00 am, lunes a jueves; cupos 40 y 30; cierres);
-  **dos salidas el mismo día** para Pueblos ATV (P-A10); cierre a hora fija del día anterior (P-A12); tarifa de
+  **dos salidas el mismo día** para Pueblos ATV (en construcción, D-76); cierre a hora fija del día anterior (D-71);
+  máximo de personas y % de anticipo por tour (D-67, D-69); tarifa de
   acompañante y cupo en cuatrimotos (D-34, D-48); punto de encuentro en la oficina con mapa (D-50); vista previa en WhatsApp (D-21).
-- **Depende de:** POL (textos), plataforma (API, S3). **Bloqueado en parte por:** A-6, A-7, A-9 c.
+- **Depende de:** POL (textos), plataforma (API, S3). **Bloqueado en parte por:** A-6, A-7 a (aplazada), A-9 c.
 - **Fase:** 1; 2 (tours privados, días de operación guardados por tour, precio en USD si A-6 lo pide).
 
 ## RES · Reservas
@@ -48,10 +52,10 @@ OPE vista del guía, PRO privadas por cliente, RSN).
 - **Roles:** visitante (crea), personal/administrador/dueño (confirman y gestionan), sistema (libera pendientes a las 3 h).
 - **Estado:** parcial. Base nueva: cupo protegido, `vencida` con plazo, corte por tour, duplicados, límites
   configurables, tope de cupo retenido `[DECIDIDO]`; la API ya crea reservas con esos límites.
-- **Falta:** cargar los valores de la agencia (5 personas, 3 h); confirmar cupo → pedir anticipo (D-43); elegir horario
+- **Falta:** cargar los valores (4 personas, 3 h de atención); reloj detenido de noche (D-68); confirmar cupo → pedir anticipo con copia del % (D-43, D-67); elegir horario
   (D-49); conductor y acompañante (D-48); casilla de factura (D-53); cambiar fecha manteniendo precio y descuento (D-55,
   D-60); cancelar con motivo (D-56) y monto a reembolsar según la política (D-54); historial; reserva desde el panel.
-- **Depende de:** CAT, NOT, POL, PAG. **Bloqueado en parte por:** A-1, A-2, A-3, A-4, A-5.
+- **Depende de:** CAT, NOT, POL, PAG. **Bloqueado en parte por:** A-2 b, A-4, A-5.
 - **Fase:** 1; 2 ("Mi reserva" por enlace al correo).
 
 ## PAG · Pagos y anticipos
@@ -61,9 +65,9 @@ OPE vista del guía, PRO privadas por cliente, RSN).
   **La agencia pide anticipo** (D-51) que se cobra después de confirmar el cupo (D-43), y **quiere pago con tarjeta en
   el sitio** (D-52).
 - **Fase:** 1 = registrar anticipo y saldo a mano (efectivo Q/USD, transferencia, depósito, tarjeta en oficina, enlace),
-  mostrar el anticipo en sitio y correos; 2 = enlace de pago del anticipo con tarjeta al confirmar (recomendado como
-  primera entrega de la Fase 2; sube a Fase 1 si el dueño lo decide, P-11, A-8).
-- **Depende de:** RES, POL, NOT; proveedor de cobros y contrato de la agencia (A-8).
+  mostrar el anticipo en sitio y correos; 2 = enlace de pago del anticipo con tarjeta al confirmar, **solo si la agencia
+  contrata ese requerimiento adicional** (D-73).
+- **Depende de:** RES, POL, NOT; para la tarjeta, proveedor de cobros y contrato de la agencia.
 
 ## NOT · Notificaciones y comprobantes
 - **Objetivo:** que nadie dependa de abrir el panel: aviso inmediato al operador, comprobante y confirmación al turista.
@@ -115,7 +119,7 @@ OPE vista del guía, PRO privadas por cliente, RSN).
   Contenido decidido: cancelación con 48 h y reglas de clima (D-54), anticipo después de confirmar (D-43, D-51),
   oficina 15 min antes (D-50), plazos de datos (D-61).
 - **Fase:** 1 (cancelación, pago, punto de encuentro, privacidad, términos); 2 (editar desde el panel, qué llevar, FAQ).
-- **Bloqueado en parte por:** A-1, A-4, A-9 c, d, e.
+- **Bloqueado en parte por:** A-4, A-9 c, d, e (y confirmar el 25 % de anticipo, P-32).
 
 ## RSN · Reseñas y fidelización
 - **Objetivo:** pedir reseña en Google y TripAdvisor después del tour (D-65), mostrarlas y premiar al que vuelve.

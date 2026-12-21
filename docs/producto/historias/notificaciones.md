@@ -22,17 +22,18 @@ Criterios de aceptación:
 - Dado que el correo dice claramente "Reserva pendiente: te confirmaremos el lugar en las próximas horas", no "confirmada".
 - Dado que marqué "acepto promociones", cuando recibo el comprobante, entonces trae un botón para confirmarlo (R37c, H-CLI-4).
 - Dado que el correo rebota o falla, cuando ocurre, entonces el panel lo muestra en esa reserva.
-- Dado que el correo sale de reservas@ del dominio de la agencia (D-57, A-9 b), cuando llega a Gmail u Outlook, entonces no cae en spam (dominio verificado).
+- Dado que el correo sale de reservas@ del dominio de la agencia (D-57; dominio a cargo del equipo técnico, D-74), cuando llega a Gmail u Outlook, entonces no cae en spam (dominio verificado).
 - Dado el comprobante (Fase 2), cuando lo leo, entonces trae el enlace "Ver mi reserva" (H-RES-16).
-Fase: 1 · Prioridad: debe · Estado: [DECIDIDO] (SES D-17; contenido D-43, D-50, D-54, D-57) · dominio y % [PROPUESTA] (A-9, A-1)
+Fase: 1 · Prioridad: debe · Estado: [DECIDIDO] (SES D-17; contenido D-43, D-50, D-54, D-57; anticipo D-67) · dominio (P-13, D-74) y correo de avisos (A-9 a) pendientes
 
 ### H-NOT-3: aviso de confirmación
 Como turista quiero saber cuándo mi reserva quedó confirmada.
 Criterios de aceptación:
 - Dado una reserva pendiente, cuando el personal la pasa a confirmada, entonces recibo un correo "Tu lugar está confirmado" en mi idioma con el monto del anticipo, cómo pagarlo y, si aplica, hasta cuándo (A-2 b).
 - Dado que se registra el anticipo, cuando se guarda, entonces recibo un correo con lo pagado y el saldo para el día del tour.
-- Dado la Fase 2 con pago con tarjeta, cuando recibo la confirmación, entonces trae el enlace de pago del anticipo (H-PAG-6).
-Fase: 1 · Prioridad: debe (la agencia confirma y luego cobra, D-43) · Estado: [DECIDIDO] (flujo) · plazo [PROPUESTA] (A-2)
+- Dado un tour con anticipo 0 %, cuando se confirma mi reserva, entonces el correo no pide anticipo y dice que todo se paga el día del tour.
+- Dado que la agencia contrata el pago con tarjeta (requerimiento aparte, D-73), cuando recibo la confirmación, entonces trae el enlace de pago del anticipo (H-PAG-6).
+Fase: 1 · Prioridad: debe (la agencia confirma y luego cobra, D-43) · Estado: [DECIDIDO] (flujo) · plazo [PROPUESTA] (A-2 b)
 
 ### H-NOT-4: aviso de cancelación, vencimiento o cambio de fecha
 Como turista quiero saber si mi reserva cambió.

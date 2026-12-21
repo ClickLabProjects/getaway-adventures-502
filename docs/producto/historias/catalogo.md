@@ -1,6 +1,7 @@
 # Historias · CAT · Catálogo de tours y salidas
 
-Ronda 2 · 2026-12-21: horarios, días, cierres, precios y cupos de la agencia en `tours.md` (D-45 a D-50).
+Ronda 2b · 2026-12-21: horarios, días, cierres, precios y cupos de la agencia en `tours.md` (D-45 a D-50); cierre a hora
+fija del día anterior (D-70, D-71), máximo de personas y % de anticipo por tour (D-67, D-69), hora por salida (D-76).
 
 ### H-CAT-1: ver tours en mi idioma
 Como visitante quiero ver los tours en inglés o español para entender qué compro.
@@ -30,7 +31,7 @@ Como visitante quiero saber exactamente dónde y a qué hora presentarme.
 Criterios de aceptación:
 - Dado cualquier tour, cuando veo su página y mi comprobante, entonces aparece "Punto de encuentro: oficina de Getaway Adventures" con la dirección y el enlace de mapa, y "preséntate 15 minutos antes de la salida" con la hora calculada (por ejemplo, Atitlán: 5:15 am).
 - Dado la página de un tour, cuando la veo, entonces no aparece la recogida en hotel.
-- Dado Pacaya ATV, cuando lo veo, entonces ya no dice "La Parada o Condesa", salvo que la agencia confirme otro punto para ese tour (A-7 d).
+- Dado Pacaya ATV, cuando lo veo, entonces ya no dice "La Parada o Condesa", salvo que la agencia confirme otro punto para ese tour (A-7 d, aplazada por el dueño, D-72). [PROPUESTA]
 Fase: 1 · Prioridad: debe · Estado: [DECIDIDO] (oficina, 15 min, D-50) · dirección [PROPUESTA] (A-9 c)
 
 ### H-CAT-5: precio por conductor y acompañante en ATV
@@ -40,7 +41,7 @@ Criterios de aceptación:
 - Dado Pacaya ATV sin precio de acompañante cargado, cuando lo veo, entonces dice "Q850 por conductor" y "¿vas en pareja? escríbenos", sin inventar un monto.
 - Dado un tour no ATV, cuando veo el precio, entonces dice "por persona".
 - Dado el Offroad 4x4, cuando veo el precio, entonces dice Q2,250 por persona; si la agencia lo pide (A-6 a), también "≈ USD 300".
-Fase: 1 · Prioridad: debe · Estado: [DECIDIDO por defecto] (D-48) · Pacaya y USD [PROPUESTA] (A-7, A-6)
+Fase: 1 · Prioridad: debe · Estado: [DECIDIDO por defecto] (D-48, D-72) · acompañante de Pacaya aplazado (A-7 a) · USD [PROPUESTA] (A-6)
 
 ### H-CAT-6: administrar tours
 Como administrador quiero crear, editar, dar de baja y reactivar tours con fotos y versión en inglés.
@@ -64,12 +65,14 @@ Fase: 1 · Prioridad: debe · Estado: [ACTUAL] (generar con días y cerrar) / [D
 ### H-CAT-8: hora de salida y cierre por tour
 Como administrador quiero definir a qué hora sale cada tour y hasta qué hora se puede reservar en línea.
 Criterios de aceptación:
-- Dado el editor de Acatenango, cuando pongo salida 8:00 y cierre "7 pm del día anterior" (13 h), entonces el sitio deja de ofrecer cada salida a las 19:00 del día anterior (hora de Guatemala).
-- Dado un tour sin cierre propio, cuando se calcula, entonces usa el valor por defecto (12 h, configurable) (R2).
+- Dado el editor de Acatenango, cuando pongo salida 8:00 y "cierre a hora fija del día anterior: 19:00", entonces el sitio deja de ofrecer cada salida a las 19:00 del día anterior (hora de Guatemala).
+- Dado el editor de Atitlán, cuando pongo salida 5:30 y cierre 19:00 del día anterior, entonces se guarda tal cual y cierra a las 19:00 exactas (D-71).
+- Dado un tour sin hora fija ni horas de corte propias, cuando se calcula, entonces usa el valor por defecto (12 h, configurable) (R2).
+- Dado el editor de un tour, cuando pongo "máximo de personas por reserva en línea: 6" y "anticipo: 30 %", entonces el sitio permite hasta 6 en ese tour y las reservas nuevas guardan 30 %; si los dejo vacíos, usa los valores generales (4 personas, 25 %) (D-67, D-69).
+- Dado que pongo un anticipo de 120 % o negativo, cuando guardo, entonces se rechaza (0 a 100).
 - Dado un tour sin hora de salida, cuando lo guardo activo, entonces el panel me pide la hora (sin ella el cierre se calcula desde las 00:00).
 - Dado que pongo un cierre de más de 168 horas, cuando guardo, entonces se rechaza.
-- Dado un cierre que no es de horas enteras (Atitlán, 7 pm para salir a las 5:30), cuando lo guardo, entonces se acepta tal cual si P-A12 se resuelve con minutos u hora fija; mientras tanto el panel solo acepta horas enteras.
-Fase: 1 · Prioridad: debe · Estado: [DECIDIDO] (en base, D-26; valores D-45, D-46) · pantalla y cierres no enteros [PROPUESTA] (P-A12, P-A10)
+Fase: 1 · Prioridad: debe · Estado: [DECIDIDO] (en base, D-26; valores D-45, D-46; hora fija D-71; máximo y anticipo por tour D-67, D-69) · pantalla [PROPUESTA] · en Fase 1 estos campos los puede cargar el equipo técnico si la pantalla no está lista
 
 ### H-CAT-9: tours privados y fechas a pedido
 Como visitante quiero pedir una fecha o un tour privado que no aparece.
