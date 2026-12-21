@@ -67,7 +67,7 @@ describe('GET /tours', () => {
     const t = lista.find((x) => x['slug'] === a.slug)!;
     expect(Object.keys(t).sort()).toEqual([
       'descripcion', 'descripcion_en', 'destino', 'destino_en', 'duracion', 'duracion_en', 'galeria', 'horario',
-      'horario_en', 'hora_salida', 'id', 'imagen_url', 'incluye', 'incluye_en', 'lat', 'lng', 'nombre', 'nombre_en',
+      'horario_en', 'hora_salida', 'max_personas_web', 'pct_anticipo', 'id', 'imagen_url', 'incluye', 'incluye_en', 'lat', 'lng', 'nombre', 'nombre_en',
       'precio_q', 'punto_salida', 'punto_salida_en', 'slug',
     ].sort());
     expect(t['precio_q']).toBe(100);
@@ -131,7 +131,7 @@ describe('GET /tours/:slug/salidas', () => {
       [2, 0, 100],
       [4, 4, 150.5],
     ]);
-    expect(Object.keys(s[0]!).sort()).toEqual(['cupo', 'disponibles', 'fecha', 'id', 'precio_q']);
+    expect(Object.keys(s[0]!).sort()).toEqual(['cupo', 'disponibles', 'fecha', 'hora', 'id', 'precio_q']);
   });
   it('rango por omisión de 60 días y desde/hasta validados', async () => {
     const e = await env.escenario({ fecha: await mas(10), horasCorte: 0 });
@@ -224,5 +224,44 @@ describe('promociones', () => {
       expect(r.statusCode).toBe(400);
       expect(r.json().code).toBe('GA_VALIDACION');
     }
+  });
+});
+
+describe('catálogo ronda 2: hora efectiva y parámetros por tour', () => {
+  it('salidas devuelven hora propia, la del tour o 00:00; ordenadas por fecha y hora', async () => {
+    const e = await env.escenario({ cupo: 5, fecha: await mas(5), horaSalida: '08:00', horasCorte: 0 }); // hereda 08:00
+    const fecha = await mas(5);
+    const nueva = async (hora: string) =>
+      (await env.dev.query(`insert into ga.salidas (tour_id, fecha, cupo, hora) values ($1, $2, 5, $3) returning id`, [e.tourId, fecha, hora])).rows[0].id as string;
+    await nueva('14:30');
+    const temprano = await nueva('06:15');
+    const sinHora = await env.escenario({ fecha: await mas(5), horasCorte: 0 });
+    const s = (await get(`/tours/${e.slug}/salidas`)).json() as { id: string; hora: string | null }[];
+    expect(s.map((x) => x.hora)).toEqual(['06:15', '08:00', '14:30']);
+    expect(s[0]!.id).toBe(temprano);
+    expect(((await get(`/tours/${sinHora.slug}/salidas`)).json() as { hora: string | null }[]).map((x) => x.hora)).toEqual(['00:00']);
+  });
+  it('una salida con hora propia cierra según esa hora, no la del tour', async () => {
+    // Tour 23:59 de hoy (abierta con corte 0); la salida propia es 00:01 de hoy: ya cerró.
+    const e = await env.escenario({ cupo: 5, fecha: await hoy(), horaSalida: '23:59', horasCorte: 0 });
+    expect(await get(`/tours/${e.slug}/salidas`).then((r) => r.json())).toHaveLength(1);
+    await env.dev.query(`update ga.salidas set hora = '00:01' where id = $1`, [e.salidaId]);
+    expect(await get(`/tours/${e.slug}/salidas`).then((r) => r.json())).toHaveLength(0);
+  });
+  it('tour devuelve max_personas_web y pct_anticipo efectivos (propios o globales)', async () => {
+    const propio = await env.escenario();
+    await env.dev.query(`update ga.tours set max_personas_web = 7, pct_anticipo = 33.5 where id = $1`, [propio.tourId]);
+    const cero = await env.escenario();
+    await env.dev.query(`update ga.tours set pct_anticipo = 0 where id = $1`, [cero.tourId]);
+    const global = await env.escenario();
+    const g = (await env.dev.query(`select ga.config_int('max_personas_reserva_web') m, ga.config_int('pct_anticipo_defecto') p`)).rows[0];
+    const lista = (await get('/tours')).json() as { slug: string; max_personas_web: number; pct_anticipo: number }[];
+    const f = (slug: string) => lista.find((t) => t.slug === slug)!;
+    expect(f(propio.slug)).toMatchObject({ max_personas_web: 7, pct_anticipo: 33.5 });
+    expect(f(cero.slug).pct_anticipo).toBe(0);
+    expect(f(global.slug)).toMatchObject({ max_personas_web: g.m, pct_anticipo: g.p });
+    expect(typeof f(global.slug).pct_anticipo).toBe('number');
+    const uno = (await get(`/tours/${propio.slug}`)).json() as Record<string, unknown>;
+    expect(uno).toMatchObject({ max_personas_web: 7, pct_anticipo: 33.5 });
   });
 });

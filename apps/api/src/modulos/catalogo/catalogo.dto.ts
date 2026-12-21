@@ -24,11 +24,14 @@ export class TourDto {
   @ApiProperty({ nullable: true, type: Number }) lng!: number | null;
   @ApiProperty({ nullable: true, type: String, example: '08:00', description: 'HH:MM, hora de Guatemala' })
   hora_salida!: string | null;
+  @ApiProperty({ description: 'Máximo de personas por reservación web (el del tour o el global)' }) max_personas_web!: number;
+  @ApiProperty({ description: 'Porcentaje de anticipo (el del tour o el global; 0 = sin anticipo)' }) pct_anticipo!: number;
 }
 
 export class SalidaDto {
   @ApiProperty() id!: string;
   @ApiProperty({ example: '2030-06-15', description: 'Fecha de negocio (Guatemala)' }) fecha!: string;
+  @ApiProperty({ example: '08:00', description: 'HH:MM Guatemala; hora efectiva de la salida' }) hora!: string;
   @ApiProperty() cupo!: number;
   @ApiProperty() disponibles!: number;
   @ApiProperty({ description: 'Precio especial de la salida o el del tour' }) precio_q!: number;

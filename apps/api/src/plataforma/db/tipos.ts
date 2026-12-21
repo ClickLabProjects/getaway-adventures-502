@@ -33,6 +33,9 @@ export interface TourTabla {
   incluye_en: Generated<string[]>;
   hora_salida: string | null;
   horas_corte: number | null;
+  max_personas_web: number | null;
+  pct_anticipo: NumericoNulo;
+  cierre_hora_dia_anterior: string | null;
 }
 
 export interface SalidaTabla {
@@ -43,6 +46,7 @@ export interface SalidaTabla {
   precio_q: NumericoNulo;
   activo: Generated<boolean>;
   created_at: Marca;
+  hora: ColumnType<string, string | null | undefined, string | null>;
 }
 
 export interface PromocionTabla {
@@ -83,6 +87,11 @@ export interface ReservacionTabla {
   expira_at: ColumnType<Date | null, Date | string | null | undefined, Date | string | null>;
   client_ref: string | null;
   cuerpo_hash: string | null;
+  necesita_factura: Generated<boolean>;
+  pct_anticipo: ColumnType<string | null, string | number | null | undefined, string | number | null>;
+  anticipo_q: ColumnType<string | null, string | number | null | undefined, string | number | null>;
+  motivo_cancelacion: string | null;
+  nota_cancelacion: string | null;
 }
 
 export type RolPanel = 'dueno' | 'admin' | 'personal' | 'guia';

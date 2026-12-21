@@ -48,6 +48,9 @@ export class FiltroErrores implements ExceptionFilter {
 
     if (excepcion instanceof ErrorNegocio) {
       problema = { ...construirProblema(excepcion.status, excepcion.code, excepcion.detail), ...excepcion.extensiones };
+    } else if ((excepcion as { code?: unknown } | null)?.code === 'GA005') {
+      // Trigger de la base: el descuento de un código supera el tope configurado.
+      problema = construirProblema(422, 'GA_DESCUENTO_EXCEDE_TOPE', 'El descuento supera el máximo permitido para un código.');
     } else if (excepcion instanceof ZodError) {
       problema = construirProblema(400, 'GA_VALIDACION', 'Los datos enviados no son válidos.');
     } else if (excepcion instanceof HttpException) {

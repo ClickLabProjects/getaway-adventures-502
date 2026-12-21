@@ -15,6 +15,8 @@ export interface SalidaBloqueada {
   tour_slug: string;
   tour_nombre: string;
   tour_nombre_en: string | null;
+  max_personas_web: number | null;
+  pct_anticipo: string | null;
 }
 
 export interface ReservaFila {
@@ -29,6 +31,9 @@ export interface ReservaFila {
   descuento_q: string;
   total_q: string;
   expira_at: Date | null;
+  pct_anticipo: string | null;
+  anticipo_q: string | null;
+  necesita_factura: boolean;
   tour_slug: string;
   tour_nombre: string;
   tour_nombre_en: string | null;
@@ -47,6 +52,9 @@ export interface NuevaReserva {
   totalQ: number;
   promoId: string | null;
   aceptaPromos: boolean;
+  necesitaFactura: boolean;
+  pctAnticipo: number;
+  anticipoQ: number;
   clientRef: string;
   cuerpoHash: string;
 }
@@ -61,6 +69,9 @@ export function aDto(f: ReservaFila): ReservaDto {
     subtotal_q: Number(f.subtotal_q),
     descuento_q: Number(f.descuento_q),
     total_q: Number(f.total_q),
+    pct_anticipo: Number(f.pct_anticipo ?? 0),
+    anticipo_q: Number(f.anticipo_q ?? 0),
+    necesita_factura: f.necesita_factura,
     expira_at: f.expira_at ? f.expira_at.toISOString() : null,
   };
 }
@@ -68,6 +79,7 @@ export function aDto(f: ReservaFila): ReservaDto {
 const COLUMNAS = sql`
   r.salida_id, r.cuerpo_hash, r.email, r.codigo, r.estado, to_char(s.fecha, 'YYYY-MM-DD') as fecha, r.personas,
   coalesce(r.subtotal_q, r.total_q) as subtotal_q, r.descuento_q, r.total_q, r.expira_at,
+  r.pct_anticipo, r.anticipo_q, r.necesita_factura,
   t.slug as tour_slug, t.nombre as tour_nombre, t.nombre_en as tour_nombre_en`;
 
 @Injectable()
@@ -87,7 +99,8 @@ export class ReservasRepo {
     const r = await sql<SalidaBloqueada>`
       select s.id, s.cupo, s.activo, t.activo as tour_activo, to_char(s.fecha, 'YYYY-MM-DD') as fecha,
              s.precio_q as precio_salida, t.precio_q as precio_tour,
-             t.slug as tour_slug, t.nombre as tour_nombre, t.nombre_en as tour_nombre_en
+             t.slug as tour_slug, t.nombre as tour_nombre, t.nombre_en as tour_nombre_en,
+             t.max_personas_web, t.pct_anticipo
       from salidas s join tours t on t.id = s.tour_id
       where s.id = ${salidaId}
       for no key update of s`.execute(tx);
@@ -152,6 +165,9 @@ export class ReservasRepo {
         total_q: n.totalQ.toFixed(2),
         promo_id: n.promoId,
         acepta_promos: n.aceptaPromos,
+        necesita_factura: n.necesitaFactura,
+        pct_anticipo: n.pctAnticipo.toFixed(2),
+        anticipo_q: n.anticipoQ.toFixed(2),
         client_ref: n.clientRef,
         cuerpo_hash: n.cuerpoHash,
       })

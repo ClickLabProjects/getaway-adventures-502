@@ -19,6 +19,7 @@ export const CODIGOS_ERROR = [
   'GA_IDEMPOTENCIA_CONFLICTO',
   'GA_DEMASIADAS_SOLICITUDES',
   'GA_CUPO_RETENIDO',
+  'GA_DESCUENTO_EXCEDE_TOPE',
 ] as const;
 
 export type CodigoError = (typeof CODIGOS_ERROR)[number];

@@ -413,6 +413,14 @@
             "nullable": true,
             "example": "08:00",
             "description": "HH:MM, hora de Guatemala"
+          },
+          "max_personas_web": {
+            "type": "number",
+            "description": "Máximo de personas por reservación web (el del tour o el global)"
+          },
+          "pct_anticipo": {
+            "type": "number",
+            "description": "Porcentaje de anticipo (el del tour o el global; 0 = sin anticipo)"
           }
         },
         "required": [
@@ -437,7 +445,9 @@
           "precio_q",
           "lat",
           "lng",
-          "hora_salida"
+          "hora_salida",
+          "max_personas_web",
+          "pct_anticipo"
         ]
       },
       "SalidaDto": {
@@ -450,6 +460,11 @@
             "type": "string",
             "example": "2030-06-15",
             "description": "Fecha de negocio (Guatemala)"
+          },
+          "hora": {
+            "type": "string",
+            "example": "08:00",
+            "description": "HH:MM Guatemala; hora efectiva de la salida"
           },
           "cupo": {
             "type": "number"
@@ -465,6 +480,7 @@
         "required": [
           "id",
           "fecha",
+          "hora",
           "cupo",
           "disponibles",
           "precio_q"
@@ -605,6 +621,11 @@
           "acepta_promos": {
             "type": "boolean"
           },
+          "necesita_factura": {
+            "type": "boolean",
+            "default": false,
+            "description": "El cliente pide factura"
+          },
           "idioma": {
             "type": "string",
             "enum": [
@@ -678,6 +699,17 @@
           "total_q": {
             "type": "number"
           },
+          "pct_anticipo": {
+            "type": "number",
+            "description": "Porcentaje de anticipo aplicado (0 = sin anticipo)"
+          },
+          "anticipo_q": {
+            "type": "number",
+            "description": "Monto del anticipo en quetzales"
+          },
+          "necesita_factura": {
+            "type": "boolean"
+          },
           "expira_at": {
             "type": "string",
             "nullable": true,
@@ -693,6 +725,9 @@
           "subtotal_q",
           "descuento_q",
           "total_q",
+          "pct_anticipo",
+          "anticipo_q",
+          "necesita_factura",
           "expira_at"
         ]
       }

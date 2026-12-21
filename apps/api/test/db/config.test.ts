@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { capturar, Entorno, prepararSuite } from '../ayudas-db';
 
 // Solo se tocan claves que ningún otro archivo de prueba lee (los archivos corren en paralelo).
-const CLAVE = 'max_personas_reserva_web'; // 1..30, original 10
+const CLAVE = 'max_personas_reserva_web'; // 1..30, original 4 (ronda 2)
 const CLAVE2 = 'max_pendientes_por_contacto'; // 1..20, original 2
 
 describe('BD: configuracion e historial', () => {
@@ -23,7 +23,7 @@ describe('BD: configuracion e historial', () => {
     env.app.query(`update ga.configuracion set valor = $2::jsonb where clave = $1`, [clave, v]);
 
   afterEach(async () => {
-    await env.dev.query(`update ga.configuracion set valor = '10' where clave = $1`, [CLAVE]);
+    await env.dev.query(`update ga.configuracion set valor = '4' where clave = $1`, [CLAVE]);
     await env.dev.query(`update ga.configuracion set valor = '2' where clave = $1`, [CLAVE2]);
     await env.dev.query(`delete from ga.configuracion_historial where clave in ($1, $2)`, [CLAVE, CLAVE2]);
   });
@@ -89,7 +89,7 @@ describe('BD: configuracion e historial', () => {
     await poner(CLAVE, '15');
     const h = await historial(CLAVE);
     expect(h).toHaveLength(2);
-    expect(h[0]).toMatchObject({ valor_anterior: 10, valor_nuevo: 12, cambiado_por: null });
+    expect(h[0]).toMatchObject({ valor_anterior: 4, valor_nuevo: 12, cambiado_por: null });
     expect(h[1]).toMatchObject({ valor_anterior: 12, valor_nuevo: 15, cambiado_por: null });
     const despues = (await env.app.query(`select actualizado_en from ga.configuracion where clave = $1`, [CLAVE])).rows[0].actualizado_en as Date;
     expect(despues.getTime()).toBeGreaterThan(antes.getTime());

@@ -61,17 +61,27 @@ Se leen con `ga.config_int('<clave>')`. La API (`ga_app`) solo puede actualizar 
 
 | Clave | Valor inicial | Rango | Qué controla |
 |---|---|---|---|
-| `horas_vencimiento_pendiente` | 24 | 1-168 | Horas que una reservación pendiente retiene cupo antes de vencer |
-| `max_personas_reserva_web` | 10 | 1-30 | Máximo de personas por reservación web |
+| `horas_vencimiento_pendiente` | 3 | 1-168 | Horas de atención que una reservación pendiente retiene cupo antes de vencer (ver `ga.calcular_expira`) |
+| `max_personas_reserva_web` | 4 | 1-30 | Máximo de personas por reservación web (cada tour puede fijar `max_personas_web`) |
 | `max_pendientes_por_contacto` | 2 | 1-20 | Máximo de pendientes vigentes por contacto |
 | `horas_corte_defecto` | 12 | 0-168 | Horas antes de la salida en que cierra la reserva (cada tour puede fijar `horas_corte`) |
 | `pct_max_cupo_pendiente_web` | 60 | 10-100 | % del cupo de una salida que pueden retener las pendientes (sin pagar) de la web; la API rechaza con `GA_CUPO_RETENIDO` |
+| `hora_inicio_atencion` | 8 | 0-23 | Hora (Guatemala) en que empieza la atención; fuera de [inicio, fin) el plazo de una pendiente no corre |
+| `hora_fin_atencion` | 20 | 1-24 | Hora en que termina la atención; si es menor o igual al inicio no hay pausa |
+| `pct_anticipo_defecto` | 25 | 0-100 | % de anticipo si el tour no define `pct_anticipo` (0 = sin anticipo) |
+| `pct_max_descuento_codigo` | 50 | 0-100 | Descuento máximo de un código de promoción; un trigger rechaza más con `GA005` |
 
 Cambiar un valor (al confirmarlo se marca como confirmado):
 ```
 update ga.configuracion set valor = '48', pendiente_confirmar = false
 where clave = 'horas_vencimiento_pendiente';
 ```
+
+Parámetros por tour (null = usa la clave global): `tours.max_personas_web`, `tours.pct_anticipo`,
+`tours.cierre_hora_dia_anterior` (si existe, la reserva cierra a esa hora del día anterior a la salida, hora de Guatemala,
+y manda sobre `horas_corte`). `salidas.hora` (null = `tours.hora_salida`) permite varias salidas el mismo día: la unicidad
+es `(tour_id, fecha, coalesce(hora, '00:00'))`. Cancelar una reservación exige `motivo_cancelacion` (y `nota_cancelacion`
+si es `otro`); las canceladas anteriores a la migración quedaron con motivo `otro`.
 
 ## Promociones huérfanas (migración de correcciones de negocio)
 La migración NO deduce el alcance de las promociones existentes: todas quedan con `aplica_todos = false` y las que no
@@ -85,7 +95,7 @@ Una promo activa debe tener tour o `aplica_todos` (lo exige un CHECK). Al borrar
 - Debe reintentar ante `40P01` (deadlock) y `40001`. Para evitar deadlocks, bloquea primero las salidas (ordenadas por id)
   y luego las reservaciones.
 - Códigos que lanzan los triggers: `GA001` `GA_CUPO_INSUFICIENTE` (detail JSON con `disponibles`), `GA002`
-  `GA_CUPO_MENOR_A_OCUPADO`, `GA003` `GA_SALIDA_CERRADA`, `GA004` `GA_FUERA_DE_PLAZO`.
+  `GA_CUPO_MENOR_A_OCUPADO`, `GA003` `GA_SALIDA_CERRADA`, `GA004` `GA_FUERA_DE_PLAZO`, `GA005` `GA_DESCUENTO_EXCEDE_TOPE` (detail JSON con `max`).
 - Al INSERTAR una reservación que ocupa lugar, la base rechaza salidas inactivas y reservas pasado el cierre
   (`ga.cierre_reserva`). Solo para el personal del panel, la API puede saltarse el plazo (no la salida inactiva) con
   `set local ga.permitir_fuera_de_plazo = 'on'` dentro de la transacción.

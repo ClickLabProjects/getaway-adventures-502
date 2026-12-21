@@ -119,10 +119,23 @@ export class Entorno {
   ): Promise<string> {
     const email = extra.email ?? this.email();
     if (extra.email) this.emails.push(extra.email.toLowerCase());
-    const r = await cliente.query(
+    // Un expira_at explícito solo lo acepta la base con ga.permitir_plazo_manual (transacción propia si hace falta).
+    const manual = extra.expira_at != null;
+    let propio: PoolClient | null = null;
+    if (manual && cliente === this.app) {
+      propio = await (cliente as Pool).connect();
+      await propio.query('begin');
+      cliente = propio;
+    }
+    if (manual) await cliente.query(`select set_config('ga.permitir_plazo_manual', 'on', true)`);
+    let r;
+    try {
+    r = await cliente.query(
       `insert into ga.reservaciones
-         (codigo, salida_id, nombre, email, telefono, personas, total_q, estado, expira_at, client_ref, acepta_promos, created_at)
-       values ($1, $2, 'Cliente Falso', $3, '55550000', $4, $5, $6, $7, $8, $9, coalesce($10::timestamptz, now()))
+         (codigo, salida_id, nombre, email, telefono, personas, total_q, estado, expira_at, client_ref, acepta_promos, created_at,
+          motivo_cancelacion)
+       values ($1, $2, 'Cliente Falso', $3, '55550000', $4, $5, $6, $7, $8, $9, coalesce($10::timestamptz, now()),
+               case when $6 = 'cancelada' then 'cliente_pidio' end)
        returning id`,
       [
         `T${randomUUID().slice(0, 12)}`,
@@ -137,6 +150,13 @@ export class Entorno {
         extra.created_at ?? null,
       ],
     );
+    if (propio) await propio.query('commit');
+    } catch (e) {
+      if (propio) await propio.query('rollback');
+      throw e;
+    } finally {
+      propio?.release();
+    }
     return r.rows[0].id as string;
   }
 

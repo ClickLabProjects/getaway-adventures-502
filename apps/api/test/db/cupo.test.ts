@@ -24,9 +24,12 @@ describe('BD: cupo, vencimiento de pendientes y concurrencia', () => {
         );
         return r.rows[0] as { h: number; ok: boolean };
       };
+      // Sin pausa nocturna (ventana 0-24) para que el resultado no dependa de la hora en que corre la prueba.
+      await env.app.query(`update ga.configuracion set valor = '0' where clave = 'hora_inicio_atencion'`);
+      await env.app.query(`update ga.configuracion set valor = '24' where clave = 'hora_fin_atencion'`);
       const antes = await horas();
       expect(antes.ok).toBe(true);
-      expect(Number(antes.h)).toBeCloseTo(24, 1);
+      expect(Number(antes.h)).toBeCloseTo(3, 1);
 
       const original = (await env.app.query(`select valor from ga.configuracion where clave = 'horas_vencimiento_pendiente'`))
         .rows[0].valor;
@@ -34,6 +37,9 @@ describe('BD: cupo, vencimiento de pendientes y concurrencia', () => {
         await env.app.query(`update ga.configuracion set valor = '48' where clave = 'horas_vencimiento_pendiente'`);
         expect(Number((await horas()).h)).toBeCloseTo(48, 1);
       } finally {
+        await env.app.query(`update ga.configuracion set valor = '8' where clave = 'hora_inicio_atencion'`);
+        await env.app.query(`update ga.configuracion set valor = '20' where clave = 'hora_fin_atencion'`);
+        await env.dev.query(`delete from ga.configuracion_historial where clave in ('hora_inicio_atencion', 'hora_fin_atencion')`);
         await env.app.query(`update ga.configuracion set valor = $1 where clave = 'horas_vencimiento_pendiente'`, [
           JSON.stringify(original),
         ]);
@@ -41,13 +47,15 @@ describe('BD: cupo, vencimiento de pendientes y concurrencia', () => {
       }
     });
 
-    it('no pisa un expira_at explícito ni lo fija en otros estados', async () => {
+    it('respeta un expira_at explícito (con permiso manual) y no lo fija en otros estados', async () => {
       const { salidaId } = await env.escenario({ cupo: 50 });
-      const a = await env.reservar(salidaId, 1, 'pendiente', { expira_at: '2031-01-01T00:00:00Z' });
+      const explicito = new Date(Date.now() + 7200_000);
+      explicito.setMilliseconds(0);
+      const a = await env.reservar(salidaId, 1, 'pendiente', { expira_at: explicito.toISOString() });
       const b = await env.reservar(salidaId, 1, 'confirmada');
       const r = await env.app.query(`select id, expira_at from ga.reservaciones where id = any($1)`, [[a, b]]);
       const por = new Map(r.rows.map((x) => [x.id, x.expira_at as Date | null]));
-      expect(por.get(a)?.toISOString()).toBe('2031-01-01T00:00:00.000Z');
+      expect(por.get(a)?.toISOString()).toBe(explicito.toISOString());
       expect(por.get(b)).toBeNull();
     });
   });
@@ -122,7 +130,7 @@ describe('BD: cupo, vencimiento de pendientes y concurrencia', () => {
       const id = await env.reservar(salidaId, 2, 'pendiente');
       await env.app.query(`update ga.reservaciones set estado = 'confirmada' where id = $1`, [id]); // no se cuenta doble
       await env.app.query(`update ga.reservaciones set estado = 'pagada' where id = $1`, [id]);
-      await env.app.query(`update ga.reservaciones set estado = 'cancelada' where id = $1`, [id]);
+      await env.app.query(`update ga.reservaciones set estado = 'cancelada', motivo_cancelacion = 'cliente_pidio' where id = $1`, [id]);
       await env.reservar(salidaId, 2, 'confirmada');
       expectCupo(await capturar(env.app.query(`update ga.reservaciones set estado = 'pagada' where id = $1`, [id])), 0);
     });

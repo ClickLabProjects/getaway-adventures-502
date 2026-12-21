@@ -93,7 +93,7 @@ describe('POST /reservaciones: camino feliz', () => {
     });
     expect(j.codigo).toMatch(/^GA-[0-9A-F]{6}$/);
     expect(new Date(j.expira_at).getTime()).toBeGreaterThan(Date.now());
-    expect(Object.keys(j).sort()).toEqual(['codigo', 'descuento_q', 'estado', 'expira_at', 'fecha', 'personas', 'subtotal_q', 'total_q', 'tour']);
+    expect(Object.keys(j).sort()).toEqual(['anticipo_q', 'codigo', 'descuento_q', 'estado', 'expira_at', 'fecha', 'necesita_factura', 'pct_anticipo', 'personas', 'subtotal_q', 'total_q', 'tour']);
     const c = await env.dev.query(`select count(*)::int n from ga.consentimientos where lower(email) = $1`, [body.email.toLowerCase()]);
     expect(c.rows[0].n).toBe(0);
   });
@@ -464,6 +464,136 @@ describe('POST /reservaciones: límite por IP', () => {
       expect((await enviar('3.3.3.3')).statusCode).toBe(429);
     } finally {
       await limitada.close();
+    }
+  });
+});
+
+describe('POST /reservaciones: ronda 2 (parámetros por tour, factura, anticipo)', () => {
+  const ponerTour = (tourId: string, cols: string, v: unknown[]) =>
+    env.dev.query(`update ga.tours set ${cols} where id = $1`, [tourId, ...v]);
+  const global = async (clave: string) =>
+    (await env.dev.query(`select ga.config_int($1) v`, [clave])).rows[0].v as number;
+  const tel = () => String(40000000 + Math.floor(Math.random() * 9999999));
+  const fila = async (codigo: string) =>
+    (await env.dev.query(`select necesita_factura, pct_anticipo::float8 p, anticipo_q::float8 a from ga.reservaciones where codigo = $1`, [codigo])).rows[0] as
+      { necesita_factura: boolean; p: number; a: number };
+
+  it('tour con max_personas_web = 2 rechaza 3 con GA_LIMITE_PERSONAS y acepta 2', async () => {
+    const e = await escenario(30);
+    await ponerTour(e.tourId, 'max_personas_web = 2', []);
+    const r = await post(cuerpoBase(e.salidaId, { personas: 3 }));
+    expect(r.statusCode).toBe(422);
+    expect(r.json()).toMatchObject({ code: 'GA_LIMITE_PERSONAS', max_personas: 2 });
+    expect((await post(cuerpoBase(e.salidaId, { personas: 2 }))).statusCode).toBe(201);
+  });
+
+  it('el máximo del tour puede ser mayor que el global', async () => {
+    const e = await escenario(30);
+    const g = await global('max_personas_reserva_web');
+    await ponerTour(e.tourId, 'max_personas_web = $2', [g + 2]);
+    expect((await post(cuerpoBase(e.salidaId, { personas: g + 2 }))).statusCode).toBe(201);
+    expect((await post(cuerpoBase(e.salidaId, { personas: g + 3 }))).statusCode).toBe(422);
+  });
+
+  it('tour sin max_personas_web usa el global (4)', async () => {
+    const e = await escenario(30);
+    const g = await global('max_personas_reserva_web');
+    expect(g).toBe(4);
+    expect((await post(cuerpoBase(e.salidaId, { personas: 4 }))).statusCode).toBe(201);
+    const r = await post(cuerpoBase(e.salidaId, { personas: 5 }));
+    expect(r.statusCode).toBe(422);
+    expect(r.json().code).toBe('GA_LIMITE_PERSONAS');
+  });
+
+  it('necesita_factura: por omisión false; true se guarda y se devuelve', async () => {
+    const e = await escenario();
+    const a = await post(cuerpoBase(e.salidaId));
+    expect(a.statusCode).toBe(201);
+    expect(a.json().necesita_factura).toBe(false);
+    expect((await fila(a.json().codigo)).necesita_factura).toBe(false);
+    const b = await post(cuerpoBase(e.salidaId, { necesita_factura: true }));
+    expect(b.statusCode).toBe(201);
+    expect(b.json().necesita_factura).toBe(true);
+    expect((await fila(b.json().codigo)).necesita_factura).toBe(true);
+  });
+
+  it('necesita_factura que no es booleano → 400 GA_VALIDACION', async () => {
+    const e = await escenario();
+    const r = await post(cuerpoBase(e.salidaId, { necesita_factura: 'si' }));
+    expect(r.statusCode).toBe(400);
+    expect(r.json().code).toBe('GA_VALIDACION');
+  });
+
+  it('anticipo del tour (30 %) sobre el total ya con descuento; se guarda en la reservación', async () => {
+    const e = await escenario();
+    await ponerTour(e.tourId, 'pct_anticipo = 30', []);
+    const cod = await promo(e.tourId, 10);
+    const r = await post(cuerpoBase(e.salidaId, { personas: 2, codigo_promo: cod })); // 200 - 20 = 180
+    expect(r.statusCode).toBe(201);
+    expect(r.json()).toMatchObject({ total_q: 180, pct_anticipo: 30, anticipo_q: 54 });
+    expect(await fila(r.json().codigo)).toMatchObject({ p: 30, a: 54 });
+  });
+
+  it('tour sin pct_anticipo usa el global (25 %)', async () => {
+    const e = await escenario();
+    const g = await global('pct_anticipo_defecto');
+    expect(g).toBe(25);
+    const r = await post(cuerpoBase(e.salidaId, { personas: 2 }));
+    expect(r.json()).toMatchObject({ total_q: 200, pct_anticipo: 25, anticipo_q: 50 });
+  });
+
+  it('tour con pct_anticipo = 0 da anticipo 0 (0 no cae al global)', async () => {
+    const e = await escenario();
+    await ponerTour(e.tourId, 'pct_anticipo = 0', []);
+    const r = await post(cuerpoBase(e.salidaId));
+    expect(r.json()).toMatchObject({ pct_anticipo: 0, anticipo_q: 0 });
+    expect(await fila(r.json().codigo)).toMatchObject({ p: 0, a: 0 });
+  });
+
+  it('el anticipo se redondea a 2 decimales (mitades hacia arriba)', async () => {
+    const e = await escenario();
+    await ponerTour(e.tourId, 'precio_q = 33.33, pct_anticipo = 30', []);
+    const a = await post(cuerpoBase(e.salidaId, { personas: 1, telefono: tel() })); // 9.999 → 10.00
+    expect(a.json()).toMatchObject({ total_q: 33.33, anticipo_q: 10 });
+    await ponerTour(e.tourId, 'precio_q = 10.05, pct_anticipo = 25', []);
+    const b = await post(cuerpoBase(e.salidaId, { personas: 1, telefono: tel() })); // 2.5125 → 2.51
+    expect(b.json()).toMatchObject({ total_q: 10.05, anticipo_q: 2.51 });
+    await ponerTour(e.tourId, 'precio_q = 0.04, pct_anticipo = 12.5', []);
+    const c = await post(cuerpoBase(e.salidaId, { personas: 1, telefono: tel() })); // 0.005 → 0.01
+    expect(c.json()).toMatchObject({ total_q: 0.04, pct_anticipo: 12.5, anticipo_q: 0.01 });
+  });
+
+  it('cambiar el porcentaje del tour después no altera reservaciones ya creadas', async () => {
+    const e = await escenario();
+    await ponerTour(e.tourId, 'pct_anticipo = 30', []);
+    const r = await post(cuerpoBase(e.salidaId));
+    await ponerTour(e.tourId, 'pct_anticipo = 50', []);
+    expect(await fila(r.json().codigo)).toMatchObject({ p: 30, a: 60 });
+  });
+
+  it('mismo Idempotency-Key con distinto necesita_factura → 409; el mismo valor repite 200', async () => {
+    const e = await escenario();
+    const key = randomUUID();
+    const body = cuerpoBase(e.salidaId, { necesita_factura: false });
+    expect((await post(body, { key })).statusCode).toBe(201);
+    const r = await post({ ...body, necesita_factura: true }, { key });
+    expect(r.statusCode).toBe(409);
+    expect(r.json().code).toBe('GA_IDEMPOTENCIA_CONFLICTO');
+    expect((await post(body, { key })).statusCode).toBe(200);
+  });
+
+  it('promo guardada por encima del tope vigente: la API limita el descuento al tope', async () => {
+    const e = await escenario();
+    const cod = await promo(e.tourId, 40); // pasa el trigger con el tope de 50
+    const TOPE = 'pct_max_descuento_codigo';
+    await env.dev.query(`update ga.configuracion set valor = '30' where clave = $1`, [TOPE]);
+    try {
+      const r = await post(cuerpoBase(e.salidaId, { personas: 2, codigo_promo: cod, telefono: tel() }));
+      expect(r.statusCode).toBe(201);
+      expect(r.json()).toMatchObject({ subtotal_q: 200, descuento_q: 60, total_q: 140 });
+    } finally {
+      await env.dev.query(`update ga.configuracion set valor = '50' where clave = $1`, [TOPE]);
+      await env.dev.query(`delete from ga.configuracion_historial where clave = $1`, [TOPE]);
     }
   });
 });

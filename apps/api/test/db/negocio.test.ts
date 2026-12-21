@@ -195,7 +195,7 @@ describe('BD: ocupa_lugar, salida cerrada, plazo, aislamiento, sobreventa, pendi
 
     it('cancelar una sobrevendida y reactivarla sí revalida', async () => {
       const { ids } = await sobrevendida();
-      await env.app.query(`update ga.reservaciones set estado = 'cancelada' where id = $1`, [ids[0]]);
+      await env.app.query(`update ga.reservaciones set estado = 'cancelada', motivo_cancelacion = 'cliente_pidio' where id = $1`, [ids[0]]);
       // vuelve a ocupar: 2 + 1 (otras) + 2 > 2
       const e = await capturar(env.app.query(`update ga.reservaciones set estado = 'confirmada' where id = $1`, [ids[0]]));
       expect(e?.code).toBe('GA001');
@@ -225,20 +225,19 @@ describe('BD: ocupa_lugar, salida cerrada, plazo, aislamiento, sobreventa, pendi
       expect(r.rows[0].vigente).toBe(true);
     });
 
-    it('si se da un expira_at nuevo al pasar a pendiente, se respeta', async () => {
+    it('si se da un expira_at nuevo al pasar a pendiente, se ignora y se calcula', async () => {
       const { salidaId } = await env.escenario({ cupo: 5 });
       const id = await env.reservar(salidaId, 1, 'confirmada');
-      await env.app.query(`update ga.reservaciones set estado = 'pendiente', expira_at = '2031-01-01T00:00:00Z' where id = $1`, [id]);
-      const r = await env.app.query(`select expira_at from ga.reservaciones where id = $1`, [id]);
-      expect((r.rows[0].expira_at as Date).toISOString()).toBe('2031-01-01T00:00:00.000Z');
+      await env.app.query(`update ga.reservaciones set estado = 'pendiente', expira_at = now() + interval '100 hours' where id = $1`, [id]);
+      const r = await env.app.query(`select expira_at < now() + interval '20 hours' as ok from ga.reservaciones where id = $1`, [id]);
+      expect(r.rows[0].ok).toBe(true);
     });
 
     it('el CHECK impide una pendiente con expira_at nulo', async () => {
       const { salidaId } = await env.escenario({ cupo: 5 });
       const id = await env.reservar(salidaId, 1, 'pendiente');
       const e = await capturar(env.app.query(`update ga.reservaciones set expira_at = null where id = $1`, [id]));
-      expect(e?.code).toBe('23514');
-      expect(e?.message).toMatch(/reservaciones_pendiente_expira_check/);
+      expect(e?.message).toMatch(/necesita expira_at/);
     });
 
     it('insertar pendiente con expira_at nulo explícito recibe plazo (no falla)', async () => {

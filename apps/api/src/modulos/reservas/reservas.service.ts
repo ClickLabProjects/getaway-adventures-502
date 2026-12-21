@@ -115,7 +115,7 @@ export class ReservasService {
       throw new ErrorNegocio('GA_SALIDA_CERRADA', 409, 'La salida seleccionada no está disponible.');
     }
 
-    const maxPersonas = await this.repo.configInt(tx, 'max_personas_reserva_web');
+    const maxPersonas = salida.max_personas_web ?? (await this.repo.configInt(tx, 'max_personas_reserva_web'));
     if (e.personas > maxPersonas) {
       throw new ErrorNegocio('GA_LIMITE_PERSONAS', 422, `Máximo ${maxPersonas} personas por reservación en línea.`, {
         max_personas: maxPersonas,
@@ -149,7 +149,9 @@ export class ReservasService {
       const p = await this.promos.validar(e.codigo_promo, salida.tour_slug, tx);
       if (!p) throw new ErrorNegocio('GA_PROMO_INVALIDA', 422, 'El código de promoción no es válido para este tour.');
       promoId = p.id;
-      descuentoPct = p.descuento_pct;
+      // Defensa en profundidad: nunca más que el tope vigente aunque la promo guardada lo supere.
+      const tope = await this.repo.configInt(tx, 'pct_max_descuento_codigo');
+      descuentoPct = Math.min(Number(p.descuento_pct), tope);
     }
 
     const c = cotizar({
@@ -158,6 +160,12 @@ export class ReservasService {
       personas: e.personas,
       descuentoPct,
     });
+
+    // Anticipo efectivo: el del tour o el global; se copia a la reservación (centavos enteros, mitades hacia arriba).
+    const pctAnticipo = salida.pct_anticipo !== null
+      ? Number(salida.pct_anticipo)
+      : await this.repo.configInt(tx, 'pct_anticipo_defecto');
+    const anticipoQ = Math.floor((Math.round(c.totalQ * 100) * Math.round(pctAnticipo * 100) * 2 + 10_000) / 20_000) / 100;
 
     let codigo: string;
     do {
@@ -178,6 +186,9 @@ export class ReservasService {
       totalQ: c.totalQ,
       promoId,
       aceptaPromos: e.acepta_promos,
+      necesitaFactura: e.necesita_factura,
+      pctAnticipo,
+      anticipoQ,
       clientRef,
       cuerpoHash: hashCuerpo(e),
     });

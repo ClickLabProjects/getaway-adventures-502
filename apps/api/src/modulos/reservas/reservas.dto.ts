@@ -21,6 +21,7 @@ export const crearReservaEsquema = z
     notas: z.string().max(1000).refine(sinControlSalvoSalto, 'Caracteres no permitidos').nullish().transform((s) => (s?.trim() ? s.trim() : null)),
     codigo_promo: z.string().max(60).nullish().transform((s) => (s && normalizarCodigo(s) ? normalizarCodigo(s) : null)),
     acepta_promos: z.boolean(),
+    necesita_factura: z.boolean().default(false),
     idioma: z.enum(['es', 'en']),
     turnstile_token: z.string().min(1).max(2048),
   })
@@ -39,6 +40,7 @@ export class CrearReservaEntradaDto {
   @ApiProperty({ required: false, nullable: true, type: String }) notas?: string | null;
   @ApiProperty({ required: false, nullable: true, type: String }) codigo_promo?: string | null;
   @ApiProperty() acepta_promos!: boolean;
+  @ApiProperty({ required: false, default: false, description: 'El cliente pide factura' }) necesita_factura?: boolean;
   @ApiProperty({ enum: ['es', 'en'] }) idioma!: 'es' | 'en';
   @ApiProperty({ description: 'Token de Cloudflare Turnstile' }) turnstile_token!: string;
 }
@@ -58,5 +60,8 @@ export class ReservaDto {
   @ApiProperty() subtotal_q!: number;
   @ApiProperty() descuento_q!: number;
   @ApiProperty() total_q!: number;
+  @ApiProperty({ description: 'Porcentaje de anticipo aplicado (0 = sin anticipo)' }) pct_anticipo!: number;
+  @ApiProperty({ description: 'Monto del anticipo en quetzales' }) anticipo_q!: number;
+  @ApiProperty() necesita_factura!: boolean;
   @ApiProperty({ nullable: true, type: String, description: 'ISO 8601 (UTC)' }) expira_at!: string | null;
 }
