@@ -3,10 +3,10 @@
 ### H-RSN-1: pedir reseña después del tour
 Como agencia quiero pedir una reseña al día siguiente del tour para conseguir más reseñas públicas.
 Criterios de aceptación:
-- Dado una reserva `completada`, cuando pasa 1 día, entonces el turista recibe un correo en su idioma con enlace a dejar reseña (Google / TripAdvisor, P-12).
+- Dado una reserva `completada`, cuando pasa 1 día, entonces el turista recibe un correo en su idioma con enlaces a Google y TripAdvisor (D-65).
 - Dado una reserva cancelada o `no_show`, cuando pasa el día, entonces no se envía.
-- Dado un cliente que se dio de baja del marketing, cuando corresponde enviar, entonces sí se envía (es mensaje de servicio) solo si la agencia lo decide así (P-12); si no, no se envía.
-Fase: 3 · Prioridad: podría · Estado: [PROPUESTA]
+- Dado un cliente que pidió dejar de recibir correos, cuando corresponde enviar, entonces no se envía (D-65).
+Fase: 3 · Prioridad: podría · Estado: [DECIDIDO por defecto] (canales, D-65)
 
 ### H-RSN-2: mostrar reseñas en el sitio
 Como visitante quiero leer opiniones de otros viajeros en la página del tour.
