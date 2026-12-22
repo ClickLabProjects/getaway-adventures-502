@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { api } from '../../../lib/api/cliente';
 import { useConsulta } from '../../../lib/api/hooks';
+import { cssUrl } from '../../../lib/css';
 import { asset } from '../../../lib/sitio';
 import { desenvolver } from '../../../lib/reserva/catalogo';
 import ConRol from '../comunes/ConRol';
@@ -32,7 +33,7 @@ export default function ListaTours() {
           <ul className="tour-list" style={{ listStyle: 'none', padding: 0, margin: 0 }} aria-busy={lista.cargando}>
             {lista.data?.map((t) => (
               <li key={t.id} className={`tour-row${t.activo ? '' : ' is-off'}`}>
-                <div className="tour-thumb" role="img" aria-label={t.nombre} style={t.imagen_url ? { backgroundImage: `url("${asset(t.imagen_url)}")` } : undefined} />
+                <div className="tour-thumb" role="img" aria-label={t.nombre} style={t.imagen_url ? { backgroundImage: cssUrl(asset(t.imagen_url)) } : undefined} />
                 <div className="tour-info">
                   <div className="tour-name">
                     <strong>{t.nombre}</strong>

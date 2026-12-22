@@ -32,7 +32,7 @@
     "db:local:seed": "cat db/datos/catalogo-tours.sql db/seed/local.sql | docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -v actualizar_tours=1 -U ga_dev -d ga_dev",
     "contratos:tipos": "openapi-typescript packages/contratos/openapi.json -o packages/contratos/src/api.d.ts",
     "web:test": "npm run test -w @ga/web",
-    "web:verificar-build": "node -e \"const fs=require('fs'),p=require('path');const w=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?w(p.join(d,e.name)):[p.join(d,e.name)]);const m=w('apps/web/dist').filter(f=>fs.readFileSync(f,'utf8').includes('dev-dueno'));if(m.length){console.error('dev-dueno en el build:',m);process.exit(1)}console.log('build limpio de modo dev')\""
+    "web:verificar-build": "node -e \"const fs=require('fs'),p=require('path');const w=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?w(p.join(d,e.name)):[p.join(d,e.name)]);const bad=[['dev-dueno',s=>s.includes('dev-dueno')],['token dev.',s=>/[\\x22'\\x60]dev\\.([\\x22'\\x60]|\\x24\\{)/.test(s)],['sitekey de prueba',s=>s.includes('1x00000000000000000000AA')]];const m=[];for(const f of w('apps/web/dist')){const s=fs.readFileSync(f,'utf8');for(const [n,t] of bad)if(t(s))m.push(n+': '+f)}if(m.length){console.error('Build no apto:',m);process.exit(1)}console.log('build limpio (sin modo dev ni sitekey de prueba)')\""
   },
   "devDependencies": {
     "dbmate": "^2.38.2",

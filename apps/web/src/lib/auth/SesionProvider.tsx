@@ -6,6 +6,7 @@ import { aProblema, type Problema } from '../api/errores';
 import { conectarApi } from './conexion';
 import { obtenerGestor, RUTA_CALLBACK, urlLogout } from './oidc';
 import type { Rol } from './roles';
+import { permitirReinicio, revocarToken, volverSeguro } from './seguridad';
 
 export interface Usuario { sub: string; rol: Rol; nombre?: string; correo?: string }
 
@@ -94,6 +95,11 @@ export function SesionProvider({ children }: { children: ReactNode }) {
       reiniciando.current = false;
       return;
     }
+    if (!permitirReinicio()) {
+      setSesion({ estado: 'error', problema: aProblema(new Error('La sesión se reinició demasiadas veces seguidas. Cierra sesión y vuelve a entrar.')) });
+      reiniciando.current = false;
+      return;
+    }
     obtenerGestor().removeUser().catch(() => {}).then(() => iniciarSesion(pathRef.current)).finally(() => { reiniciando.current = false; });
   }, [iniciarSesion]);
   const reiniciarRef = useRef(reiniciar);
@@ -120,7 +126,7 @@ export function SesionProvider({ children }: { children: ReactNode }) {
         canje ??= gestor.signinCallback();
         const u = await canje;
         canje = null;
-        const volver = (u?.state as { volver?: string } | undefined)?.volver ?? '/admin';
+        const volver = volverSeguro((u?.state as { volver?: unknown } | undefined)?.volver);
         navigate(volver, { replace: true });
         await cargarYo(u);
         return;
@@ -148,7 +154,14 @@ export function SesionProvider({ children }: { children: ReactNode }) {
   const cerrarSesion = useCallback(async () => {
     tokenDevRef.current = null;
     if (import.meta.env.DEV && import.meta.env.VITE_AUTH_MODO === 'dev') { setSesion({ estado: 'anonimo', modoDev: true }); return; }
-    await obtenerGestor().removeUser().catch(() => {});
+    const gestor = obtenerGestor();
+    const u = await gestor.getUser().catch(() => null);
+    await revocarToken(
+      u?.refresh_token,
+      (import.meta.env.VITE_COGNITO_DOMAIN as string | undefined) ?? '',
+      (import.meta.env.VITE_COGNITO_CLIENT_ID as string | undefined) ?? '',
+    );
+    await gestor.removeUser().catch(() => {});
     window.location.assign(urlLogout());
   }, []);
 

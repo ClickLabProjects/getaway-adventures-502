@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { ACCION_TURNSTILE } from '@ga/contratos';
 
 interface TurnstileApi {
   render: (el: HTMLElement, opts: Record<string, unknown>) => string;
@@ -10,9 +11,26 @@ declare global {
 }
 
 const SCRIPT_URL = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-/** Sitekey de prueba de Cloudflare: siempre pasa. Solo si no hay VITE_TURNSTILE_SITEKEY. */
+/** Sitekey de prueba de Cloudflare (siempre pasa). Solo en `vite dev`: el build de producción exige VITE_TURNSTILE_SITEKEY. */
 const SITEKEY_PRUEBA = '1x00000000000000000000AA';
-const SITEKEY = (import.meta.env.VITE_TURNSTILE_SITEKEY as string | undefined) || SITEKEY_PRUEBA;
+const SITEKEY = (import.meta.env.VITE_TURNSTILE_SITEKEY as string | undefined) || (import.meta.env.DEV ? SITEKEY_PRUEBA : '');
+
+export interface CallbacksWidget {
+  onToken: (token: string | null) => void;
+  onFalla?: () => void;
+}
+
+/** Pinta el widget con la acción que la API exige al verificar el token. */
+export function montarWidget(api: TurnstileApi, el: HTMLElement, lang: 'en' | 'es', cb: CallbacksWidget, sitekey = SITEKEY): string {
+  return api.render(el, {
+    sitekey,
+    action: ACCION_TURNSTILE,
+    language: lang,
+    callback: (tk: string) => cb.onToken(tk),
+    'expired-callback': () => cb.onToken(null),
+    'error-callback': () => { cb.onToken(null); cb.onFalla?.(); },
+  });
+}
 
 let promesaScript: Promise<void> | null = null;
 function cargarScript(): Promise<void> {
@@ -51,13 +69,10 @@ export default function Turnstile({ onToken, reiniciar = 0, lang, onFalla }: Pro
     let vivo = true;
     cargarScript().then(() => {
       if (!vivo || !caja.current || !window.turnstile) return;
-      idWidget.current = window.turnstile.render(caja.current, {
-        sitekey: SITEKEY,
-        language: lang,
-        callback: (tk: string) => cb.current.onToken(tk),
-        'expired-callback': () => cb.current.onToken(null),
-        'error-callback': () => { cb.current.onToken(null); cb.current.onFalla?.(); },
-      });
+      idWidget.current = montarWidget(
+        window.turnstile, caja.current, lang,
+        { onToken: (tk) => cb.current.onToken(tk), onFalla: () => cb.current.onFalla?.() },
+      );
     }, () => { if (vivo) cb.current.onFalla?.(); });
     return () => {
       vivo = false;

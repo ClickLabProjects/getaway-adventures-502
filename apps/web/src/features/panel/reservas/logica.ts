@@ -77,23 +77,25 @@ export const monedaForzada = (metodo: string): 'GTQ' | 'USD' | null =>
 const diasEntre = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
 
 /** Arma el cuerpo de `POST /pagos`. En USD `monto` va en dólares y se manda el tipo de cambio; `monto_q` lo calcula la base. */
-export function cuerpoPago(f: FormPago, hoy: string, confirmarExcedente = false): { ok: true; cuerpo: CuerpoPago } | { ok: false; error: string } {
+export type CampoPago = 'metodo' | 'moneda' | 'monto' | 'tipoCambio' | 'recibidoEl';
+
+export function cuerpoPago(f: FormPago, hoy: string, confirmarExcedente = false): { ok: true; cuerpo: CuerpoPago } | { ok: false; error: string; campo: CampoPago } {
   const forzada = monedaForzada(f.metodo);
-  if (!f.metodo) return { ok: false, error: 'Elige el método de pago.' };
+  if (!f.metodo) return { ok: false, error: 'Elige el método de pago.', campo: 'metodo' };
   const moneda = (forzada ?? f.moneda) as 'GTQ' | 'USD';
-  if (moneda !== 'GTQ' && moneda !== 'USD') return { ok: false, error: 'Elige la moneda.' };
+  if (moneda !== 'GTQ' && moneda !== 'USD') return { ok: false, error: 'Elige la moneda.', campo: 'moneda' };
   const monto = aNumero(f.monto);
-  if (!f.monto.trim() || !Number.isFinite(monto) || monto <= 0) return { ok: false, error: 'El monto debe ser mayor que cero.' };
-  if (!decimalesMax(monto, 2)) return { ok: false, error: 'El monto admite máximo 2 decimales.' };
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(f.recibidoEl)) return { ok: false, error: 'Indica la fecha de recepción.' };
+  if (!f.monto.trim() || !Number.isFinite(monto) || monto <= 0) return { ok: false, error: 'El monto debe ser mayor que cero.', campo: 'monto' };
+  if (!decimalesMax(monto, 2)) return { ok: false, error: 'El monto admite máximo 2 decimales.', campo: 'monto' };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(f.recibidoEl)) return { ok: false, error: 'Indica la fecha de recepción.', campo: 'recibidoEl' };
   const dif = diasEntre(f.recibidoEl, hoy);
-  if (dif < 0) return { ok: false, error: 'La fecha de recepción no puede ser futura.' };
-  if (dif > 30) return { ok: false, error: 'La fecha de recepción no puede ser de hace más de 30 días.' };
+  if (dif < 0) return { ok: false, error: 'La fecha de recepción no puede ser futura.', campo: 'recibidoEl' };
+  if (dif > 30) return { ok: false, error: 'La fecha de recepción no puede ser de hace más de 30 días.', campo: 'recibidoEl' };
   const cuerpo: CuerpoPago = { metodo: f.metodo as CuerpoPago['metodo'], moneda, monto, recibido_el: f.recibidoEl };
   if (moneda === 'USD') {
     const tc = aNumero(f.tipoCambio);
-    if (!f.tipoCambio.trim() || !Number.isFinite(tc) || tc <= 0) return { ok: false, error: 'En USD indica el tipo de cambio.' };
-    if (!decimalesMax(tc, 4)) return { ok: false, error: 'El tipo de cambio admite máximo 4 decimales.' };
+    if (!f.tipoCambio.trim() || !Number.isFinite(tc) || tc <= 0) return { ok: false, error: 'En USD indica el tipo de cambio.', campo: 'tipoCambio' };
+    if (!decimalesMax(tc, 4)) return { ok: false, error: 'El tipo de cambio admite máximo 4 decimales.', campo: 'tipoCambio' };
     cuerpo.tipo_cambio = tc;
   }
   const ref = f.referencia.trim();
@@ -158,3 +160,17 @@ export function resumenCambios(c: Record<string, unknown>): string {
     return [];
   }).join(' · ');
 }
+
+/** Total estimado (solo orientativo: el cálculo real lo hace la base al guardar). */
+export function totalEstimado(p: { personas: number; acompanantes: number; precioUnitarioQ: number; precioAcompananteQ: number | null; descuentoPct?: number }): number {
+  const bruto = p.personas * p.precioUnitarioQ + (p.precioAcompananteQ == null ? 0 : p.acompanantes * p.precioAcompananteQ);
+  return Math.round(bruto * (1 - (p.descuentoPct ?? 0) / 100) * 100) / 100;
+}
+
+/** Máximo de personas: el cupo libre de la salida o 30 si no se conoce. */
+export const maxPersonas = (cupo: number | undefined, ocupados: number | undefined): number =>
+  cupo == null || ocupados == null ? 30 : Math.max(cupo - ocupados, 1);
+
+/** Texto del aviso de excedente sobre el saldo. */
+export const avisoExcedente = (montoQ: number, saldoQ: number, fmt: (n: number) => string, aprox = false): string =>
+  `Este pago supera el saldo por ${aprox ? 'aprox. ' : ''}${fmt(Math.max(Math.round((montoQ - saldoQ) * 100) / 100, 0))}. Si es correcto, confirma el excedente para registrarlo.`;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   accionesDisponibles, avisoCambioSalida, avisoCancelacion, crearGestorClave, cuerpoPago, esDesfase, estadoEfectivo,
-  hoyGT, huellaPago, monedaForzada, pagoAnulable, resumenCambios, type FormPago, type PagoPanel,
+  avisoExcedente, hoyGT, huellaPago, maxPersonas, monedaForzada, totalEstimado, pagoAnulable, resumenCambios, type FormPago, type PagoPanel,
 } from './logica';
 
 const base = { pagado_neto_q: 0, cortesia: null, pagos: [] as { tipo: string }[] };
@@ -133,5 +133,25 @@ describe('misceláneos', () => {
   it('resume el historial: pares de/a, listas y valores sueltos', () => {
     expect(resumenCambios({ estado: { de: 'pagada', a: 'confirmada' }, personas: 2, campos_personales: ['email'], x: null, y: { z: 1 } }))
       .toBe('estado: pagada → confirmada · personas: 2 · campos personales: email');
+  });
+});
+
+describe('estimaciones de reserva', () => {
+  it('totalEstimado aplica acompañantes y descuento', () => {
+    expect(totalEstimado({ personas: 2, acompanantes: 1, precioUnitarioQ: 100, precioAcompananteQ: 50, descuentoPct: 10 })).toBe(225);
+    expect(totalEstimado({ personas: 3, acompanantes: 5, precioUnitarioQ: 100, precioAcompananteQ: null })).toBe(300);
+  });
+  it('maxPersonas usa el cupo libre o 30', () => {
+    expect(maxPersonas(10, 4)).toBe(6);
+    expect(maxPersonas(10, 10)).toBe(1);
+    expect(maxPersonas(undefined, undefined)).toBe(30);
+  });
+  it('avisoExcedente dice cuánto sobra', () => {
+    expect(avisoExcedente(500, 325, (n) => `Q${n}`)).toContain('Q175');
+    expect(avisoExcedente(10, 325, (n) => `Q${n}`)).toContain('Q0');
+  });
+  it('cuerpoPago indica el campo con error', () => {
+    const r = cuerpoPago({ metodo: '', moneda: 'GTQ', monto: '1', tipoCambio: '', referencia: '', recibidoEl: '2026-12-22' }, '2026-12-22');
+    expect(r.ok === false && r.campo).toBe('metodo');
   });
 });

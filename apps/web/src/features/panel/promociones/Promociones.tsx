@@ -63,17 +63,17 @@ export default function Promociones() {
                 const v = vigencia(p, hoy);
                 return (
                   <tr key={p.id}>
-                    <td>{p.titulo}</td>
-                    <td>{p.codigo ? <code>{p.codigo}</code> : <span className="muted">—</span>}</td>
-                    <td>{p.descuento_pct}%</td>
-                    <td>{p.aplica_todos ? T.todos : (p.tour_id && nombreTour.get(p.tour_id)) || T.tourDesconocido}</td>
-                    <td>{p.desde || p.hasta ? T.desdeHasta(fecha(p.desde), fecha(p.hasta)) : <span className="muted">{T.sinFechas}</span>}</td>
-                    <td><span className={`badge ${CLASE[v]}`}>{T.estado[v]}</span></td>
+                    <td data-label={T.cols.titulo}>{p.titulo}</td>
+                    <td data-label={T.cols.codigo}>{p.codigo ? <code>{p.codigo}</code> : <span className="muted">—</span>}</td>
+                    <td data-label={T.cols.descuento}>{p.descuento_pct}%</td>
+                    <td data-label={T.cols.alcance}>{p.aplica_todos ? T.todos : (p.tour_id && nombreTour.get(p.tour_id)) || T.tourDesconocido}</td>
+                    <td data-label={T.cols.vigencia}>{p.desde || p.hasta ? T.desdeHasta(fecha(p.desde), fecha(p.hasta)) : <span className="muted">{T.sinFechas}</span>}</td>
+                    <td data-label={T.cols.estado}><span className={`badge ${CLASE[v]}`}>{T.estado[v]}</span></td>
                     <ConRol minimo="admin">
-                      <td>
+                      <td data-label={T.cols.acciones}>
                         <div className="promo-acciones">
-                          <button type="button" className="btn btn-sm btn-ghost" onClick={() => setEdicion(p)}>{T.editar}</button>
-                          <button type="button" className="btn btn-sm btn-ghost" onClick={() => setAlternar(p)}>{p.activo ? T.desactivar : T.activar}</button>
+                          <button type="button" className="btn btn-sm btn-ghost" aria-label={`${T.editar}: ${p.titulo}`} onClick={() => setEdicion(p)}>{T.editar}</button>
+                          <button type="button" className="btn btn-sm btn-ghost" aria-label={`${p.activo ? T.desactivar : T.activar}: ${p.titulo}`} onClick={() => setAlternar(p)}>{p.activo ? T.desactivar : T.activar}</button>
                         </div>
                       </td>
                     </ConRol>
@@ -99,6 +99,7 @@ export default function Promociones() {
         <Confirmar
           titulo={T.confirmarActivo(!alternar.activo, alternar.titulo)}
           textoConfirmar={alternar.activo ? T.desactivar : T.activar}
+          peligro={alternar.activo}
           cargando={cambiarActivo.cargando}
           error={cambiarActivo.error}
           onConfirmar={() => void confirmarAlternar()}

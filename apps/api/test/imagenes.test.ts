@@ -173,6 +173,22 @@ describe('configuración de imágenes', () => {
   });
 });
 
+describe('urlImagen: caracteres peligrosos y normalización', () => {
+  const tour = {
+    slug: 'tour-prueba', nombre: 'T', destino: 'D', descripcion: '', imagen_url: 'https://cdn.ejemplo.test/a.jpg', precio_q: 10,
+    duracion: '1 h', incluye: [], punto_salida: 'P', activo: true, orden: 0, horario: null, galeria: [], lat: null, lng: null,
+  };
+  it('rechaza ( ) " \' \\ y espacios; normaliza con URL.href', () => {
+    const campos = (u: string) => (crearTourEsquema.safeParse({ ...tour, imagen_url: u }).error?.issues ?? []).map((i) => i.path[0]);
+    for (const malo of ['https://cdn.ejemplo.test/a(1).jpg', 'https://cdn.ejemplo.test/a".jpg', "https://cdn.ejemplo.test/a'.jpg",
+      'https://cdn.ejemplo.test/a\\b.jpg', 'https://cdn.ejemplo.test/a b.jpg']) {
+      expect(campos(malo), malo).toContain('imagen_url');
+    }
+    const r = crearTourEsquema.safeParse({ ...tour, imagen_url: 'https://CDN.Ejemplo.test' });
+    expect(r.success && r.data.imagen_url).toBe('https://cdn.ejemplo.test/');
+  });
+});
+
 describe('IMAGENES_HOSTS_PERMITIDOS en catálogo y promociones', () => {
   const tour = {
     slug: 'tour-prueba', nombre: 'T', destino: 'D', descripcion: '', imagen_url: 'https://cdn.ejemplo.test/a.jpg', precio_q: 10,

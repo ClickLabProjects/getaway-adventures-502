@@ -10,6 +10,7 @@ export const urlImagen = z
   .max(500)
   .url()
   .refine((u) => u.toLowerCase().startsWith('https://'), 'Debe ser https')
+  .refine((u) => !/[()"'\\\s]/.test(u), 'Caracteres no permitidos en la URL')
   .refine((u) => {
     const hosts = parsearHostsImagenes(process.env['IMAGENES_HOSTS_PERMITIDOS']);
     if (hosts.length === 0) return true;
@@ -18,4 +19,5 @@ export const urlImagen = z
     } catch {
       return false;
     }
-  }, 'Host de imagen no permitido');
+  }, 'Host de imagen no permitido')
+  .transform((u) => new URL(u).href);

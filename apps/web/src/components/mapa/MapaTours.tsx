@@ -3,6 +3,7 @@ import type React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Clock, LocateFixed, MapPin, Maximize2, Minus, Plus } from 'lucide-react';
 import { asset } from '../../lib/sitio';
+import { cssUrl } from '../../lib/css';
 import { formatQ } from '../../lib/formato';
 import type { Tour } from '../../types';
 import { campo, useLang } from '../../lib/i18n';
@@ -338,7 +339,7 @@ export default function MapaTours({ tours: originales }: Props) {
             onMouseLeave={() => setHoverPin(null)}
           >
             <Link to={`/tour/${x.slug}`} className="mcard-link" aria-label={t('map.cardAria', { name: x.nombre })}>
-              <div className="mcard-photo" style={{ backgroundImage: x.imagen_url ? `url(${asset(x.imagen_url)})` : undefined }}>
+              <div className="mcard-photo" style={{ backgroundImage: x.imagen_url ? cssUrl(asset(x.imagen_url)) : undefined }}>
                 <span className="mcard-num">{String(i + 1).padStart(2, '0')}</span>
               </div>
               <div className="mcard-body">

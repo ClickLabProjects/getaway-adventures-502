@@ -177,3 +177,33 @@ tr.is-sel td { background: #f7eee2; }
 .panel-modal-fondo { position: fixed; inset: 0; background: rgba(20, 15, 10, .5); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
 .panel-modal { width: min(480px, 100%); max-height: 90vh; overflow: auto; padding: 22px; }
 .panel-modal select, .panel-modal textarea, .panel-modal input { font-size: 16px; }
+
+/* ---------- Acciones destructivas ---------- */
+.btn.btn-peligro { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+.btn.btn-peligro:hover:not(:disabled) { background: #991b1b; border-color: #991b1b; }
+.btn.btn-peligro:focus-visible { outline: 3px solid #fca5a5; outline-offset: 2px; }
+.resumen-dialogo { margin: 0 0 12px; }
+.resumen-dialogo div { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
+.resumen-dialogo dt { color: var(--muted); }
+.resumen-dialogo dd { margin: 0; font-weight: 600; text-align: right; }
+.panel-tabla tbody tr:focus { outline: 2px solid var(--orange); outline-offset: -2px; }
+
+/* ---------- Celular: modal y tablas como tarjetas ---------- */
+.panel-modal { max-height: 90dvh; }
+@media (max-width: 639px) {
+  .panel-tabla-scroll { background: none; border: 0; overflow: visible; }
+  .panel-tabla, .panel-tabla tbody { display: block; }
+  .panel-tabla thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .panel-tabla tr { display: block; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 6px 12px; margin-bottom: 10px; }
+  .panel-tabla td { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); text-align: right; }
+  .panel-tabla tr td:last-child { border-bottom: 0; }
+  .panel-tabla td::before { content: attr(data-label); flex: none; color: var(--muted); font-size: .76rem; text-transform: uppercase; letter-spacing: .04em; text-align: left; }
+  .panel-tabla td:not([data-label])::before { content: none; }
+  .clientes-layout table, .salidas-table { min-width: 0; }
+}
+
+/* ---------- Navegación en celular ---------- */
+@media (max-width: 860px) {
+  .admin-side { position: relative; padding-right: 36px; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
+  .admin-user small { display: block; font-size: .72rem; max-width: 140px; word-break: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}

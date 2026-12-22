@@ -75,6 +75,9 @@ export function cargarConfig(env: NodeJS.ProcessEnv = process.env): Config {
   if (e.AUTH_MODO === 'dev' && e.NODE_ENV !== 'development') {
     throw new Error('Configuración inválida. AUTH_MODO=dev solo se permite con NODE_ENV=development');
   }
+  if (e.AUTH_MODO === 'dev' && !hostDbLocal(e.DATABASE_URL)) {
+    throw new Error('Configuración inválida. AUTH_MODO=dev solo se permite con una base local (host localhost, 127.0.0.1 o ::1)');
+  }
   if (e.AUTH_MODO === 'cognito') {
     const faltan = (['COGNITO_USER_POOL_ID', 'COGNITO_CLIENT_ID', 'COGNITO_REGION'] as const).filter((k) => !e[k]);
     if (faltan.length) throw new Error(`Configuración inválida o incompleta. Revisa las variables: ${faltan.join(', ')}`);
@@ -85,6 +88,7 @@ export function cargarConfig(env: NodeJS.ProcessEnv = process.env): Config {
     exigirTlsVerificado(e.DATABASE_URL);
     if (!e.TURNSTILE_SECRET) throw new Error('Configuración inválida o incompleta. Revisa las variables: TURNSTILE_SECRET');
     if (hostnames.length === 0) throw new Error('Configuración inválida o incompleta. Revisa las variables: TURNSTILE_HOSTNAMES');
+    if (!e.IMAGENES_HOSTS_PERMITIDOS?.trim()) throw new Error('Configuración inválida o incompleta. Revisa las variables: IMAGENES_HOSTS_PERMITIDOS');
   }
   if (e.NODE_ENV === 'test' && e.TURNSTILE_SECRET) {
     throw new Error('Configuración inválida. TURNSTILE_SECRET no debe definirse con NODE_ENV=test');
@@ -112,6 +116,16 @@ export function cargarConfig(env: NodeJS.ProcessEnv = process.env): Config {
     imagenesHostsPermitidos: hostsImagenes,
     corsOrigenes,
   };
+}
+
+/** true si el host de DATABASE_URL es de este equipo. */
+function hostDbLocal(url: string): boolean {
+  try {
+    const h = new URL(url).hostname.toLowerCase();
+    return h === 'localhost' || h === '127.0.0.1' || h === '::1' || h === '[::1]';
+  } catch {
+    return false;
+  }
 }
 
 /** IMAGENES_URL_BASE: URL https sin parámetros; se guarda sin "/" final. */

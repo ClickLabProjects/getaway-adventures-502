@@ -55,13 +55,13 @@ export default function ViajerosSalida() {
             <tbody>
               {d.viajeros.map((v) => (
                 <tr key={v.reserva_id}>
-                  <td><Link to={`/admin/reservas/${v.reserva_id}`} className="reserva-codigo">{v.codigo}</Link></td>
-                  <td>{v.nombre}</td>
-                  <td>{v.telefono}</td>
-                  <td className="num">{v.acompanantes ? `${v.personas} + ${v.acompanantes}` : v.personas}</td>
-                  <td><BadgeEstado estado={v.estado as keyof typeof ES.estados} /></td>
-                  <td className="num"><Dinero monto={v.saldo_q} /><br /><small className="muted">{ESTADO_PAGO[v.estado_pago] ?? v.estado_pago}</small></td>
-                  <td>{v.notas ?? ''}</td>
+                  <td data-label="Código"><Link to={`/admin/reservas/${v.reserva_id}`} className="reserva-codigo">{v.codigo}</Link></td>
+                  <td data-label="Nombre">{v.nombre}</td>
+                  <td data-label="Teléfono">{v.telefono}</td>
+                  <td data-label="Cantidad" className="num">{v.acompanantes ? `${v.personas} + ${v.acompanantes}` : v.personas}</td>
+                  <td data-label="Estado"><BadgeEstado estado={v.estado as keyof typeof ES.estados} /></td>
+                  <td data-label="Saldo" className="num"><Dinero monto={v.saldo_q} /><br /><small className="muted">{ESTADO_PAGO[v.estado_pago] ?? v.estado_pago}</small></td>
+                  <td data-label="Notas">{v.notas ?? ''}</td>
                 </tr>
               ))}
             </tbody>

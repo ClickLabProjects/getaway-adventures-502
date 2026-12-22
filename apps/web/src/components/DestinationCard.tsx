@@ -2,6 +2,7 @@ import * as React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { asset } from '../lib/sitio';
+import { cssUrl } from '../lib/css';
 import { useLang } from '../lib/i18n';
 
 interface DestinationCardProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -31,7 +32,7 @@ export const DestinationCard = React.forwardRef<HTMLDivElement, DestinationCardP
       <Link to={href} className="dcard-link" aria-label={t('card.details', { name: location })}>
         <div
           className="dcard-bg"
-          style={{ backgroundImage: [imageUrl && `url(${asset(imageUrl)})`, fallback].filter(Boolean).join(', ') }}
+          style={{ backgroundImage: [imageUrl && cssUrl(asset(imageUrl)), fallback].filter(Boolean).join(', ') }}
         />
         <div className="dcard-overlay" />
         {badge && <span className="dcard-badge">{badge}</span>}

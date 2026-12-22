@@ -1,5 +1,6 @@
 import type { Tour } from '../types';
 import { asset } from '../lib/sitio';
+import { cssUrl } from '../lib/css';
 import { campo, useLang } from '../lib/i18n';
 
 /** Color de tema (HSL) y degradado de respaldo por tour */
@@ -18,7 +19,7 @@ export const temaDe = (slug: string) => TEMAS[slug] ?? DEFAULT;
 export default function TourCover({ tour, className = '' }: { tour: Tour; className?: string }) {
   const { lang } = useLang();
   const gradiente = temaDe(tour.slug).gradiente;
-  const style = { backgroundImage: tour.imagen_url ? `url(${asset(tour.imagen_url)}), ${gradiente}` : gradiente };
+  const style = { backgroundImage: tour.imagen_url ? `${cssUrl(asset(tour.imagen_url))}, ${gradiente}` : gradiente };
 
   return (
     <div className={`cover ${className}`} style={style} role="img" aria-label={campo(tour, 'nombre', lang)}>

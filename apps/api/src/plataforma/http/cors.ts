@@ -12,7 +12,7 @@ export async function registrarCors(app: NestFastifyApplication, origenes: Confi
     origin: origenes,
     methods: ['GET', 'POST', 'PATCH'],
     allowedHeaders: ['Authorization', 'Content-Type', 'Idempotency-Key', 'If-Match'],
-    exposedHeaders: ['ETag'],
+    exposedHeaders: ['ETag', 'Retry-After', 'Content-Disposition'],
     credentials: false,
     maxAge: 600,
   });

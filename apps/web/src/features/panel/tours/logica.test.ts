@@ -99,3 +99,11 @@ describe('validarFormulario (portada heredada)', () => {
     expect(validarFormulario({ ...aFormulario(legado), imagen_url: 'https://x.com/a.jpg' }, false, legado)).toBeNull();
   });
 });
+
+describe('camposEnVacios', () => {
+  it('lista los campos con ES y sin EN', async () => {
+    const { camposEnVacios, formularioVacio } = await import('./logica');
+    const f = { ...formularioVacio(), nombre: 'Volcán', nombre_en: 'Volcano', destino: 'Antigua', duracion: '4 h' };
+    expect(camposEnVacios(f)).toEqual(['Destino', 'Duración']);
+  });
+});

@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../../lib/api/cliente';
 import { aProblema, mensajeError, type Problema } from '../../../lib/api/errores';
@@ -7,10 +7,12 @@ import { useRol } from '../../../lib/auth/SesionProvider';
 import { rolTiene } from '../../../lib/auth/roles';
 import { asset } from '../../../lib/sitio';
 import { desenvolver } from '../../../lib/reserva/catalogo';
+import Confirmar from '../comunes/Confirmar';
 import MensajeError from '../comunes/MensajeError';
+import { useAvisoSinGuardar } from '../comunes/useAvisoSinGuardar';
 import { tp } from '../i18n';
 import {
-  aFormulario, armarPatch, DIAS_ISO, alternarDia, esUrlHttps, formularioACampos, formularioVacio, validarFormulario,
+  aFormulario, armarPatch, camposEnVacios, DIAS_ISO, alternarDia, esUrlHttps, formularioACampos, formularioVacio, validarFormulario,
   type CrearTour, type FormTour, type ModoCierre, type TourPanel,
 } from './logica';
 import { subirImagenTour } from './subida';
@@ -46,6 +48,8 @@ export default function EditorTour() {
   const [urlPortada, setUrlPortada] = useState('');
   const [urlGaleria, setUrlGaleria] = useState('');
   const idMsg = useId();
+  const refMsg = useRef<HTMLDivElement>(null);
+  const [confirmarBaja, setConfirmarBaja] = useState(false);
 
   // Al llegar datos (carga o recarga) se reinicia el formulario.
   useEffect(() => {
@@ -60,6 +64,11 @@ export default function EditorTour() {
   const conflicto = errorApi?.code === 'GA_CONFLICTO_VERSION';
   const patch = tour ? armarPatch(tour, f) : {};
   const hayCambios = nuevo || Object.keys(patch).length > 0;
+  const sucio = nuevo ? JSON.stringify(f) !== JSON.stringify(formularioVacio()) : Object.keys(patch).length > 0;
+  useAvisoSinGuardar(sucio);
+  const enVacios = camposEnVacios(f);
+  // Al fallar, el foco va al mensaje para que se lea y se vea.
+  useEffect(() => { if (errorForm || errorApi) refMsg.current?.focus(); }, [errorForm, errorApi]);
 
   async function guardar(e: FormEvent) {
     e.preventDefault();
@@ -67,6 +76,12 @@ export default function EditorTour() {
     const v = validarFormulario(f, nuevo, tour);
     setErrorForm(v);
     if (v) return;
+    if (!nuevo && tour?.activo && !f.activo) { setConfirmarBaja(true); return; }
+    await enviar();
+  }
+
+  async function enviar() {
+    setConfirmarBaja(false);
     setGuardando(true);
     try {
       if (nuevo) {
@@ -277,7 +292,10 @@ export default function EditorTour() {
           <p className="small muted">Los tours no se borran: para darlo de baja, desmarca “Activo”.</p>
         </fieldset>
 
-        <div id={idMsg} aria-live="polite">
+        {enVacios.length > 0 && (
+          <p className="small muted" role="note">Falta la versión en inglés de: {enVacios.join(', ')}. El sitio mostrará el español en esos campos.</p>
+        )}
+        <div id={idMsg} ref={refMsg} tabIndex={-1} aria-live="polite">
           {errorForm && <div className="alert alert-error" role="alert">{errorForm}</div>}
           {ok && <div className="alert alert-ok" role="status">Cambios guardados.</div>}
           {conflicto && (
@@ -298,6 +316,12 @@ export default function EditorTour() {
           </div>
         )}
       </form>
+      {confirmarBaja && (
+        <Confirmar titulo="Desactivar tour" textoConfirmar="Desactivar y guardar" peligro cargando={guardando}
+          onConfirmar={() => void enviar()} onCancelar={() => setConfirmarBaja(false)}>
+          <p>«{tour?.nombre}» dejará de verse y de poder reservarse en el sitio. Las reservas existentes no cambian.</p>
+        </Confirmar>
+      )}
     </section>
   );
 }

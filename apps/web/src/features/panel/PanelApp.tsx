@@ -1,5 +1,5 @@
 import { lazy, Suspense, type ReactNode } from 'react';
-import { NavLink, Route, Routes } from 'react-router-dom';
+import { Link, NavLink, Route, Routes } from 'react-router-dom';
 import { BarChart3, CalendarCheck, Map, Megaphone, Settings, UserCog, Users, type LucideIcon } from 'lucide-react';
 import { SesionProvider, useSesion, type Usuario } from '../../lib/auth/SesionProvider';
 import type { Rol } from '../../lib/auth/roles';
@@ -131,7 +131,9 @@ function Protegida({ minimo, children }: { minimo: Rol; children: ReactNode }) {
 function Inicio({ rol }: { rol: Rol }) {
   return (
     <div className="admin-title">
-      <div><h2>Panel</h2><p className="muted">Sesión como {ES.roles[rol]}. Elige una sección del menú.</p></div>
+      <div><h2>Panel</h2><p className="muted">Sesión como {ES.roles[rol]}. Elige una sección del menú.</p>
+        <p><Link to="/admin/reservas?vista=por_confirmar" className="btn">Reservas por confirmar</Link></p>
+      </div>
     </div>
   );
 }

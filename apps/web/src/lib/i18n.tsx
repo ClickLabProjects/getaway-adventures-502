@@ -11,7 +11,6 @@ const en = {
   'wa.info': 'Hi! I would like information about your tours.',
   'wa.visit': 'Hi! I would like to visit your agency in Antigua.',
   'wa.tourInfo': 'Hi! I would like information about {tour}.',
-  'wa.booked': 'Hi! I just booked {tour} for {date} at {time} ({n} pax). My code is {code}.',
   'footer.tagline': 'Tours and adventures from Antigua Guatemala 🇬🇹',
   'footer.agency': '📍 Agency in Antigua Guatemala',
   'footer.admin': 'Agency login',
@@ -157,6 +156,25 @@ const en = {
   'confirm.pending2': ". The agency will contact you; if you need help, message us with your code.",
   'confirm.wa': 'Confirm on WhatsApp',
   'confirm.more': 'See more tours',
+  'confirm.titleNoName': 'Spot saved!',
+  'wa.booked': 'Hi! I just booked {tour} for {date} at {time} ({n} pax). My code is {code}. Deposit: {amount}. My spot is held until {until}.',
+  'wa.bookedBasic': 'Hi! I just booked {tour} for {date} at {time} ({n} pax). My code is {code}.',
+  'doc.home': 'Getaway Adventures 502 · Tours from Antigua Guatemala',
+  'doc.tour': '{name} · Getaway Adventures 502',
+  'tour.priceFrom': 'from {price}',
+  'tour.verifying': 'Hold on, we are verifying you are not a robot…',
+  'tour.pickDateFirst': 'Choose a date to continue',
+  'tour.errName': 'Enter your full name (at least 2 characters).',
+  'tour.errEmail': 'Enter a valid email address.',
+  'tour.errPhone': 'Enter a phone number with at least 8 digits.',
+  'tour.errField': 'This field is not valid.',
+  'tour.errFix': 'Please fix the highlighted fields.',
+  'tour.promoUnapplied': 'Apply your promo code (or clear it) before booking.',
+  'tour.photoOpen': 'Enlarge photo {n} of {name}',
+  'tour.photoAlt': '{name}, photo {n}',
+  'tour.photoDialog': '{name}: photo gallery',
+  'confirm.meeting': 'Departure point',
+  'confirm.contact': 'Questions? Message us on WhatsApp (+{phone}) or Instagram.',
 };
 
 type Key = keyof typeof en;
@@ -168,7 +186,6 @@ const es: Record<Key, string> = {
   'wa.info': '¡Hola! Quiero información sobre sus tours.',
   'wa.visit': '¡Hola! Quiero visitar la agencia en Antigua.',
   'wa.tourInfo': '¡Hola! Quiero información sobre {tour}.',
-  'wa.booked': '¡Hola! Acabo de reservar {tour} para el {date} a las {time} ({n} pax). Mi código es {code}.',
   'footer.tagline': 'Tours y aventuras desde Antigua Guatemala 🇬🇹',
   'footer.agency': '📍 Agencia en Antigua Guatemala',
   'footer.admin': 'Acceso agencia',
@@ -314,6 +331,25 @@ const es: Record<Key, string> = {
   'confirm.pending2': '. La agencia te contactará; si necesitas ayuda, escríbenos con tu código.',
   'confirm.wa': 'Confirmar por WhatsApp',
   'confirm.more': 'Ver más tours',
+  'confirm.titleNoName': '¡Lugar apartado!',
+  'wa.booked': '¡Hola! Acabo de reservar {tour} para el {date} a las {time} ({n} pax). Mi código es {code}. Anticipo: {amount}. Mi lugar está apartado hasta {until}.',
+  'wa.bookedBasic': '¡Hola! Acabo de reservar {tour} para el {date} a las {time} ({n} pax). Mi código es {code}.',
+  'doc.home': 'Getaway Adventures 502 · Tours desde Antigua Guatemala',
+  'doc.tour': '{name} · Getaway Adventures 502',
+  'tour.priceFrom': 'desde {price}',
+  'tour.verifying': 'Espera un momento, estamos verificando…',
+  'tour.pickDateFirst': 'Elige una fecha para continuar',
+  'tour.errName': 'Escribe tu nombre completo (mínimo 2 caracteres).',
+  'tour.errEmail': 'Escribe un correo electrónico válido.',
+  'tour.errPhone': 'Escribe un teléfono de al menos 8 dígitos.',
+  'tour.errField': 'Este campo no es válido.',
+  'tour.errFix': 'Corrige los campos marcados.',
+  'tour.promoUnapplied': 'Aplica tu código de promoción (o bórralo) antes de reservar.',
+  'tour.photoOpen': 'Ampliar foto {n} de {name}',
+  'tour.photoAlt': '{name}, foto {n}',
+  'tour.photoDialog': '{name}: galería de fotos',
+  'confirm.meeting': 'Punto de salida',
+  'confirm.contact': '¿Dudas? Escríbenos por WhatsApp (+{phone}) o Instagram.',
 };
 
 const DICT: Record<Lang, Record<Key, string>> = { en, es };
@@ -377,16 +413,4 @@ export function campo<T extends object, K extends keyof T & string>(row: T, key:
   const v = (row as Record<string, unknown>)[`${key}_en`];
   const vacio = v == null || v === '' || (Array.isArray(v) && v.length === 0);
   return (vacio ? row[key] : v) as T[K];
-}
-
-/** Traduce los mensajes de error conocidos que devuelve la base de datos */
-export function traducirError(msg: string, t: Ctx['t']): string {
-  if (msg.includes('check constraint')) return t('tour.errInvalid');
-  if (msg.includes('salida seleccionada')) return t('tour.errUnavailable');
-  if (msg.includes('tour no está disponible')) return t('tour.errTourUnavailable');
-  if (msg.includes('personas inválido')) return t('tour.errPeople');
-  if (msg.includes('código de promoción')) return t('tour.errPromo');
-  const m = msg.match(/Solo quedan (\d+) lugares/);
-  if (m) return t('tour.errOnlyLeft', { n: m[1] });
-  return msg;
 }

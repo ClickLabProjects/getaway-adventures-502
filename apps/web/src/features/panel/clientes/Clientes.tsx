@@ -59,9 +59,9 @@ export default function Clientes() {
       titulo: T.cols.acciones,
       celda: (c) => (
         <div className="cli-acciones">
-          <button type="button" className="btn btn-sm btn-ghost" onClick={() => setConsent(c)}>{c.acepta_promos ? T.darBaja : T.darAlta}</button>
+          <button type="button" className="btn btn-sm btn-ghost" aria-label={`${c.acepta_promos ? T.darBaja : T.darAlta}: ${c.email}`} onClick={() => setConsent(c)}>{c.acepta_promos ? T.darBaja : T.darAlta}</button>
           <ConRol roles={['dueno']}>
-            <button type="button" className="btn btn-sm btn-ghost" onClick={() => setAnon(c)}>{T.anonimizar}</button>
+            <button type="button" className="btn btn-sm btn-ghost" aria-label={`${T.anonimizar}: ${c.email}`} onClick={() => setAnon(c)}>{T.anonimizar}</button>
           </ConRol>
         </div>
       ),
@@ -118,6 +118,7 @@ export default function Clientes() {
 
       {consent && (
         <Confirmar
+          peligro={consent.acepta_promos}
           titulo={consent.acepta_promos ? T.tituloBaja : T.tituloAlta}
           cargando={cambiar.cargando}
           error={cambiar.error}

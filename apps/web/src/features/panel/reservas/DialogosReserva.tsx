@@ -9,10 +9,11 @@ import MensajeError from '../comunes/MensajeError';
 import Modal from '../comunes/Modal';
 import { ES } from '../i18n';
 import {
-  avisoCambioSalida, avisoCancelacion, crearGestorClave, cuerpoPago, esDesfase, hoyGT, huellaPago, monedaForzada,
+  avisoCambioSalida, avisoCancelacion, avisoExcedente, crearGestorClave, cuerpoPago, esDesfase, hoyGT, huellaPago, maxPersonas, monedaForzada, totalEstimado,
+  type CampoPago,
   type Cancelacion, type CambioSalida, type FormPago, type ReservaDetalle,
 } from './logica';
-import { METODOS_PAGO, METODOS_REEMBOLSO, MOTIVOS_CANCELACION } from './textos';
+import { ETIQUETA_METODO, METODOS_PAGO, METODOS_REEMBOLSO, MOTIVOS_CANCELACION } from './textos';
 import './reservas.css';
 
 export interface PropsDialogo {
@@ -35,11 +36,11 @@ function useAccion<A extends unknown[], R>(fn: (...a: A) => Promise<R>, onDesfas
 
 const idReserva = (r: ReservaDetalle) => ({ path: { id: r.id } });
 
-function Botones({ cargando, texto, onCerrar }: { cargando: boolean; texto: string; onCerrar: () => void }) {
+function Botones({ cargando, texto, onCerrar, peligro }: { cargando: boolean; texto: string; onCerrar: () => void; peligro?: boolean }) {
   return (
     <div className="row-actions">
       <button type="button" className="btn btn-ghost" onClick={onCerrar}>{ES.cancelar}</button>
-      <button type="submit" className="btn" disabled={cargando} aria-busy={cargando}>{texto}</button>
+      <button type="submit" className={peligro ? 'btn btn-peligro' : 'btn'} disabled={cargando} aria-busy={cargando}>{texto}</button>
     </div>
   );
 }
@@ -62,7 +63,18 @@ export function DialogoCancelarReserva({ reserva, onCerrar, onHecho, onDesfase }
   })) as unknown as Cancelacion, onDesfase);
   return (
     <DialogoMotivo titulo={`Cancelar reserva ${reserva.codigo}`} motivos={MOTIVOS_CANCELACION.map((m) => ({ valor: m.valor, etiqueta: m.etiqueta }))}
-      notaObligatoriaPara={['otro']} textoConfirmar="Cancelar reserva" cargando={a.cargando} error={a.error && !esDesfase(a.error.code) ? a.error : null}
+      notaObligatoriaPara={['otro']} textoConfirmar="Cancelar reserva" peligro cargando={a.cargando} error={a.error && !esDesfase(a.error.code) ? a.error : null}
+      resumen={(
+        <>
+          <dl className="resumen-dialogo">
+            <div><dt>Cliente</dt><dd>{reserva.nombre}</dd></div>
+            <div><dt>Salida</dt><dd>{formatFecha(reserva.salida.fecha)} · {formatHora(reserva.salida.hora)}</dd></div>
+            <div><dt>Total</dt><dd>{formatQ(reserva.total_q)}</dd></div>
+            <div><dt>Pagado neto</dt><dd>{formatQ(reserva.pagado_neto_q)}</dd></div>
+          </dl>
+          <p>Se libera el cupo de la salida.</p>
+        </>
+      )}
       onCancelar={onCerrar} onConfirmar={({ motivo, nota }) => void a.ejecutar(motivo, nota).then((r) => { if (r) onHecho(avisoCancelacion(r, formatQ)); })} />
   );
 }
@@ -119,23 +131,35 @@ export function DialogoPersonas({ reserva, onCerrar, onHecho, onDesfase }: Props
   const [personas, setPersonas] = useState(String(reserva.personas));
   const [acomp, setAcomp] = useState(String(reserva.acompanantes));
   const conAcomp = reserva.precio_acompanante_q != null;
+  const salidas = useConsulta(async (signal) =>
+    desenvolver(await api.GET('/api/v1/panel/tours/{id}/salidas', { params: { path: { id: reserva.tour.id }, query: { desde: reserva.salida.fecha } }, signal })), [reserva.tour.id, reserva.salida.fecha]);
+  const salida = salidas.data?.find((s) => s.id === reserva.salida.id);
+  // Las plazas de esta misma reserva ya cuentan como ocupadas.
+  const max = maxPersonas(salida?.cupo, salida ? salida.ocupados - reserva.personas : undefined);
+  const nuevo = totalEstimado({
+    personas: Number(personas) || 0, acompanantes: conAcomp ? Number(acomp) || 0 : 0,
+    precioUnitarioQ: reserva.precio_unitario_q, precioAcompananteQ: reserva.precio_acompanante_q, descuentoPct: reserva.descuento_pct,
+  });
   const a = useAccion(async (p: number, ac: number | undefined) => desenvolver(await api.POST('/api/v1/panel/reservas/{id}/personas', { params: idReserva(reserva), body: { personas: p, acompanantes: ac } })), onDesfase);
   return (
-    <Modal titulo={`Cambiar personas de ${reserva.codigo}`} onCerrar={onCerrar}>
+    <Modal titulo={`Cambiar personas de ${reserva.codigo}`} onCerrar={onCerrar} sucio={personas !== String(reserva.personas) || acomp !== String(reserva.acompanantes)}>
       <form className="modal-form" onSubmit={(e) => { e.preventDefault(); void a.ejecutar(Number(personas), conAcomp ? Number(acomp) : undefined).then((r) => { if (r) onHecho('Personas actualizadas; el total y el anticipo se recalcularon.'); }); }}>
         <p>El total se recalcula con el precio y el descuento guardados en la reserva.</p>
         <div className="campo-fila">
           <div>
             <label htmlFor="cp-personas">Personas *</label>
-            <input id="cp-personas" type="number" inputMode="numeric" min={1} max={30} step={1} required value={personas} onChange={(e) => setPersonas(e.target.value)} />
+            <input id="cp-personas" type="number" inputMode="numeric" min={1} max={max} step={1} required aria-describedby="cp-estimado" value={personas} onChange={(e) => setPersonas(e.target.value)} />
           </div>
           {conAcomp && (
             <div>
               <label htmlFor="cp-acomp">Acompañantes</label>
-              <input id="cp-acomp" type="number" inputMode="numeric" min={0} max={30} step={1} value={acomp} onChange={(e) => setAcomp(e.target.value)} />
+              <input id="cp-acomp" type="number" inputMode="numeric" min={0} step={1} aria-describedby="cp-estimado" value={acomp} onChange={(e) => setAcomp(e.target.value)} />
             </div>
           )}
         </div>
+        <p id="cp-estimado" role="status">Total estimado nuevo: <strong>{formatQ(nuevo)}</strong> (ahora {formatQ(reserva.total_q)}). El sistema hace el cálculo final al guardar.</p>
+        {reserva.pagos.length > 0 && <p className="alert alert-error" role="note">Esta reserva ya tiene pagos registrados (pagado neto {formatQ(reserva.pagado_neto_q)}). Revisa el saldo después de guardar.</p>}
+        {salidas.error && <MensajeError error={salidas.error} onReintentar={salidas.recargar} />}
         {a.error && !esDesfase(a.error.code) ? <MensajeError error={a.error} /> : null}
         <Botones cargando={a.cargando} texto="Guardar" onCerrar={onCerrar} />
       </form>
@@ -144,15 +168,15 @@ export function DialogoPersonas({ reserva, onCerrar, onHecho, onDesfase }: Props
 }
 
 // ---------- Texto libre con motivo (cortesía, anular pago) ----------
-function DialogoTexto({ titulo, intro, etiqueta, textoConfirmar, cargando, error, onConfirmar, onCancelar, children }: {
-  titulo: string; intro: ReactNode; etiqueta: string; textoConfirmar: string; cargando: boolean; error: unknown;
+function DialogoTexto({ titulo, intro, etiqueta, textoConfirmar, peligro, cargando, error, onConfirmar, onCancelar, children }: {
+  titulo: string; intro: ReactNode; etiqueta: string; textoConfirmar: string; peligro?: boolean; cargando: boolean; error: unknown;
   onConfirmar: (texto: string) => void; onCancelar: () => void; children?: ReactNode;
 }) {
   const [texto, setTexto] = useState('');
   const [intento, setIntento] = useState(false);
   const falta = intento && !texto.trim();
   return (
-    <Modal titulo={titulo} onCerrar={onCancelar}>
+    <Modal titulo={titulo} onCerrar={onCancelar} sucio={!!texto}>
       <form className="modal-form" noValidate onSubmit={(e) => { e.preventDefault(); setIntento(true); if (texto.trim()) onConfirmar(texto.trim()); }}>
         {intro}
         {children}
@@ -160,7 +184,7 @@ function DialogoTexto({ titulo, intro, etiqueta, textoConfirmar, cargando, error
         <textarea id="dt-texto" rows={3} maxLength={500} value={texto} aria-invalid={falta} aria-describedby={falta ? 'dt-err' : undefined} onChange={(e) => setTexto(e.target.value)} />
         {falta && <p id="dt-err" className="alert alert-error" role="alert">Este campo es obligatorio.</p>}
         {error ? <MensajeError error={error} /> : null}
-        <Botones cargando={cargando} texto={textoConfirmar} onCerrar={onCancelar} />
+        <Botones cargando={cargando} texto={textoConfirmar} onCerrar={onCancelar} peligro={peligro} />
       </form>
     </Modal>
   );
@@ -169,19 +193,23 @@ function DialogoTexto({ titulo, intro, etiqueta, textoConfirmar, cargando, error
 export function DialogoCortesia({ reserva, onCerrar, onHecho, onDesfase }: PropsDialogo) {
   const a = useAccion(async (motivo: string) => desenvolver(await api.POST('/api/v1/panel/reservas/{id}/cortesia', { params: idReserva(reserva), body: { motivo, confirmar: true } })), onDesfase);
   return (
-    <DialogoTexto titulo={`Cortesía para ${reserva.codigo}`} etiqueta="Motivo de la cortesía" textoConfirmar="Dar cortesía" cargando={a.cargando}
+    <DialogoTexto titulo={`Cortesía para ${reserva.codigo}`} etiqueta="Motivo de la cortesía" textoConfirmar="Dar cortesía" peligro cargando={a.cargando}
       error={a.error && !esDesfase(a.error.code) ? a.error : null} onCancelar={onCerrar}
-      intro={<p className="alert alert-error">La reserva quedará en Q0 y como pagada. No se puede deshacer desde esta pantalla.</p>}
+      intro={<p className="alert alert-error" role="note">Se perdonan {formatQ(reserva.total_q)}. La reserva quedará en Q0 y como pagada. No se puede deshacer desde esta pantalla.</p>}
       onConfirmar={(m) => void a.ejecutar(m).then((r) => { if (r) onHecho('Cortesía aplicada.'); })} />
   );
 }
 
 export function DialogoAnularPago({ reserva, pagoId, onCerrar, onHecho, onDesfase }: PropsDialogo & { pagoId: string }) {
+  const pago = reserva.pagos.find((p) => p.id === pagoId);
   const a = useAccion(async (motivo: string) => desenvolver(await api.POST('/api/v1/panel/pagos/{id}/anular', { params: { path: { id: pagoId } }, body: { motivo } })), onDesfase);
   return (
-    <DialogoTexto titulo={`Anular pago de ${reserva.codigo}`} etiqueta="Motivo de la anulación" textoConfirmar="Anular pago" cargando={a.cargando}
+    <DialogoTexto titulo={`Anular pago de ${reserva.codigo}`} etiqueta="Motivo de la anulación" textoConfirmar="Anular pago" peligro cargando={a.cargando}
       error={a.error && !esDesfase(a.error.code) ? a.error : null} onCancelar={onCerrar}
-      intro={<p>Se registra una anulación nueva; el pago original no se modifica.</p>}
+      intro={<>
+        {pago && <p><strong>{formatQ(pago.monto_q)} · {ETIQUETA_METODO[pago.metodo] ?? pago.metodo} · {formatFecha(pago.recibido_el, { day: 'numeric', month: 'short', year: 'numeric' })}</strong></p>}
+        <p>Se registra una anulación nueva; el pago original no se modifica.</p>
+      </>}
       onConfirmar={(m) => void a.ejecutar(m).then((r) => { if (r) onHecho('Pago anulado.'); })} />
   );
 }
@@ -190,7 +218,7 @@ export function DialogoAnularPago({ reserva, pagoId, onCerrar, onHecho, onDesfas
 export function DialogoPago({ reserva, onCerrar, onHecho, onDesfase }: PropsDialogo) {
   const hoy = useMemo(() => hoyGT(), []);
   const [f, setF] = useState<FormPago>({ metodo: '', moneda: 'GTQ', monto: '', tipoCambio: '', referencia: '', recibidoEl: hoy });
-  const [errorForm, setErrorForm] = useState<string | null>(null);
+  const [errorForm, setErrorForm] = useState<{ error: string; campo: CampoPago } | null>(null);
   const [pideExcedente, setPideExcedente] = useState(false);
   const clave = useRef(crearGestorClave()).current;
   const a = useAccion(async (cuerpo: NonNullable<ReturnType<typeof armar>>, key: string) => desenvolver(await api.POST('/api/v1/panel/reservas/{id}/pagos', {
@@ -202,7 +230,7 @@ export function DialogoPago({ reserva, onCerrar, onHecho, onDesfase }: PropsDial
 
   function armar(confirmar: boolean) {
     const r = cuerpoPago(f, hoy, confirmar);
-    if (!r.ok) { setErrorForm(r.error); return null; }
+    if (!r.ok) { setErrorForm({ error: r.error, campo: r.campo }); return null; }
     return r.cuerpo;
   }
 
@@ -215,47 +243,52 @@ export function DialogoPago({ reserva, onCerrar, onHecho, onDesfase }: PropsDial
   };
 
   useEffect(() => { if (a.error?.code === 'GA_EXCEDENTE_SIN_CONFIRMAR') setPideExcedente(true); }, [a.error]);
+  const montoNum = Number(f.monto.trim().replace(',', '.'));
+  const montoQ = moneda === 'USD' ? montoNum * Number(f.tipoCambio.trim().replace(',', '.')) : montoNum;
+  const inv = (c: CampoPago) => (errorForm?.campo === c ? true : undefined);
+  const desc = (c: CampoPago) => (errorForm?.campo === c ? 'pg-error' : undefined);
   const errorMostrar = a.error && !esDesfase(a.error.code) && a.error.code !== 'GA_EXCEDENTE_SIN_CONFIRMAR' ? a.error : null;
 
   return (
-    <Modal titulo={`Registrar pago de ${reserva.codigo}`} onCerrar={onCerrar}>
+    <Modal titulo={`Registrar pago de ${reserva.codigo}`} onCerrar={onCerrar} sucio={!!(f.metodo || f.monto || f.referencia || f.tipoCambio)}>
       <form className="modal-form" noValidate onSubmit={(e) => { e.preventDefault(); void enviar(pideExcedente); }}>
         <p>Saldo pendiente: <strong>{formatQ(reserva.saldo_q)}</strong>{reserva.anticipo_q ? ` · Anticipo: ${formatQ(reserva.anticipo_q)}` : ''}</p>
         <label htmlFor="pg-metodo">Método *</label>
-        <select id="pg-metodo" value={f.metodo} required onChange={(e) => set({ metodo: e.target.value })}>
+        <select id="pg-metodo" value={f.metodo} required aria-invalid={inv('metodo')} aria-describedby={desc('metodo')} onChange={(e) => set({ metodo: e.target.value })}>
           <option value="">Elige el método</option>
           {METODOS_PAGO.map((m) => <option key={m.valor} value={m.valor}>{m.etiqueta}</option>)}
         </select>
         <div className="campo-fila">
           <div>
             <label htmlFor="pg-moneda">Moneda *</label>
-            <select id="pg-moneda" value={moneda} disabled={!!forzada} onChange={(e) => set({ moneda: e.target.value })}>
+            <select id="pg-moneda" value={moneda} disabled={!!forzada} aria-invalid={inv('moneda')} aria-describedby={desc('moneda')} onChange={(e) => set({ moneda: e.target.value })}>
               <option value="GTQ">Quetzales (GTQ)</option>
               <option value="USD">Dólares (USD)</option>
             </select>
           </div>
           <div>
             <label htmlFor="pg-monto">Monto en {moneda} *</label>
-            <input id="pg-monto" inputMode="decimal" autoComplete="off" value={f.monto} onChange={(e) => set({ monto: e.target.value })} />
+            <input id="pg-monto" inputMode="decimal" autoComplete="off" aria-invalid={inv('monto')} aria-describedby={desc('monto')} value={f.monto} onChange={(e) => set({ monto: e.target.value })} />
           </div>
         </div>
         {moneda === 'USD' && (
           <>
             <label htmlFor="pg-tc">Tipo de cambio (Q por US$1) *</label>
-            <input id="pg-tc" inputMode="decimal" autoComplete="off" value={f.tipoCambio} onChange={(e) => set({ tipoCambio: e.target.value })} aria-describedby="pg-tc-ayuda" />
+            <input id="pg-tc" inputMode="decimal" autoComplete="off" value={f.tipoCambio} onChange={(e) => set({ tipoCambio: e.target.value })} aria-invalid={inv('tipoCambio')} aria-describedby={errorForm?.campo === 'tipoCambio' ? 'pg-error pg-tc-ayuda' : 'pg-tc-ayuda'} />
             <p id="pg-tc-ayuda" className="hint">El equivalente en quetzales lo calcula el sistema al guardar.</p>
           </>
         )}
         <label htmlFor="pg-ref">Referencia</label>
         <input id="pg-ref" maxLength={120} autoComplete="off" value={f.referencia} onChange={(e) => set({ referencia: e.target.value })} />
         <label htmlFor="pg-fecha">Fecha de recepción *</label>
-        <input id="pg-fecha" type="date" max={hoy} value={f.recibidoEl} onChange={(e) => set({ recibidoEl: e.target.value })} />
+        <input id="pg-fecha" type="date" max={hoy} aria-invalid={inv('recibidoEl')} aria-describedby={desc('recibidoEl')} value={f.recibidoEl} onChange={(e) => set({ recibidoEl: e.target.value })} />
 
-        <div aria-live="polite">
-          {errorForm && <p className="alert alert-error" role="alert">{errorForm}</p>}
-          {errorMostrar && <MensajeError error={errorMostrar} />}
-          {pideExcedente && <p className="alert alert-error">Este pago supera el saldo. Si es correcto, confirma el excedente para registrarlo.</p>}
+        {/* Un solo anuncio: la región es la que habla; los mensajes dentro no llevan role propio. */}
+        <div aria-live="assertive" aria-atomic="true">
+          {errorForm && <p id="pg-error" className="alert alert-error">{errorForm.error}</p>}
+          {pideExcedente && <p className="alert alert-error">{avisoExcedente(Number.isFinite(montoQ) ? montoQ : 0, reserva.saldo_q, formatQ, moneda === 'USD')}</p>}
         </div>
+        {errorMostrar && <MensajeError error={errorMostrar} />}
         <Botones cargando={a.cargando} texto={pideExcedente ? 'Confirmar excedente y registrar' : 'Registrar pago'} onCerrar={onCerrar} />
       </form>
     </Modal>
@@ -281,7 +314,7 @@ export function DialogoReembolso({ reserva, onCerrar, onHecho, onDesfase }: Prop
     void a.ejecutar(n).then((r) => { if (r) onHecho('Reembolso registrado.'); });
   };
   return (
-    <Modal titulo={`Reembolso de ${reserva.codigo}`} onCerrar={onCerrar}>
+    <Modal titulo={`Reembolso de ${reserva.codigo}`} onCerrar={onCerrar} sucio={!!(monto || metodo || motivo)}>
       <form className="modal-form" noValidate onSubmit={enviar}>
         <p>Pagado neto: <strong>{formatQ(reserva.pagado_neto_q)}</strong>. No se puede reembolsar más que eso.</p>
         <label htmlFor="rb-monto">Monto en Q *</label>

@@ -15,6 +15,13 @@ describe('cargarConfig: AUTH_MODO', () => {
     expect(() => cargarConfig({ NODE_ENV: 'production', AUTH_MODO: 'dev', DATABASE_URL: DB })).toThrow(/AUTH_MODO=dev/);
     expect(() => cargarConfig({ NODE_ENV: 'test', AUTH_MODO: 'dev' })).toThrow(/AUTH_MODO=dev/);
   });
+  it('dev exige base local (localhost, 127.0.0.1, ::1)', () => {
+    const remota = 'postgres://u:p@db.ejemplo.com:5432/ga';
+    expect(() => cargarConfig({ NODE_ENV: 'development', AUTH_MODO: 'dev', DATABASE_URL: remota })).toThrow(/base local/);
+    for (const h of ['localhost', '127.0.0.1', '[::1]']) {
+      expect(cargarConfig({ NODE_ENV: 'development', AUTH_MODO: 'dev', DATABASE_URL: `postgres://u:p@${h}:5432/ga` }).authModo).toBe('dev');
+    }
+  });
   it('dev en development no exige COGNITO_*', () => {
     const c = cargarConfig({ NODE_ENV: 'development', AUTH_MODO: 'dev', DATABASE_URL: DB });
     expect(c.authModo).toBe('dev');
@@ -50,8 +57,10 @@ describe('verificador de desarrollo', () => {
     const ok = await yo(app, 'dev.dev-admin');
     expect(ok.statusCode).toBe(200);
     expect(ok.json()).toEqual({ sub: 'dev-admin', rol: 'admin' });
-    expect((await yo(app, 'dev.inexistente')).statusCode).toBe(403);
+    expect((await yo(app, 'dev.dev-inexistente')).statusCode).toBe(403);
     expect((await yo(app, 'dev.Mayus')).statusCode).toBe(401);
+    expect((await yo(app, 'dev.admin')).statusCode).toBe(401); // sin prefijo dev-
+    expect((await yo(app, 'dev.dev-' + 'a'.repeat(61))).statusCode).toBe(401);
     expect((await yo(app, 'dev.')).statusCode).toBe(401);
     expect((await yo(app, 'dev.' + 'a'.repeat(65))).statusCode).toBe(401);
   });

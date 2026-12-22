@@ -27,13 +27,13 @@ export default function Configuracion() {
             <tbody>
               {cfg.data.map((c) => (
                 <tr key={c.clave}>
-                  <td><code>{c.clave}</code></td>
-                  <td>
+                  <td data-label={T.cols.clave}><code>{c.clave}</code></td>
+                  <td data-label={T.cols.valor}>
                     <strong>{formatearValor(c.valor)}</strong>
-                    {c.pendiente_confirmar && <> <span className="badge badge-warn" title={T.pendienteAyuda}>{T.pendiente}</span></>}
+                    {c.pendiente_confirmar && <> <span className="badge badge-warn" title={T.pendienteAyuda}>{T.pendiente}</span><small className="muted"> {T.pendienteAyuda}</small></>}
                   </td>
-                  <td>{c.descripcion}</td>
-                  <td>{formatInstanteGT(c.actualizado_en)}</td>
+                  <td data-label={T.cols.descripcion}>{c.descripcion}</td>
+                  <td data-label={T.cols.actualizado}>{formatInstanteGT(c.actualizado_en)}</td>
                 </tr>
               ))}
             </tbody>
@@ -53,11 +53,11 @@ export default function Configuracion() {
             <tbody>
               {his.data.map((h, i) => (
                 <tr key={`${h.clave}-${h.cambiado_en}-${i}`}>
-                  <td>{formatInstanteGT(h.cambiado_en)}</td>
-                  <td><code>{h.clave}</code></td>
-                  <td>{formatearValor(h.valor_anterior)}</td>
-                  <td>{formatearValor(h.valor_nuevo)}</td>
-                  <td>{h.cambiado_por ?? T.sistema}</td>
+                  <td data-label={T.colsH.cuando}>{formatInstanteGT(h.cambiado_en)}</td>
+                  <td data-label={T.colsH.clave}><code>{h.clave}</code></td>
+                  <td data-label={T.colsH.antes}>{formatearValor(h.valor_anterior)}</td>
+                  <td data-label={T.colsH.despues}>{formatearValor(h.valor_nuevo)}</td>
+                  <td data-label={T.colsH.quien}>{h.cambiado_por ?? T.sistema}</td>
                 </tr>
               ))}
             </tbody>

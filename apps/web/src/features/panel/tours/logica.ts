@@ -228,3 +228,15 @@ export function armarPatchSalida(
   }
   return p;
 }
+
+type ClaveTexto = 'nombre' | 'nombre_en' | 'destino' | 'destino_en' | 'descripcion' | 'descripcion_en' | 'duracion' | 'duracion_en' | 'punto_salida' | 'punto_salida_en' | 'horario' | 'horario_en' | 'incluye' | 'incluye_en';
+const PARES_EN: [ClaveTexto, ClaveTexto, string][] = [
+  ['nombre', 'nombre_en', 'Nombre'], ['destino', 'destino_en', 'Destino'], ['descripcion', 'descripcion_en', 'Descripción'],
+  ['duracion', 'duracion_en', 'Duración'], ['punto_salida', 'punto_salida_en', 'Punto de salida'],
+  ['horario', 'horario_en', 'Horario'], ['incluye', 'incluye_en', 'Incluye'],
+];
+
+/** Etiquetas de los campos con texto en español pero sin su versión en inglés. */
+export function camposEnVacios(f: Pick<FormTour, ClaveTexto>): string[] {
+  return PARES_EN.filter(([es, en]) => String(f[es]).trim() && !String(f[en]).trim()).map(([, , etiqueta]) => etiqueta);
+}

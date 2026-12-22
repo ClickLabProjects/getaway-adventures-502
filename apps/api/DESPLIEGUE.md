@@ -75,7 +75,8 @@ Variables (las tres son necesarias; si falta alguna el endpoint responde 503 `GA
 `S3_BUCKET_IMAGENES`, `S3_REGION`, `IMAGENES_URL_BASE` (https, p. ej. el dominio de CloudFront; `url_publica` = base + clave).
 Credenciales: cadena por defecto del SDK, es decir el rol de la instancia (permiso `s3:PutObject` sobre `tours/*` del bucket).
 El bucket debe permitir CORS desde el origen del panel para el POST del formulario (configuración del bucket, no de la API).
-`IMAGENES_HOSTS_PERMITIDOS` (opcional, hostnames separados por comas): si se define, `imagen_url` y `galeria`
+`IMAGENES_HOSTS_PERMITIDOS` (hostnames separados por comas; **obligatoria con NODE_ENV=production**): `imagen_url` y `galeria`
+rechazan además URLs con `(`, `)`, `"`, `'`, `\` o espacios. Si se define, `imagen_url` y `galeria`
 de tours y promociones solo aceptan esos hosts (siempre https).
 
 ## CORS

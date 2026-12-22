@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { MapPin } from 'lucide-react';
 import { IMG, MAPS_URL } from '../lib/sitio';
 import { DestinationCard } from '../components/DestinationCard';
@@ -17,6 +18,7 @@ export default function Home() {
     return r.map(aTour);
   }, []);
   const promociones = useConsulta(async (signal) => desenvolver(await api.GET('/api/v1/promociones', { signal })), []);
+  useEffect(() => { document.title = t('doc.home'); }, [t]);
   const tours = catalogo.data;
   const promos = promociones.data ?? [];
 

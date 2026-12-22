@@ -27,6 +27,7 @@ export default function DetalleReserva() {
   const rol = useRol();
   const consulta = useConsulta(async (signal) =>
     desenvolver(await api.GET('/api/v1/panel/reservas/{id}', { params: { path: { id } }, signal })) as unknown as ReservaDetalle, [id]);
+  const tours = useConsulta(async (signal) => desenvolver(await api.GET('/api/v1/panel/tours', { signal })), []);
   const [dialogo, setDialogo] = useState<Dialogo | null>(null);
   const [aviso, setAviso] = useState<{ texto: string; tipo: 'ok' | 'aviso' } | null>(null);
   const r = consulta.data;
@@ -45,6 +46,7 @@ export default function DetalleReserva() {
   if (!r) return <p className="muted" role="status">{ES.cargando}</p>;
 
   const estado = estadoEfectivo(r.estado, r.expira_at);
+  const porConductor = tours.data?.find((t) => t.id === r.tour.id)?.unidad_cupo === 'vehiculos';
   const ac = accionesDisponibles({ ...r, estado }, rol);
   const cerrar = () => setDialogo(null);
   const propsDialogo: PropsDialogo = {
@@ -120,7 +122,7 @@ export default function DetalleReserva() {
         <section className="panel" aria-labelledby="dr-dinero">
           <h3 id="dr-dinero">Totales y saldo</h3>
           <dl className="facts">
-            <Fila k={`Precio por ${r.personas === 1 ? 'persona' : 'persona'}`}><Dinero monto={r.precio_unitario_q} /></Fila>
+            <Fila k={porConductor ? 'Precio por conductor' : 'Precio por persona'}><Dinero monto={r.precio_unitario_q} /></Fila>
             {r.precio_acompanante_q != null && <Fila k="Precio por acompañante"><Dinero monto={r.precio_acompanante_q} /></Fila>}
             <Fila k="Subtotal"><Dinero monto={r.subtotal_q} /></Fila>
             {r.descuento_q > 0 && <Fila k={`Descuento (${r.descuento_pct} %)`}>− <Dinero monto={r.descuento_q} /></Fila>}
@@ -176,16 +178,17 @@ export default function DetalleReserva() {
 
 function FilaPago({ p, todos, puedeAnular, onAnular }: { p: PagoPanel; todos: PagoPanel[]; puedeAnular: boolean; onAnular: () => void }) {
   const anulado = p.tipo === 'pago' && !pagoAnulable(p, todos);
+  const fechaPago = formatFecha(p.recibido_el, { day: 'numeric', month: 'short', year: 'numeric' });
   return (
     <tr className={anulado ? 'pago-anulado' : undefined}>
-      <td>{formatFecha(p.recibido_el, { day: 'numeric', month: 'short', year: 'numeric' })}</td>
-      <td>{TIPO_PAGO[p.tipo] ?? p.tipo}{anulado ? ' (anulado)' : ''}</td>
-      <td>{ETIQUETA_METODO[p.metodo] ?? p.metodo}</td>
-      <td className="num">{p.moneda === 'USD' ? `US$ ${p.monto}${p.tipo_cambio ? ` × ${p.tipo_cambio}` : ''}` : <Dinero monto={p.monto} />}</td>
-      <td className="num"><Dinero monto={p.monto_q} /></td>
-      <td>{p.referencia ?? p.motivo ?? '—'}</td>
-      <td>{p.registrado_por}</td>
-      <td>{puedeAnular && pagoAnulable(p, todos) && <button type="button" className="btn btn-sm btn-ghost" onClick={onAnular} aria-label={`Anular pago del ${p.recibido_el}`}>Anular</button>}</td>
+      <td data-label="Fecha">{fechaPago}</td>
+      <td data-label="Tipo">{TIPO_PAGO[p.tipo] ?? p.tipo}{anulado ? ' (anulado)' : ''}</td>
+      <td data-label="Método">{ETIQUETA_METODO[p.metodo] ?? p.metodo}</td>
+      <td data-label="Monto" className="num">{p.moneda === 'USD' ? `US$ ${p.monto}${p.tipo_cambio ? ` × ${p.tipo_cambio}` : ''}` : <Dinero monto={p.monto} />}</td>
+      <td data-label="En quetzales" className="num"><Dinero monto={p.monto_q} /></td>
+      <td data-label="Referencia">{p.referencia ?? p.motivo ?? '—'}</td>
+      <td data-label="Registró">{p.registrado_por}</td>
+      <td>{puedeAnular && pagoAnulable(p, todos) && <button type="button" className="btn btn-sm btn-ghost" onClick={onAnular} aria-label={`Anular pago del ${fechaPago}, ${TIPO_PAGO[p.tipo] ?? p.tipo} de ${ETIQUETA_METODO[p.metodo] ?? p.metodo}`}>Anular</button>}</td>
     </tr>
   );
 }

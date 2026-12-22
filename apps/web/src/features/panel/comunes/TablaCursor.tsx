@@ -24,6 +24,10 @@ export default function TablaCursor<T>({ columnas, cargarPagina, clave, deps = [
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<Problema | null>(null);
   const ctl = useRef<AbortController | null>(null);
+  const cuerpo = useRef<HTMLTableSectionElement>(null);
+  const focoEn = useRef<number | null>(null);
+  const filasRef = useRef<T[]>([]);
+  filasRef.current = filas;
   const fnRef = useRef(cargarPagina);
   fnRef.current = cargarPagina;
 
@@ -33,6 +37,7 @@ export default function TablaCursor<T>({ columnas, cargarPagina, clave, deps = [
     ctl.current = c;
     setCargando(true);
     setError(null);
+    focoEn.current = cursor ? filasRef.current.length : null;
     try {
       const p = await fnRef.current(cursor, c.signal);
       if (c.signal.aborted) return;
@@ -53,6 +58,18 @@ export default function TablaCursor<T>({ columnas, cargarPagina, clave, deps = [
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pedir, ...deps]);
 
+  // Tras "cargar más", el foco pasa a la primera fila nueva.
+  useEffect(() => {
+    if (focoEn.current == null || cargando) return;
+    const fila = cuerpo.current?.rows[focoEn.current];
+    focoEn.current = null;
+    fila?.focus();
+  }, [filas, cargando]);
+
+  const estadoTexto = cargando ? tp('cargando')
+    : !error && filas.length > 0 ? `${filas.length} ${filas.length === 1 ? 'resultado' : 'resultados'}${siguiente ? ' (hay más)' : ''}`
+    : '';
+
   return (
     <div className="panel-tabla-caja" aria-busy={cargando}>
       {filas.length > 0 && (
@@ -60,13 +77,13 @@ export default function TablaCursor<T>({ columnas, cargarPagina, clave, deps = [
           <table className="panel-tabla">
             <caption className="sr-only">{etiqueta}</caption>
             <thead><tr>{columnas.map((c) => <th key={c.titulo} scope="col" className={c.clase}>{c.titulo}</th>)}</tr></thead>
-            <tbody>
-              {filas.map((f) => <tr key={clave(f)}>{columnas.map((c) => <td key={c.titulo} className={c.clase}>{c.celda(f)}</td>)}</tr>)}
+            <tbody ref={cuerpo}>
+              {filas.map((f) => <tr key={clave(f)} tabIndex={-1}>{columnas.map((c) => <td key={c.titulo} data-label={c.titulo} className={c.clase}>{c.celda(f)}</td>)}</tr>)}
             </tbody>
           </table>
         </div>
       )}
-      {cargando && <p className="muted" role="status">{tp('cargando')}</p>}
+      <p className={cargando ? 'muted' : 'sr-only'} role="status">{estadoTexto}</p>
       {error && <MensajeError error={error} onReintentar={() => void pedir(siguiente && filas.length ? siguiente : null)} />}
       {!cargando && !error && filas.length === 0 && <p className="empty muted">{vacio ?? tp('sinResultados')}</p>}
       {!cargando && !error && siguiente && (

@@ -7,7 +7,8 @@ import { formatFecha, formatHora } from '../../../lib/formato';
 import Modal from '../comunes/Modal';
 import MensajeError from '../comunes/MensajeError';
 import { ES } from '../i18n';
-import { crearGestorClave, hoyGT } from './logica';
+import { crearGestorClave, hoyGT, maxPersonas, totalEstimado } from './logica';
+import { formatQ } from '../../../lib/formato';
 import { ORIGENES } from './textos';
 import './reservas.css';
 
@@ -46,6 +47,12 @@ export default function NuevaReserva({ onCerrar, onCreada }: Props) {
   const conAcompanantes = tour?.precio_acompanante_q != null;
   const unidad = tour?.unidad_cupo === 'vehiculos' ? 'Vehículos' : 'Personas';
   const salida = salidas.data?.find((s) => s.id === salidaId);
+  const max = maxPersonas(salida?.cupo, salida?.ocupados);
+  const estimado = tour ? totalEstimado({
+    personas: Number(personas) || 0, acompanantes: conAcompanantes ? Number(acompanantes) || 0 : 0,
+    precioUnitarioQ: salida?.precio_q ?? tour.precio_q, precioAcompananteQ: tour.precio_acompanante_q ?? null,
+  }) : null;
+  const sucio = !!(tourId || nombre || email || telefono || notas || origen || factura);
 
   const enviar = async (e: FormEvent) => {
     e.preventDefault();
@@ -62,7 +69,7 @@ export default function NuevaReserva({ onCerrar, onCreada }: Props) {
   };
 
   return (
-    <Modal titulo="Nueva reserva" onCerrar={onCerrar}>
+    <Modal titulo="Nueva reserva" onCerrar={onCerrar} sucio={sucio}>
       <form className="modal-form reservas-form" onSubmit={(e) => void enviar(e)} noValidate={false}>
         <label htmlFor="nr-tour">Tour *</label>
         <select id="nr-tour" value={tourId} required onChange={(e) => { setTourId(e.target.value); setSalidaId(''); }}>
@@ -87,15 +94,19 @@ export default function NuevaReserva({ onCerrar, onCreada }: Props) {
         <div className="campo-fila">
           <div>
             <label htmlFor="nr-personas">{unidad} *</label>
-            <input id="nr-personas" type="number" inputMode="numeric" min={1} max={30} step={1} required value={personas} onChange={(e) => setPersonas(e.target.value)} />
+            <input id="nr-personas" type="number" inputMode="numeric" min={1} max={max} step={1} required value={personas} onChange={(e) => setPersonas(e.target.value)} />
           </div>
           {conAcompanantes && (
             <div>
               <label htmlFor="nr-acomp">Acompañantes</label>
-              <input id="nr-acomp" type="number" inputMode="numeric" min={0} max={30} step={1} value={acompanantes} onChange={(e) => setAcompanantes(e.target.value)} />
+              <input id="nr-acomp" type="number" inputMode="numeric" min={0} step={1} value={acompanantes} onChange={(e) => setAcompanantes(e.target.value)} />
             </div>
           )}
         </div>
+
+        {estimado != null && tour && (
+          <p role="status">Total estimado: <strong>{formatQ(estimado)}</strong>. El sistema calcula el total final (con descuentos y anticipo) al crear la reserva.</p>
+        )}
 
         <label htmlFor="nr-nombre">Nombre del cliente *</label>
         <input id="nr-nombre" required maxLength={120} autoComplete="off" value={nombre} onChange={(e) => setNombre(e.target.value)} />

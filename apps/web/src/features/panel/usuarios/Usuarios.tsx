@@ -43,13 +43,13 @@ export default function Usuarios() {
             <tbody>
               {lista.data.map((u) => (
                 <tr key={u.sub}>
-                  <td>{u.email}{u.sub === yo && <> <span className="badge badge-info">{T.tu}</span></>}</td>
-                  <td>{ES.roles[u.rol]}</td>
-                  <td><span className={`badge ${u.activo ? 'badge-on' : 'badge-off'}`}>{u.activo ? T.activo : T.inactivo}</span></td>
-                  <td>{formatInstanteGT(u.creado_en)}</td>
-                  <td>
+                  <td data-label={T.cols.correo}>{u.email}{u.sub === yo && <> <span className="badge badge-info">{T.tu}</span></>}</td>
+                  <td data-label={T.cols.rol}>{ES.roles[u.rol]}</td>
+                  <td data-label={T.cols.estado}><span className={`badge ${u.activo ? 'badge-on' : 'badge-off'}`}>{u.activo ? T.activo : T.inactivo}</span></td>
+                  <td data-label={T.cols.creado}>{formatInstanteGT(u.creado_en)}</td>
+                  <td data-label={T.cols.acciones}>
                     {u.activo && u.sub !== yo
-                      ? <button type="button" className="btn btn-sm btn-ghost" style={{ minHeight: 44 }} onClick={() => { setObjetivo(u); }}>{T.desactivar}</button>
+                      ? <button type="button" className="btn btn-sm btn-ghost" style={{ minHeight: 44 }} aria-label={`${T.desactivar}: ${u.email}`} onClick={() => { setObjetivo(u); }}>{T.desactivar}</button>
                       : <span className="muted">—</span>}
                   </td>
                 </tr>
@@ -63,12 +63,14 @@ export default function Usuarios() {
         <Confirmar
           titulo={T.confirmarTitulo}
           textoConfirmar={T.desactivar}
+          peligro
           cargando={desactivar.cargando}
           error={desactivar.error && desactivar.error.code !== 'GA_ULTIMO_DUENO' ? desactivar.error : undefined}
           onConfirmar={() => void confirmar()}
           onCancelar={() => setObjetivo(null)}
         >
           <p>{T.confirmarTexto(objetivo.email)}</p>
+          <p>Rol actual: <strong>{ES.roles[objetivo.rol]}</strong></p>
           {desactivar.error?.code === 'GA_ULTIMO_DUENO' && <p className="alert alert-error" role="alert">{T.ultimoDueno}</p>}
         </Confirmar>
       )}

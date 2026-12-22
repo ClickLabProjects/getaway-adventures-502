@@ -1,10 +1,9 @@
 import { Logger } from '@nestjs/common';
+import { ACCION_TURNSTILE } from '@ga/contratos';
 import { CONFIG, type Config } from '../../plataforma/config/config';
 
 export const VERIFICADOR_CAPTCHA = Symbol('VERIFICADOR_CAPTCHA');
 
-/** Acción que el sitio declara al renderizar el widget de Turnstile. */
-export const ACCION_TURNSTILE = 'reservar';
 
 export class CaptchaNoDisponible extends Error {}
 

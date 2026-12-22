@@ -34,7 +34,8 @@ describe('config de captcha y aviso', () => {
   it('en producción exige TURNSTILE_SECRET y TURNSTILE_HOSTNAMES', () => {
     expect(() => cargarConfig({ ...prod, TURNSTILE_SECRET: '' })).toThrow(/TURNSTILE_SECRET/);
     expect(() => cargarConfig(prod)).toThrow(/TURNSTILE_HOSTNAMES/);
-    expect(cargarConfig({ ...prod, TURNSTILE_HOSTNAMES: 'Sitio.com, www.sitio.com' }).turnstileHostnames).toEqual(['sitio.com', 'www.sitio.com']);
+    expect(() => cargarConfig({ ...prod, TURNSTILE_HOSTNAMES: 'sitio.com' })).toThrow(/IMAGENES_HOSTS_PERMITIDOS/);
+    expect(cargarConfig({ ...prod, IMAGENES_HOSTS_PERMITIDOS: 'cdn.sitio.com', TURNSTILE_HOSTNAMES: 'Sitio.com, www.sitio.com' }).turnstileHostnames).toEqual(['sitio.com', 'www.sitio.com']);
   });
   it('con NODE_ENV=test y TURNSTILE_SECRET definido no arranca', () => {
     expect(() => cargarConfig({ NODE_ENV: 'test', TURNSTILE_SECRET: 'real' })).toThrow(/TURNSTILE_SECRET/);

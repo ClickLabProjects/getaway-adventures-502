@@ -55,6 +55,13 @@ describe('CORS_ORIGENES', () => {
     expect(String(r.headers['access-control-allow-headers']).toLowerCase()).toContain('idempotency-key');
   });
 
+  it('expone ETag, Retry-After y Content-Disposition', async () => {
+    app = await conCors([PERMITIDO]);
+    const r = await salud(app, PERMITIDO);
+    const expuestas = String(r.headers['access-control-expose-headers']).toLowerCase();
+    for (const h of ['etag', 'retry-after', 'content-disposition']) expect(expuestas).toContain(h);
+  });
+
   it('sin orígenes configurados no hay cabeceras CORS', async () => {
     app = await crearApp();
     const r = await salud(app, PERMITIDO);
@@ -70,7 +77,7 @@ describe('CORS_ORIGENES', () => {
     for (const malo of ['*', `${PERMITIDO}/`, `${PERMITIDO}/ruta`, 'https://*.github.io', 'clicklabprojects.github.io', 'null']) {
       expect(() => cargarConfig({ NODE_ENV: 'test', CORS_ORIGENES: malo }), malo).toThrow(/CORS_ORIGENES/);
     }
-    const prod = { NODE_ENV: 'production', DATABASE_URL: 'postgres://u:p@h/d?sslmode=verify-full', TURNSTILE_SECRET: 's', TURNSTILE_HOSTNAMES: 'x.com',
+    const prod = { NODE_ENV: 'production', DATABASE_URL: 'postgres://u:p@h/d?sslmode=verify-full', TURNSTILE_SECRET: 's', TURNSTILE_HOSTNAMES: 'x.com', IMAGENES_HOSTS_PERMITIDOS: 'cdn.x.com',
       COGNITO_USER_POOL_ID: 'a', COGNITO_CLIENT_ID: 'b', COGNITO_REGION: 'c' };
     expect(() => cargarConfig({ ...prod, CORS_ORIGENES: 'http://localhost:5173' })).toThrow(/CORS_ORIGENES/);
     expect(cargarConfig({ ...prod, CORS_ORIGENES: PERMITIDO }).corsOrigenes).toEqual([PERMITIDO]);

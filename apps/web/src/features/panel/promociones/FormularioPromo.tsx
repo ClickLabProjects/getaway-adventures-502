@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { api } from '../../../lib/api/cliente';
 import { useMutacion } from '../../../lib/api/hooks';
 import { desenvolver } from '../../../lib/reserva/catalogo';
@@ -18,7 +18,8 @@ interface Props {
 }
 
 export default function FormularioPromo({ promo, tours, toursError, onGuardada, onCerrar }: Props) {
-  const [f, setF] = useState<FormPromo>(promo ? aForm(promo) : FORM_VACIO);
+  const inicial = useRef<FormPromo>(promo ? aForm(promo) : FORM_VACIO).current;
+  const [f, setF] = useState<FormPromo>(inicial);
   const [intento, setIntento] = useState(false);
   const errores: ErroresPromo = validar(f);
   const hay = Object.keys(errores).length > 0;
@@ -44,7 +45,7 @@ export default function FormularioPromo({ promo, tours, toursError, onGuardada, 
   const inv = (k: keyof ErroresPromo) => (intento && errores[k] ? true : undefined);
 
   return (
-    <Modal titulo={promo ? T.editarTitulo : T.crearTitulo} onCerrar={onCerrar}>
+    <Modal titulo={promo ? T.editarTitulo : T.crearTitulo} onCerrar={onCerrar} sucio={JSON.stringify(f) !== JSON.stringify(inicial)}>
       <form className="promo-form" onSubmit={(e) => void enviar(e)} noValidate>
         <label htmlFor="pr-titulo">{T.campos.titulo} *</label>
         <input id="pr-titulo" value={f.titulo} maxLength={120} onChange={(e) => set('titulo', e.target.value)} aria-invalid={inv('titulo')} aria-describedby={intento && errores.titulo ? 'pr-titulo-e' : undefined} />

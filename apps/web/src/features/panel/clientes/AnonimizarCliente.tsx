@@ -23,7 +23,7 @@ export default function AnonimizarCliente({ correo, onHecho, onCerrar }: Props) 
   };
 
   return (
-    <Modal titulo={T.anonTitulo} onCerrar={onCerrar}>
+    <Modal titulo={T.anonTitulo} onCerrar={onCerrar} sucio={!!escrito}>
       <form onSubmit={(e) => void enviar(e)}>
         <p>{T.anonAviso}</p>
         <p id="anon-pide"><strong>{T.anonEscribe(correo)}</strong></p>
@@ -34,7 +34,7 @@ export default function AnonimizarCliente({ correo, onHecho, onCerrar }: Props) 
           : m.error ? <MensajeError error={m.error} /> : null}
         <div className="row-actions">
           <button type="button" className="btn btn-ghost" onClick={onCerrar}>{tp('cancelar')}</button>
-          <button type="submit" className="btn cli-peligro" disabled={!ok || m.cargando} aria-busy={m.cargando}>{T.anonBoton}</button>
+          <button type="submit" className="btn btn-peligro" disabled={!ok || m.cargando} aria-busy={m.cargando}>{T.anonBoton}</button>
         </div>
       </form>
     </Modal>

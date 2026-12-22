@@ -30,12 +30,12 @@ export class VerificadorCognito implements VerificadorToken {
 
 /**
  * Solo desarrollo local (AUTH_MODO=dev, que la config solo permite con NODE_ENV=development).
- * Acepta `dev.<sub>` con sub `[a-z0-9-]{1,64}`; el rol sigue saliendo de ga.usuarios_panel.
+ * Acepta `dev.<sub>` con sub `^dev-[a-z0-9-]{1,60}$`; el rol sigue saliendo de ga.usuarios_panel.
  */
 @Injectable()
 export class VerificadorDev implements VerificadorToken {
   async verificar(token: string): Promise<{ sub: string }> {
-    const m = /^dev\.([a-z0-9-]{1,64})$/.exec(token);
+    const m = /^dev\.(dev-[a-z0-9-]{1,60})$/.exec(token);
     if (!m?.[1]) throw new Error('token inválido');
     return { sub: m[1] };
   }

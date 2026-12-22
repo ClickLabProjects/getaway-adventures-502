@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../../../lib/api/cliente';
 import { aProblema, mensajeError, type Problema } from '../../../lib/api/errores';
@@ -22,6 +22,10 @@ export default function SalidasTour() {
   const hoy = hoyGT();
   const [desde, setDesde] = useState(hoy);
   const [hasta, setHasta] = useState(sumarDias(hoy, 30));
+  // Filas con cambios sin guardar: cambiar el rango las descartaría.
+  const sucias = useRef(new Set<string>());
+  const marcarSucia = useCallback((id: string, sucia: boolean) => { if (sucia) sucias.current.add(id); else sucias.current.delete(id); }, []);
+  const confirmarRango = () => sucias.current.size === 0 || window.confirm('Hay filas con cambios sin guardar. Si cambias el rango se perderán. ¿Continuar?');
 
   const tour = useConsulta(async (signal) => desenvolver(await api.GET('/api/v1/panel/tours/{id}', { params: { path: { id } }, signal })), [id]);
   const salidas = useConsulta(async (signal) => desenvolver(await api.GET('/api/v1/panel/tours/{id}/salidas', {
@@ -46,13 +50,13 @@ export default function SalidasTour() {
       {tour.error ? <MensajeError error={tour.error} onReintentar={tour.recargar} /> : tour.data && (
         <Generador tourId={id} tour={tour.data} hoy={hoy} onGeneradas={(d, h) => {
           // Mostrar el rango recién generado.
-          if (d === desde && h === hasta) salidas.recargar(); else { setDesde(d); setHasta(h); }
+          if (d === desde && h === hasta) { if (confirmarRango()) salidas.recargar(); } else if (confirmarRango()) { setDesde(d); setHasta(h); }
         }} />
       )}
 
       <div className="tours-filtros">
-        <label>Desde<input type="date" value={desde} max={hasta} onChange={(e) => e.target.value && setDesde(e.target.value)} /></label>
-        <label>Hasta<input type="date" value={hasta} min={desde} onChange={(e) => e.target.value && setHasta(e.target.value)} /></label>
+        <label>Desde<input type="date" value={desde} max={hasta} onChange={(e) => { if (e.target.value && confirmarRango()) setDesde(e.target.value); }} /></label>
+        <label>Hasta<input type="date" value={hasta} min={desde} onChange={(e) => { if (e.target.value && confirmarRango()) setHasta(e.target.value); }} /></label>
       </div>
 
       {salidas.error ? <MensajeError error={salidas.error} onReintentar={salidas.recargar} />
@@ -70,7 +74,7 @@ export default function SalidasTour() {
               </thead>
               <tbody>
                 {filas.map((s) => (
-                  <FilaSalida key={s.id} salida={s}
+                  <FilaSalida key={s.id} salida={s} marcarSucia={marcarSucia}
                     onGuardada={(n) => setFilas((fs) => fs.map((x) => (x.id === n.id ? { ...x, ...n } : x)))} />
                 ))}
               </tbody>
@@ -149,7 +153,7 @@ function Generador({ tourId, tour, hoy, onGeneradas }: {
   );
 }
 
-function FilaSalida({ salida: s, onGuardada }: { salida: SalidaPanel; onGuardada: (s: SalidaPanel) => void }) {
+function FilaSalida({ salida: s, onGuardada, marcarSucia }: { salida: SalidaPanel; onGuardada: (s: SalidaPanel) => void; marcarSucia: (id: string, sucia: boolean) => void }) {
   const rol = useRol();
   const puedePrecio = !!rol && rolTiene(rol, 'admin');
   const [cupo, setCupo] = useState(String(s.cupo));
@@ -163,7 +167,9 @@ function FilaSalida({ salida: s, onGuardada }: { salida: SalidaPanel; onGuardada
 
   const patch = armarPatchSalida(s, { cupo, hora, activo, precio }, puedePrecio);
   const hayCambios = Object.keys(patch).length > 0;
+  const cambiaHora = patch.hora !== undefined && s.reservas_activas > 0;
   const desactivando = patch.activo === false && s.reservas_activas > 0;
+  useEffect(() => { marcarSucia(s.id, hayCambios); return () => marcarSucia(s.id, false); }, [s.id, hayCambios, marcarSucia]);
 
   async function enviar() {
     setGuardando(true); setError(null); setGuardado(false);
@@ -186,26 +192,26 @@ function FilaSalida({ salida: s, onGuardada }: { salida: SalidaPanel; onGuardada
 
   return (
     <tr className={s.activo ? '' : 'is-off'}>
-      <td>{formatFecha(s.fecha, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</td>
-      <td><input type="time" aria-label={`Hora de la salida del ${etiqueta}`} value={hora} onChange={(e) => setHora(e.target.value)} /></td>
-      <td><input type="number" min={1} max={1000} inputMode="numeric" aria-label={`Cupo de la salida del ${etiqueta}`} value={cupo} onChange={(e) => setCupo(e.target.value)} /></td>
-      <td>
+      <td data-label="Fecha">{formatFecha(s.fecha, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</td>
+      <td data-label="Hora"><input type="time" aria-label={`Hora de la salida del ${etiqueta}`} value={hora} onChange={(e) => setHora(e.target.value)} /></td>
+      <td data-label="Cupo"><input type="number" min={1} max={1000} inputMode="numeric" aria-label={`Cupo de la salida del ${etiqueta}`} value={cupo} onChange={(e) => setCupo(e.target.value)} /></td>
+      <td data-label="Ocupados">
         <Link to={`/admin/salidas/${s.id}/viajeros`} className="tours-link" aria-label={`Ver viajeros de la salida del ${etiqueta}`}>{s.ocupados} · Viajeros</Link>
       </td>
-      <td>
+      <td data-label="Activa">
         <label className="check" style={{ margin: 0 }}>
           <input type="checkbox" checked={activo} onChange={(e) => setActivo(e.target.checked)} aria-label={`Activa, salida del ${etiqueta}`} />
           <span>{activo ? 'Sí' : 'No'}</span>
         </label>
       </td>
-      <td>
+      <td data-label="Precio especial">
         {puedePrecio
           ? <input type="text" inputMode="decimal" aria-label={`Precio especial de la salida del ${etiqueta}`} placeholder="Del tour" value={precio} onChange={(e) => setPrecio(e.target.value)} />
           : <Dinero monto={s.precio_q} />}
       </td>
-      <td>
+      <td data-label="Acciones">
         <button type="button" className="btn btn-sm" disabled={!hayCambios || guardando} aria-busy={guardando}
-          onClick={() => (desactivando ? setConfirmar(true) : void enviar())}>
+          onClick={() => (desactivando || cambiaHora ? setConfirmar(true) : void enviar())}>
           {guardando ? 'Guardando…' : 'Guardar'}
         </button>
         <div aria-live="polite">
@@ -213,9 +219,10 @@ function FilaSalida({ salida: s, onGuardada }: { salida: SalidaPanel; onGuardada
           {textoError && <div className="alert alert-error tours-err" role="alert">{textoError}</div>}
         </div>
         {confirmar && (
-          <Confirmar titulo="Desactivar salida con reservas" textoConfirmar="Desactivar" cargando={guardando}
+          <Confirmar titulo={desactivando ? 'Desactivar salida con reservas' : 'Cambiar la hora de una salida con reservas'} textoConfirmar={desactivando ? 'Desactivar' : 'Cambiar hora'} peligro={desactivando} cargando={guardando}
             onConfirmar={() => void enviar()} onCancelar={() => setConfirmar(false)}>
-            <p>Esta salida tiene {s.reservas_activas} reserva{s.reservas_activas === 1 ? '' : 's'} activa{s.reservas_activas === 1 ? '' : 's'}. Al desactivarla ya no aceptará nuevas reservas; las existentes no se cancelan solas.</p>
+            <p>Esta salida tiene {s.reservas_activas} reserva{s.reservas_activas === 1 ? '' : 's'} activa{s.reservas_activas === 1 ? '' : 's'}.{' '}
+              {desactivando ? 'Al desactivarla ya no aceptará nuevas reservas; las existentes no se cancelan solas.' : `La hora pasará de ${s.hora.slice(0, 5)} a ${hora}; avisa a los clientes.`}</p>
           </Confirmar>
         )}
       </td>
