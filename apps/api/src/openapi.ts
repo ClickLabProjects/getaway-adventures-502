@@ -1,4 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
+import { completarErrores } from './plataforma/errores/problema.openapi';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 export const PREFIJO_GLOBAL = 'api/v1';
@@ -9,7 +10,9 @@ export function crearDocumentoOpenapi(app: INestApplication) {
     .setVersion('0.1.0')
     .addBearerAuth()
     .build();
-  return SwaggerModule.createDocument(app, config);
+  const documento = SwaggerModule.createDocument(app, config);
+  completarErrores(documento as unknown as Parameters<typeof completarErrores>[0]);
+  return documento;
 }
 
 /** Sirve el JSON en /api/v1/openapi.json, sin UI. */

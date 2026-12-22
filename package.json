@@ -10,6 +10,7 @@
     "preview": "npm run preview -w @ga/web",
     "typecheck": "npm run typecheck -w @ga/web && npm run typecheck -w @ga/api",
     "api:dev": "npm run dev -w @ga/api",
+    "api:dev:local": "NODE_ENV=development AUTH_MODO=dev npm run dev -w @ga/api",
     "api:build": "npm run build -w @ga/api",
     "api:test": "npm run test -w @ga/api",
     "api:test:db": "npm run test -w @ga/api -- test/db",

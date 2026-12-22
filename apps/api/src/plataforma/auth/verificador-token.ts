@@ -14,6 +14,7 @@ export class VerificadorCognito implements VerificadorToken {
   private readonly verificador;
 
   constructor(@Inject(CONFIG) config: Config) {
+    if (!config.cognito) throw new Error('Configuración inválida. Faltan las variables COGNITO_*');
     this.verificador = CognitoJwtVerifier.create({
       userPoolId: config.cognito.userPoolId,
       tokenUse: 'access',
@@ -24,5 +25,18 @@ export class VerificadorCognito implements VerificadorToken {
   async verificar(token: string): Promise<{ sub: string }> {
     const payload = await this.verificador.verify(token);
     return { sub: payload.sub };
+  }
+}
+
+/**
+ * Solo desarrollo local (AUTH_MODO=dev, que la config solo permite con NODE_ENV=development).
+ * Acepta `dev.<sub>` con sub `[a-z0-9-]{1,64}`; el rol sigue saliendo de ga.usuarios_panel.
+ */
+@Injectable()
+export class VerificadorDev implements VerificadorToken {
+  async verificar(token: string): Promise<{ sub: string }> {
+    const m = /^dev\.([a-z0-9-]{1,64})$/.exec(token);
+    if (!m?.[1]) throw new Error('token inválido');
+    return { sub: m[1] };
   }
 }

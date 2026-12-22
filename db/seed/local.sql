@@ -13,3 +13,11 @@ insert into ga.promociones (titulo, descripcion, codigo, descuento_pct, titulo_e
 values ('Promo de ejemplo 10%', 'Descuento de prueba para desarrollo.', 'EJEMPLO10', 10,
         'Sample 10% promo', 'Test discount for development.', true)
 on conflict (codigo) do nothing;
+
+-- Usuarios del panel SOLO locales, para AUTH_MODO=dev (token "dev.<cognito_sub>"). Re-ejecutable.
+insert into ga.usuarios_panel (cognito_sub, email, rol, activo) values
+  ('dev-dueno',    'dev-dueno@ejemplo.invalid',    'dueno',    true),
+  ('dev-admin',    'dev-admin@ejemplo.invalid',    'admin',    true),
+  ('dev-personal', 'dev-personal@ejemplo.invalid', 'personal', true),
+  ('dev-guia',     'dev-guia@ejemplo.invalid',     'guia',     true)
+on conflict (cognito_sub) do update set rol = excluded.rol, activo = true;

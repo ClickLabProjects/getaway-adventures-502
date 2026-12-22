@@ -106,6 +106,20 @@ describe('usuarios del panel', () => {
 
   it('desactiva con auditoría; el último dueño activo no se puede desactivar (GA013)', async (ctx) => {
     if (!lista) return ctx.skip();
+    // Los dueños del seed local (dev-dueno, etc.) cuentan como dueños activos: se apartan durante la prueba.
+    const previos = (await dev.query(`select cognito_sub from ga.usuarios_panel where rol = 'dueno' and activo and cognito_sub like 'dev-%'`)).rows.map((x) => x.cognito_sub as string);
+    const fijar = async (activo: boolean) => {
+      if (previos.length === 0) return;
+      const c = await dev.connect();
+      try {
+        await c.query('begin');
+        await c.query('set local session_replication_role = replica');
+        await c.query('update ga.usuarios_panel set activo = $1 where cognito_sub = any($2)', [activo, previos]);
+        await c.query('commit');
+      } finally { c.release(); }
+    };
+    await fijar(false);
+    try {
     await conDuenos(async (a, b) => {
       for (const s of ['cfg-admin', 'cfg-personal', 'cfg-guia']) {
         expect((await pedir('POST', `/usuarios/${b}/desactivar`, s)).statusCode).toBe(403);
@@ -126,5 +140,6 @@ describe('usuarios del panel', () => {
       expect(sigue.rows[0].activo).toBe(true);
       expect((await pedir('POST', `/usuarios/no-existe-${randomUUID()}/desactivar`, a)).json().code).toBe('GA_NO_ENCONTRADO');
     });
+    } finally { await fijar(true); }
   });
 });

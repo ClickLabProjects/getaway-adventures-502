@@ -1,13 +1,14 @@
 import { Body, Controller, Get, Headers, HttpCode, Param, Patch, Post, Query, Req } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiCreatedResponse, ApiHeader, ApiOkResponse, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Actor, Roles } from '../../plataforma/auth/decoradores';
 import type { PeticionAutenticada } from '../../plataforma/auth/guarda-auth';
 import { ErrorNegocio } from '../../plataforma/errores/error-negocio';
 import { ZodPipe } from '../../plataforma/validacion/zod.pipe';
 import {
   crearTourEsquema, editarSalidaEsquema, editarTourEsquema, generarSalidasEsquema, idEsquema, rangoEsquema,
-  type CrearTour, type EditarSalida, type EditarTour, type GenerarSalidas, type GeneracionDto, type Rango,
-  type SalidaPanelDto, type TourPanelDto,
+  CrearTourEntradaDto, EditarSalidaEntradaDto, EditarTourEntradaDto, GeneracionDto, GenerarSalidasEntradaDto,
+  SalidaPanelDto, TourPanelDto,
+  type CrearTour, type EditarSalida, type EditarTour, type GenerarSalidas, type Rango,
 } from './panel-catalogo.dto';
 import { PanelCatalogoService } from './panel-catalogo.service';
 
@@ -30,24 +31,33 @@ export class PanelCatalogoController {
 
   @Get('tours')
   @Roles('dueno', 'admin', 'personal')
+  @ApiOkResponse({ type: [TourPanelDto] })
   listar(): Promise<TourPanelDto[]> {
     return this.servicio.listar();
   }
 
   @Get('tours/:id')
   @Roles('dueno', 'admin', 'personal')
+  @ApiOkResponse({ type: TourPanelDto })
   detalle(@Param('id', id) tourId: string): Promise<TourPanelDto> {
     return this.servicio.detalle(tourId);
   }
 
   @Post('tours')
   @Roles('dueno', 'admin')
+  @ApiBody({ type: CrearTourEntradaDto })
+  @ApiCreatedResponse({ type: TourPanelDto })
+  @ApiResponse({ status: 409, description: 'GA_DUPLICADO (slug repetido)' })
   crear(@Actor() actor: string, @Body(new ZodPipe(crearTourEsquema)) c: CrearTour): Promise<TourPanelDto> {
     return this.servicio.crear(actor, c);
   }
 
   @Patch('tours/:id')
   @Roles('dueno', 'admin')
+  @ApiHeader({ name: 'If-Match', required: true, description: 'actualizado_en del tour tal como lo devolvió la API (con o sin comillas)' })
+  @ApiBody({ type: EditarTourEntradaDto })
+  @ApiOkResponse({ type: TourPanelDto })
+  @ApiResponse({ status: 409, description: 'GA_CONFLICTO_VERSION' })
   editar(
     @Actor() actor: string,
     @Param('id', id) tourId: string,
@@ -59,6 +69,9 @@ export class PanelCatalogoController {
 
   @Get('tours/:id/salidas')
   @Roles('dueno', 'admin', 'personal')
+  @ApiQuery({ name: 'desde', required: false, schema: { type: 'string', format: 'date' } })
+  @ApiQuery({ name: 'hasta', required: false, schema: { type: 'string', format: 'date' } })
+  @ApiOkResponse({ type: [SalidaPanelDto] })
   salidas(@Param('id', id) tourId: string, @Query(new ZodPipe(rangoEsquema)) r: Rango): Promise<SalidaPanelDto[]> {
     return this.servicio.salidas(tourId, r);
   }
@@ -66,6 +79,8 @@ export class PanelCatalogoController {
   @Post('tours/:id/salidas/generar')
   @HttpCode(200)
   @Roles('dueno', 'admin', 'personal')
+  @ApiBody({ type: GenerarSalidasEntradaDto })
+  @ApiOkResponse({ type: GeneracionDto })
   generar(
     @Actor() actor: string,
     @Param('id', id) tourId: string,
@@ -76,6 +91,9 @@ export class PanelCatalogoController {
 
   @Patch('salidas/:id')
   @Roles('dueno', 'admin', 'personal')
+  @ApiBody({ type: EditarSalidaEntradaDto })
+  @ApiOkResponse({ type: SalidaPanelDto })
+  @ApiResponse({ status: 409, description: 'GA_CUPO_MENOR_A_OCUPADO | GA_SALIDA_PASADA' })
   editarSalida(
     @Actor() actor: string,
     @Req() req: PeticionAutenticada,

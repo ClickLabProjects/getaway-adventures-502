@@ -5,9 +5,10 @@ const esquema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(3100),
   DATABASE_URL: z.string().min(1),
-  COGNITO_USER_POOL_ID: z.string().min(1),
-  COGNITO_CLIENT_ID: z.string().min(1),
-  COGNITO_REGION: z.string().min(1),
+  AUTH_MODO: z.enum(['cognito', 'dev']).default('cognito'),
+  COGNITO_USER_POOL_ID: z.string().min(1).optional(),
+  COGNITO_CLIENT_ID: z.string().min(1).optional(),
+  COGNITO_REGION: z.string().min(1).optional(),
   TURNSTILE_SECRET: z.string().min(1).optional(),
   TURNSTILE_HOSTNAMES: z.string().optional(),
   VERSION_AVISO_PRIVACIDAD: z.string().min(1).max(40).default('2026-11-24'),
@@ -22,7 +23,10 @@ export type Config = {
   entorno: 'development' | 'test' | 'production';
   puerto: number;
   databaseUrl: string;
-  cognito: { userPoolId: string; clientId: string; region: string };
+  /** `dev` solo existe con NODE_ENV=development: tokens `dev.<sub>` sin Cognito. */
+  authModo: 'cognito' | 'dev';
+  /** Obligatorio con authModo=cognito; ausente en modo dev. */
+  cognito?: { userPoolId: string; clientId: string; region: string };
   /** Secreto de Cloudflare Turnstile. Obligatorio en producción; sin él (dev/test) se usa un verificador falso. */
   turnstileSecret?: string;
   /** Hostnames que Turnstile debe devolver (p. ej. el dominio del sitio). Obligatorio en producción. */
@@ -57,6 +61,13 @@ export function cargarConfig(env: NodeJS.ProcessEnv = process.env): Config {
     throw new Error(`Configuración inválida o incompleta. Revisa las variables: ${campos}`);
   }
   const e = r.data;
+  if (e.AUTH_MODO === 'dev' && e.NODE_ENV !== 'development') {
+    throw new Error('Configuración inválida. AUTH_MODO=dev solo se permite con NODE_ENV=development');
+  }
+  if (e.AUTH_MODO === 'cognito') {
+    const faltan = (['COGNITO_USER_POOL_ID', 'COGNITO_CLIENT_ID', 'COGNITO_REGION'] as const).filter((k) => !e[k]);
+    if (faltan.length) throw new Error(`Configuración inválida o incompleta. Revisa las variables: ${faltan.join(', ')}`);
+  }
   const hostnames = (e.TURNSTILE_HOSTNAMES ?? '').split(',').map((h) => h.trim().toLowerCase()).filter(Boolean);
   const trustProxy = parsearTrustProxy(e.TRUST_PROXY);
   if (e.NODE_ENV === 'production') {
@@ -71,7 +82,10 @@ export function cargarConfig(env: NodeJS.ProcessEnv = process.env): Config {
     entorno: e.NODE_ENV,
     puerto: e.PORT,
     databaseUrl: e.DATABASE_URL,
-    cognito: { userPoolId: e.COGNITO_USER_POOL_ID, clientId: e.COGNITO_CLIENT_ID, region: e.COGNITO_REGION },
+    authModo: e.AUTH_MODO,
+    ...(e.AUTH_MODO === 'cognito'
+      ? { cognito: { userPoolId: e.COGNITO_USER_POOL_ID!, clientId: e.COGNITO_CLIENT_ID!, region: e.COGNITO_REGION! } }
+      : {}),
     ...(e.TURNSTILE_SECRET ? { turnstileSecret: e.TURNSTILE_SECRET } : {}),
     turnstileHostnames: hostnames,
     versionAviso: e.VERSION_AVISO_PRIVACIDAD,

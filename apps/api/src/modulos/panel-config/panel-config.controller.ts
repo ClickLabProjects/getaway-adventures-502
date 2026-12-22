@@ -1,5 +1,5 @@
 import { Controller, Get, HttpCode, Param, Post } from '@nestjs/common';
-import { ApiOkResponse, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOkResponse, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Actor, Roles } from '../../plataforma/auth/decoradores';
 import { DbService } from '../../plataforma/db/db.service';
 import { ErrorNegocio } from '../../plataforma/errores/error-negocio';
@@ -10,6 +10,7 @@ import {
 import { PanelConfigRepo } from './panel-config.repo';
 
 @ApiTags('panel-config')
+@ApiBearerAuth()
 @Controller('panel')
 export class PanelConfigController {
   constructor(private readonly repo: PanelConfigRepo, private readonly db: DbService) {}

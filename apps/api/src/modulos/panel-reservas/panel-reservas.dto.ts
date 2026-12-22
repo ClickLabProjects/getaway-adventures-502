@@ -80,6 +80,47 @@ export const cortesiaEsquema = z
   .strict();
 export type CortesiaEntrada = z.infer<typeof cortesiaEsquema>;
 
+// ---- Cuerpos de entrada (reflejan los esquemas zod de arriba) -----------------------------------------------
+
+export class CrearPanelEntradaDto {
+  @ApiProperty({ format: 'uuid' }) salida_id!: string;
+  @ApiProperty({ minLength: 2, maxLength: 120 }) nombre!: string;
+  @ApiProperty({ format: 'email', maxLength: 254 }) email!: string;
+  @ApiProperty({ minLength: 8, maxLength: 20, pattern: '^[0-9+().\\-\\s]+$' }) telefono!: string;
+  @ApiProperty({ minimum: 1, maximum: 30 }) personas!: number;
+  @ApiProperty({ required: false, default: 0, minimum: 0, maximum: 30, description: 'No puede superar a personas' }) acompanantes?: number;
+  @ApiProperty({ required: false, nullable: true, type: String, maxLength: 1000 }) notas?: string | null;
+  @ApiProperty({ required: false, nullable: true, type: String, maxLength: 60 }) codigo_promo?: string | null;
+  @ApiProperty({ required: false, default: false }) acepta_promos?: boolean;
+  @ApiProperty({ required: false, default: false }) necesita_factura?: boolean;
+  @ApiProperty({ enum: ['es', 'en'] }) idioma!: 'es' | 'en';
+  @ApiProperty({ enum: ORIGENES_PANEL }) origen!: string;
+  @ApiProperty({ required: false, enum: ['confirmada', 'pendiente'], default: 'confirmada' }) estado?: 'confirmada' | 'pendiente';
+}
+
+export class CancelarEntradaDto {
+  @ApiProperty({ enum: MOTIVOS_CANCELACION }) motivo!: string;
+  @ApiProperty({ required: false, nullable: true, type: String, maxLength: 500, description: 'Obligatoria con el motivo "otro"' }) nota?: string | null;
+}
+
+export class ReactivarEntradaDto {
+  @ApiProperty({ enum: ['pendiente', 'confirmada'] }) estado!: 'pendiente' | 'confirmada';
+}
+
+export class CambiarSalidaEntradaDto {
+  @ApiProperty({ format: 'uuid' }) salida_id!: string;
+}
+
+export class PersonasEntradaDto {
+  @ApiProperty({ minimum: 1, maximum: 30 }) personas!: number;
+  @ApiProperty({ required: false, minimum: 0, maximum: 30 }) acompanantes?: number;
+}
+
+export class CortesiaEntradaDto {
+  @ApiProperty({ minLength: 3, maxLength: 500 }) motivo!: string;
+  @ApiProperty({ enum: [true], description: 'Debe ser true' }) confirmar!: true;
+}
+
 // ---- Respuestas ----------------------------------------------------------------------------------------------
 
 export class ReservaListaDto {

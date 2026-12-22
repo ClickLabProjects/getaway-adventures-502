@@ -15,6 +15,36 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "No autenticado (GA_NO_AUTENTICADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso para este rol (GA_SIN_PERMISO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -41,6 +71,16 @@
                 }
               }
             }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -62,6 +102,16 @@
                   "items": {
                     "$ref": "#/components/schemas/TourDto"
                   }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
                 }
               }
             }
@@ -92,6 +142,36 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/TourDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Petición inválida (GA_VALIDACION | GA_PETICION_INVALIDA | GA_CAPTCHA)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No encontrado (GA_NO_ENCONTRADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
                 }
               }
             }
@@ -144,6 +224,36 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Petición inválida (GA_VALIDACION | GA_PETICION_INVALIDA | GA_CAPTCHA)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No encontrado (GA_NO_ENCONTRADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -165,6 +275,16 @@
                   "items": {
                     "$ref": "#/components/schemas/PromocionDto"
                   }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
                 }
               }
             }
@@ -200,8 +320,35 @@
               }
             }
           },
+          "400": {
+            "description": "Petición inválida (GA_VALIDACION | GA_PETICION_INVALIDA | GA_CAPTCHA)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
           "422": {
-            "description": "GA_PROMO_INVALIDA"
+            "description": "GA_PROMO_INVALIDA",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -255,16 +402,54 @@
             }
           },
           "400": {
-            "description": "GA_VALIDACION | GA_CAPTCHA"
+            "description": "GA_VALIDACION | GA_CAPTCHA",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
           },
           "409": {
-            "description": "GA_CUPO_INSUFICIENTE | GA_SALIDA_CERRADA | GA_FUERA_DE_PLAZO | GA_IDEMPOTENCIA_CONFLICTO"
+            "description": "GA_CUPO_INSUFICIENTE | GA_SALIDA_CERRADA | GA_FUERA_DE_PLAZO | GA_IDEMPOTENCIA_CONFLICTO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
           },
           "422": {
-            "description": "GA_LIMITE_PERSONAS | GA_LIMITE_CONTACTO | GA_PROMO_INVALIDA"
+            "description": "GA_LIMITE_PERSONAS | GA_LIMITE_CONTACTO | GA_PROMO_INVALIDA",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
           },
           "429": {
-            "description": "GA_DEMASIADAS_SOLICITUDES"
+            "description": "GA_DEMASIADAS_SOLICITUDES",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -275,7 +460,101 @@
     "/api/v1/panel/reservas": {
       "get": {
         "operationId": "PanelReservasController_listar",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "limite",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 300
+            }
+          },
+          {
+            "name": "estado",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "pendiente",
+                "confirmada",
+                "pagada",
+                "cancelada",
+                "vencida"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "tour_id",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "salida_id",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "desde",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "hasta",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "vista",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "por_confirmar",
+                "esperando_anticipo"
+              ],
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "",
@@ -283,6 +562,56 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PaginaReservasDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Petición inválida (GA_VALIDACION | GA_PETICION_INVALIDA | GA_CAPTCHA)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (GA_NO_AUTENTICADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso para este rol (GA_SIN_PERMISO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "GA_DEMASIADAS_SOLICITUDES",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
                 }
               }
             }
@@ -312,11 +641,11 @@
         ],
         "requestBody": {
           "required": true,
-          "description": "Ver crearPanelEsquema: origen es obligatorio y no puede ser web",
+          "description": "origen es obligatorio y no puede ser web",
           "content": {
             "application/json": {
               "schema": {
-                "type": "string"
+                "$ref": "#/components/schemas/CrearPanelEntradaDto"
               }
             }
           }
@@ -342,8 +671,55 @@
               }
             }
           },
+          "400": {
+            "description": "Petición inválida (GA_VALIDACION | GA_PETICION_INVALIDA | GA_CAPTCHA)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (GA_NO_AUTENTICADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso para este rol (GA_SIN_PERMISO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
           "409": {
-            "description": "GA_CUPO_INSUFICIENTE | GA_SALIDA_CERRADA | GA_IDEMPOTENCIA_CONFLICTO"
+            "description": "GA_CUPO_INSUFICIENTE | GA_SALIDA_CERRADA | GA_IDEMPOTENCIA_CONFLICTO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -359,10 +735,131 @@
     "/api/v1/panel/reservas/export.csv": {
       "get": {
         "operationId": "PanelReservasController_exportar",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "estado",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "pendiente",
+                "confirmada",
+                "pagada",
+                "cancelada",
+                "vencida"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "tour_id",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "salida_id",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "desde",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "hasta",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "vista",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "por_confirmar",
+                "esperando_anticipo"
+              ],
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": "CSV (UTF-8) de las reservas filtradas; las celdas que empiezan con = + - @ se neutralizan"
+            "description": "CSV (UTF-8) de las reservas filtradas; las celdas que empiezan con = + - @ se neutralizan",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Petición inválida (GA_VALIDACION | GA_PETICION_INVALIDA | GA_CAPTCHA)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (GA_NO_AUTENTICADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso para este rol (GA_SIN_PERMISO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -399,8 +896,55 @@
               }
             }
           },
+          "400": {
+            "description": "Petición inválida (GA_VALIDACION | GA_PETICION_INVALIDA | GA_CAPTCHA)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (GA_NO_AUTENTICADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso para este rol (GA_SIN_PERMISO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
           "404": {
-            "description": "GA_NO_ENCONTRADO"
+            "description": "GA_NO_ENCONTRADO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -433,6 +977,56 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ViajerosSalidaDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Petición inválida (GA_VALIDACION | GA_PETICION_INVALIDA | GA_CAPTCHA)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (GA_NO_AUTENTICADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso para este rol (GA_SIN_PERMISO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No encontrado (GA_NO_ENCONTRADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
                 }
               }
             }
@@ -471,6 +1065,66 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Petición inválida (GA_VALIDACION | GA_PETICION_INVALIDA | GA_CAPTCHA)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (GA_NO_AUTENTICADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso para este rol (GA_SIN_PERMISO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No encontrado (GA_NO_ENCONTRADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "GA_TRANSICION_INVALIDA | GA_CUPO_INSUFICIENTE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -496,6 +1150,16 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelarEntradaDto"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "",
@@ -503,6 +1167,56 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CancelacionDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Petición inválida (GA_VALIDACION | GA_PETICION_INVALIDA | GA_CAPTCHA)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (GA_NO_AUTENTICADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso para este rol (GA_SIN_PERMISO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No encontrado (GA_NO_ENCONTRADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
                 }
               }
             }
@@ -531,6 +1245,16 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReactivarEntradaDto"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "",
@@ -538,6 +1262,56 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ReservaDetalleDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Petición inválida (GA_VALIDACION | GA_PETICION_INVALIDA | GA_CAPTCHA)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (GA_NO_AUTENTICADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso para este rol (GA_SIN_PERMISO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No encontrado (GA_NO_ENCONTRADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
                 }
               }
             }
@@ -566,6 +1340,16 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CambiarSalidaEntradaDto"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "",
@@ -573,6 +1357,56 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CambioSalidaDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Petición inválida (GA_VALIDACION | GA_PETICION_INVALIDA | GA_CAPTCHA)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (GA_NO_AUTENTICADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso para este rol (GA_SIN_PERMISO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No encontrado (GA_NO_ENCONTRADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
                 }
               }
             }
@@ -601,6 +1435,16 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PersonasEntradaDto"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "",
@@ -608,6 +1452,56 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ReservaDetalleDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Petición inválida (GA_VALIDACION | GA_PETICION_INVALIDA | GA_CAPTCHA)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (GA_NO_AUTENTICADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso para este rol (GA_SIN_PERMISO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No encontrado (GA_NO_ENCONTRADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
                 }
               }
             }
@@ -636,6 +1530,16 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CortesiaEntradaDto"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "",
@@ -643,6 +1547,56 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ReservaDetalleDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Petición inválida (GA_VALIDACION | GA_PETICION_INVALIDA | GA_CAPTCHA)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (GA_NO_AUTENTICADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso para este rol (GA_SIN_PERMISO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No encontrado (GA_NO_ENCONTRADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
                 }
               }
             }
@@ -711,13 +1665,82 @@
               }
             }
           },
+          "400": {
+            "description": "Petición inválida (GA_VALIDACION | GA_PETICION_INVALIDA | GA_CAPTCHA)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (GA_NO_AUTENTICADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso para este rol (GA_SIN_PERMISO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No encontrado (GA_NO_ENCONTRADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
           "409": {
-            "description": "GA_IDEMPOTENCIA_CONFLICTO | GA_TRANSICION_INVALIDA"
+            "description": "GA_IDEMPOTENCIA_CONFLICTO | GA_TRANSICION_INVALIDA",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
           },
           "422": {
-            "description": "GA_EXCEDENTE_SIN_CONFIRMAR"
+            "description": "GA_EXCEDENTE_SIN_CONFIRMAR",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
           }
         },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
         "tags": [
           "panel-pagos"
         ]
@@ -744,8 +1767,63 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Petición inválida (GA_VALIDACION | GA_PETICION_INVALIDA | GA_CAPTCHA)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (GA_NO_AUTENTICADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso para este rol (GA_SIN_PERMISO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No encontrado (GA_NO_ENCONTRADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
           }
         },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
         "tags": [
           "panel-pagos"
         ]
@@ -785,13 +1863,82 @@
               }
             }
           },
+          "400": {
+            "description": "Petición inválida (GA_VALIDACION | GA_PETICION_INVALIDA | GA_CAPTCHA)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (GA_NO_AUTENTICADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso para este rol (GA_SIN_PERMISO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No encontrado (GA_NO_ENCONTRADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
           "409": {
-            "description": "GA_PAGO_YA_ANULADO"
+            "description": "GA_PAGO_YA_ANULADO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
           },
           "422": {
-            "description": "GA_REEMBOLSO_EXCEDE"
+            "description": "GA_REEMBOLSO_EXCEDE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
           }
         },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
         "tags": [
           "panel-pagos"
         ]
@@ -831,10 +1978,72 @@
               }
             }
           },
+          "400": {
+            "description": "Petición inválida (GA_VALIDACION | GA_PETICION_INVALIDA | GA_CAPTCHA)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (GA_NO_AUTENTICADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso para este rol (GA_SIN_PERMISO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No encontrado (GA_NO_ENCONTRADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
           "422": {
-            "description": "GA_REEMBOLSO_EXCEDE"
+            "description": "GA_REEMBOLSO_EXCEDE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
           }
         },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
         "tags": [
           "panel-pagos"
         ]
@@ -846,7 +2055,47 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TourPanelDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (GA_NO_AUTENTICADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso para este rol (GA_SIN_PERMISO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -861,9 +2110,76 @@
       "post": {
         "operationId": "PanelCatalogoController_crear",
         "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrearTourEntradaDto"
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TourPanelDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Petición inválida (GA_VALIDACION | GA_PETICION_INVALIDA | GA_CAPTCHA)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (GA_NO_AUTENTICADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso para este rol (GA_SIN_PERMISO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "GA_DUPLICADO (slug repetido)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -891,7 +2207,64 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TourPanelDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Petición inválida (GA_VALIDACION | GA_PETICION_INVALIDA | GA_CAPTCHA)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (GA_NO_AUTENTICADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso para este rol (GA_SIN_PERMISO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No encontrado (GA_NO_ENCONTRADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -913,11 +2286,107 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "actualizado_en del tour tal como lo devolvió la API (con o sin comillas)",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditarTourEntradaDto"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TourPanelDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Petición inválida (GA_VALIDACION | GA_PETICION_INVALIDA | GA_CAPTCHA)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (GA_NO_AUTENTICADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso para este rol (GA_SIN_PERMISO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No encontrado (GA_NO_ENCONTRADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "GA_CONFLICTO_VERSION",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Falta el header If-Match (GA_PRECONDICION_REQUERIDA)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -941,11 +2410,89 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "hasta",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "desde",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SalidaPanelDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Petición inválida (GA_VALIDACION | GA_PETICION_INVALIDA | GA_CAPTCHA)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (GA_NO_AUTENTICADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso para este rol (GA_SIN_PERMISO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No encontrado (GA_NO_ENCONTRADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -971,9 +2518,76 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerarSalidasEntradaDto"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeneracionDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Petición inválida (GA_VALIDACION | GA_PETICION_INVALIDA | GA_CAPTCHA)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (GA_NO_AUTENTICADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso para este rol (GA_SIN_PERMISO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No encontrado (GA_NO_ENCONTRADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -999,9 +2613,86 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditarSalidaEntradaDto"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalidaPanelDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Petición inválida (GA_VALIDACION | GA_PETICION_INVALIDA | GA_CAPTCHA)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (GA_NO_AUTENTICADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso para este rol (GA_SIN_PERMISO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No encontrado (GA_NO_ENCONTRADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "GA_CUPO_MENOR_A_OCUPADO | GA_SALIDA_PASADA",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1020,7 +2711,47 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PromoPanelDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (GA_NO_AUTENTICADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso para este rol (GA_SIN_PERMISO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1035,9 +2766,76 @@
       "post": {
         "operationId": "PanelPromocionesController_crear",
         "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrearPromoEntradaDto"
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromoPanelDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Petición inválida (GA_VALIDACION | GA_PETICION_INVALIDA | GA_CAPTCHA)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (GA_NO_AUTENTICADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso para este rol (GA_SIN_PERMISO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "GA_DUPLICADO (código repetido)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1065,7 +2863,64 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromoPanelDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Petición inválida (GA_VALIDACION | GA_PETICION_INVALIDA | GA_CAPTCHA)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (GA_NO_AUTENTICADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso para este rol (GA_SIN_PERMISO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No encontrado (GA_NO_ENCONTRADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1089,9 +2944,86 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditarPromoEntradaDto"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromoPanelDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Petición inválida (GA_VALIDACION | GA_PETICION_INVALIDA | GA_CAPTCHA)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (GA_NO_AUTENTICADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso para este rol (GA_SIN_PERMISO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No encontrado (GA_NO_ENCONTRADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "GA_DUPLICADO (código repetido)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1107,7 +3039,65 @@
     "/api/v1/panel/clientes": {
       "get": {
         "operationId": "ClientesController_listar",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "limite",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "acepta",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "true",
+                "false"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "segmento",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "recurrentes",
+                "nuevos",
+                "activos",
+                "inactivos"
+              ],
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "",
@@ -1118,8 +3108,63 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Petición inválida (GA_VALIDACION | GA_PETICION_INVALIDA | GA_CAPTCHA)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (GA_NO_AUTENTICADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso para este rol (GA_SIN_PERMISO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "GA_DEMASIADAS_SOLICITUDES",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
           }
         },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
         "tags": [
           "panel-clientes"
         ]
@@ -1149,8 +3194,53 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Petición inválida (GA_VALIDACION | GA_PETICION_INVALIDA | GA_CAPTCHA)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (GA_NO_AUTENTICADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso para este rol (GA_SIN_PERMISO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
           }
         },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
         "tags": [
           "panel-clientes"
         ]
@@ -1181,10 +3271,62 @@
               }
             }
           },
+          "400": {
+            "description": "Petición inválida (GA_VALIDACION | GA_PETICION_INVALIDA | GA_CAPTCHA)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (GA_NO_AUTENTICADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso para este rol (GA_SIN_PERMISO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
           "409": {
-            "description": "GA_RESERVA_FUTURA_ACTIVA"
+            "description": "GA_RESERVA_FUTURA_ACTIVA",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
           }
         },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
         "tags": [
           "panel-clientes"
         ]
@@ -1196,9 +3338,51 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "CSV de clientes"
+            "description": "CSV de clientes",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (GA_NO_AUTENTICADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso para este rol (GA_SIN_PERMISO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
           }
         },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
         "tags": [
           "panel-clientes"
         ]
@@ -1207,7 +3391,19 @@
     "/api/v1/panel/dashboard/ocupacion": {
       "get": {
         "operationId": "DashboardController_ocupacion",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "dias",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 60,
+              "default": 14
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "",
@@ -1221,8 +3417,53 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Petición inválida (GA_VALIDACION | GA_PETICION_INVALIDA | GA_CAPTCHA)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (GA_NO_AUTENTICADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso para este rol (GA_SIN_PERMISO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
           }
         },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
         "tags": [
           "panel-dashboard"
         ]
@@ -1231,7 +3472,22 @@
     "/api/v1/panel/dashboard/ventas": {
       "get": {
         "operationId": "DashboardController_ventas",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "periodo",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "30d",
+                "90d",
+                "12m",
+                "todo"
+              ],
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "",
@@ -1242,8 +3498,53 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Petición inválida (GA_VALIDACION | GA_PETICION_INVALIDA | GA_CAPTCHA)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (GA_NO_AUTENTICADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso para este rol (GA_SIN_PERMISO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
           }
         },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
         "tags": [
           "panel-dashboard"
         ]
@@ -1266,8 +3567,43 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "No autenticado (GA_NO_AUTENTICADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso para este rol (GA_SIN_PERMISO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
           }
         },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
         "tags": [
           "panel-config"
         ]
@@ -1290,8 +3626,43 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "No autenticado (GA_NO_AUTENTICADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso para este rol (GA_SIN_PERMISO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
           }
         },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
         "tags": [
           "panel-config"
         ]
@@ -1314,8 +3685,43 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "No autenticado (GA_NO_AUTENTICADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso para este rol (GA_SIN_PERMISO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
           }
         },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
         "tags": [
           "panel-config"
         ]
@@ -1336,10 +3742,52 @@
               }
             }
           },
+          "401": {
+            "description": "No autenticado (GA_NO_AUTENTICADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso para este rol (GA_SIN_PERMISO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
           "409": {
-            "description": "GA_ULTIMO_DUENO"
+            "description": "GA_ULTIMO_DUENO",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
           }
         },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
         "tags": [
           "panel-config"
         ]
@@ -2332,6 +4780,120 @@
           "viajeros"
         ]
       },
+      "CrearPanelEntradaDto": {
+        "type": "object",
+        "properties": {
+          "salida_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nombre": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254
+          },
+          "telefono": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 20,
+            "pattern": "^[0-9+().\\-\\s]+$"
+          },
+          "personas": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 30
+          },
+          "acompanantes": {
+            "type": "number",
+            "default": 0,
+            "minimum": 0,
+            "maximum": 30,
+            "description": "No puede superar a personas"
+          },
+          "notas": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 1000
+          },
+          "codigo_promo": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 60
+          },
+          "acepta_promos": {
+            "type": "boolean",
+            "default": false
+          },
+          "necesita_factura": {
+            "type": "boolean",
+            "default": false
+          },
+          "idioma": {
+            "type": "string",
+            "enum": [
+              "es",
+              "en"
+            ]
+          },
+          "origen": {
+            "type": "string",
+            "enum": [
+              "whatsapp",
+              "instagram",
+              "oficina",
+              "telefono"
+            ]
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "confirmada",
+              "pendiente"
+            ],
+            "default": "confirmada"
+          }
+        },
+        "required": [
+          "salida_id",
+          "nombre",
+          "email",
+          "telefono",
+          "personas",
+          "idioma",
+          "origen"
+        ]
+      },
+      "CancelarEntradaDto": {
+        "type": "object",
+        "properties": {
+          "motivo": {
+            "type": "string",
+            "enum": [
+              "cliente_pidio",
+              "no_pago",
+              "clima_volcan",
+              "agencia_cancelo",
+              "duplicada",
+              "falsa",
+              "otro"
+            ]
+          },
+          "nota": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500,
+            "description": "Obligatoria con el motivo \"otro\""
+          }
+        },
+        "required": [
+          "motivo"
+        ]
+      },
       "CancelacionDto": {
         "type": "object",
         "properties": {
@@ -2529,6 +5091,33 @@
           "pagos",
           "historial",
           "reembolso_sugerido_pct"
+        ]
+      },
+      "ReactivarEntradaDto": {
+        "type": "object",
+        "properties": {
+          "estado": {
+            "type": "string",
+            "enum": [
+              "pendiente",
+              "confirmada"
+            ]
+          }
+        },
+        "required": [
+          "estado"
+        ]
+      },
+      "CambiarSalidaEntradaDto": {
+        "type": "object",
+        "properties": {
+          "salida_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "salida_id"
         ]
       },
       "CambioSalidaDto": {
@@ -2733,6 +5322,45 @@
           "historial",
           "cambio_tardio",
           "cambios_previos"
+        ]
+      },
+      "PersonasEntradaDto": {
+        "type": "object",
+        "properties": {
+          "personas": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 30
+          },
+          "acompanantes": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 30
+          }
+        },
+        "required": [
+          "personas"
+        ]
+      },
+      "CortesiaEntradaDto": {
+        "type": "object",
+        "properties": {
+          "motivo": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          },
+          "confirmar": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "description": "Debe ser true"
+          }
+        },
+        "required": [
+          "motivo",
+          "confirmar"
         ]
       },
       "RegistrarPagoEntradaDto": {
@@ -2972,6 +5600,957 @@
           "pagos",
           "saldo"
         ]
+      },
+      "TourPanelDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "destino": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "descripcion": {
+            "type": "string",
+            "maxLength": 5000
+          },
+          "imagen_url": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500,
+            "format": "uri",
+            "description": "Solo https"
+          },
+          "precio_q": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 99999999
+          },
+          "duracion": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "incluye": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "punto_salida": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "activo": {
+            "type": "boolean"
+          },
+          "orden": {
+            "type": "number",
+            "minimum": -10000,
+            "maximum": 10000
+          },
+          "horario": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          },
+          "galeria": {
+            "maxItems": 30,
+            "description": "URLs https",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "lat": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 13,
+            "maximum": 18.5
+          },
+          "lng": {
+            "type": "number",
+            "nullable": true,
+            "minimum": -92.5,
+            "maximum": -88
+          },
+          "nombre_en": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          },
+          "destino_en": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          },
+          "descripcion_en": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 5000
+          },
+          "duracion_en": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 100
+          },
+          "punto_salida_en": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          },
+          "horario_en": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          },
+          "incluye_en": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "hora_salida": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "example": "07:30"
+          },
+          "horas_corte": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 168
+          },
+          "max_personas_web": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 30
+          },
+          "pct_anticipo": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 100
+          },
+          "cierre_hora_dia_anterior": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "precio_acompanante_q": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 99999999
+          },
+          "unidad_cupo": {
+            "type": "string",
+            "enum": [
+              "personas",
+              "vehiculos"
+            ]
+          },
+          "dias_semana": {
+            "nullable": true,
+            "minItems": 1,
+            "maxItems": 7,
+            "description": "1 = lunes ... 7 = domingo",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "horas_salida": {
+            "nullable": true,
+            "minItems": 1,
+            "maxItems": 12,
+            "description": "HH:MM",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "cupo_defecto": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "actualizado_en": {
+            "type": "string",
+            "description": "Valor para el header If-Match (con precisión de microsegundos)"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "nombre",
+          "destino",
+          "descripcion",
+          "imagen_url",
+          "precio_q",
+          "duracion",
+          "incluye",
+          "punto_salida",
+          "activo",
+          "orden",
+          "horario",
+          "galeria",
+          "lat",
+          "lng",
+          "nombre_en",
+          "destino_en",
+          "descripcion_en",
+          "duracion_en",
+          "punto_salida_en",
+          "horario_en",
+          "incluye_en",
+          "hora_salida",
+          "horas_corte",
+          "max_personas_web",
+          "pct_anticipo",
+          "cierre_hora_dia_anterior",
+          "precio_acompanante_q",
+          "unidad_cupo",
+          "dias_semana",
+          "horas_salida",
+          "cupo_defecto",
+          "actualizado_en"
+        ]
+      },
+      "CrearTourEntradaDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "nombre": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "destino": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "precio_q": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 99999999
+          },
+          "descripcion": {
+            "type": "string",
+            "maxLength": 5000
+          },
+          "imagen_url": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500,
+            "format": "uri",
+            "description": "Solo https"
+          },
+          "duracion": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "incluye": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "punto_salida": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "activo": {
+            "type": "boolean"
+          },
+          "orden": {
+            "type": "number",
+            "minimum": -10000,
+            "maximum": 10000
+          },
+          "horario": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          },
+          "galeria": {
+            "maxItems": 30,
+            "description": "URLs https",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "lat": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 13,
+            "maximum": 18.5
+          },
+          "lng": {
+            "type": "number",
+            "nullable": true,
+            "minimum": -92.5,
+            "maximum": -88
+          },
+          "nombre_en": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          },
+          "destino_en": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          },
+          "descripcion_en": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 5000
+          },
+          "duracion_en": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 100
+          },
+          "punto_salida_en": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          },
+          "horario_en": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          },
+          "incluye_en": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "hora_salida": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "example": "07:30"
+          },
+          "horas_corte": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 168
+          },
+          "max_personas_web": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 30
+          },
+          "pct_anticipo": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 100
+          },
+          "cierre_hora_dia_anterior": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "precio_acompanante_q": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 99999999
+          },
+          "unidad_cupo": {
+            "type": "string",
+            "enum": [
+              "personas",
+              "vehiculos"
+            ]
+          },
+          "dias_semana": {
+            "nullable": true,
+            "minItems": 1,
+            "maxItems": 7,
+            "description": "1 = lunes ... 7 = domingo",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "horas_salida": {
+            "nullable": true,
+            "minItems": 1,
+            "maxItems": 12,
+            "description": "HH:MM",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "cupo_defecto": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 1000
+          }
+        },
+        "required": [
+          "slug",
+          "nombre",
+          "destino",
+          "precio_q"
+        ]
+      },
+      "EditarTourEntradaDto": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "destino": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "descripcion": {
+            "type": "string",
+            "maxLength": 5000
+          },
+          "imagen_url": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500,
+            "format": "uri",
+            "description": "Solo https"
+          },
+          "precio_q": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 99999999
+          },
+          "duracion": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "incluye": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "punto_salida": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "activo": {
+            "type": "boolean"
+          },
+          "orden": {
+            "type": "number",
+            "minimum": -10000,
+            "maximum": 10000
+          },
+          "horario": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          },
+          "galeria": {
+            "maxItems": 30,
+            "description": "URLs https",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "lat": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 13,
+            "maximum": 18.5
+          },
+          "lng": {
+            "type": "number",
+            "nullable": true,
+            "minimum": -92.5,
+            "maximum": -88
+          },
+          "nombre_en": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          },
+          "destino_en": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          },
+          "descripcion_en": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 5000
+          },
+          "duracion_en": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 100
+          },
+          "punto_salida_en": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          },
+          "horario_en": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          },
+          "incluye_en": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "hora_salida": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "example": "07:30"
+          },
+          "horas_corte": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 168
+          },
+          "max_personas_web": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 30
+          },
+          "pct_anticipo": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 100
+          },
+          "cierre_hora_dia_anterior": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "precio_acompanante_q": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 99999999
+          },
+          "unidad_cupo": {
+            "type": "string",
+            "enum": [
+              "personas",
+              "vehiculos"
+            ]
+          },
+          "dias_semana": {
+            "nullable": true,
+            "minItems": 1,
+            "maxItems": 7,
+            "description": "1 = lunes ... 7 = domingo",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "horas_salida": {
+            "nullable": true,
+            "minItems": 1,
+            "maxItems": 12,
+            "description": "HH:MM",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "cupo_defecto": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 1000
+          }
+        }
+      },
+      "SalidaPanelDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tour_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date"
+          },
+          "hora": {
+            "type": "string",
+            "example": "07:30"
+          },
+          "cupo": {
+            "type": "number"
+          },
+          "ocupados": {
+            "type": "number"
+          },
+          "precio_q": {
+            "type": "number",
+            "nullable": true
+          },
+          "activo": {
+            "type": "boolean"
+          },
+          "reservas_activas": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "tour_id",
+          "fecha",
+          "hora",
+          "cupo",
+          "ocupados",
+          "precio_q",
+          "activo",
+          "reservas_activas"
+        ]
+      },
+      "GenerarSalidasEntradaDto": {
+        "type": "object",
+        "properties": {
+          "desde": {
+            "type": "string",
+            "format": "date"
+          },
+          "hasta": {
+            "type": "string",
+            "format": "date"
+          },
+          "dias_semana": {
+            "minItems": 1,
+            "maxItems": 7,
+            "description": "1 = lunes ... 7 = domingo; si falta, usa los del tour",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "horas": {
+            "minItems": 1,
+            "maxItems": 12,
+            "description": "HH:MM; si falta, usa las del tour",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "cupo": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "Si falta, usa cupo_defecto del tour"
+          }
+        },
+        "required": [
+          "desde",
+          "hasta"
+        ]
+      },
+      "GeneracionDto": {
+        "type": "object",
+        "properties": {
+          "creadas": {
+            "type": "number"
+          },
+          "omitidas": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "creadas",
+          "omitidas"
+        ]
+      },
+      "EditarSalidaEntradaDto": {
+        "type": "object",
+        "properties": {
+          "cupo": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "hora": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "example": "07:30"
+          },
+          "activo": {
+            "type": "boolean"
+          },
+          "precio_q": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 99999999,
+            "description": "null = usa el precio del tour"
+          }
+        }
+      },
+      "PromoPanelDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "titulo": {
+            "type": "string"
+          },
+          "titulo_en": {
+            "type": "string",
+            "nullable": true
+          },
+          "descripcion": {
+            "type": "string"
+          },
+          "descripcion_en": {
+            "type": "string",
+            "nullable": true
+          },
+          "imagen_url": {
+            "type": "string",
+            "nullable": true
+          },
+          "codigo": {
+            "type": "string",
+            "nullable": true
+          },
+          "descuento_pct": {
+            "type": "number"
+          },
+          "tour_id": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "aplica_todos": {
+            "type": "boolean"
+          },
+          "desde": {
+            "type": "string",
+            "nullable": true,
+            "format": "date"
+          },
+          "hasta": {
+            "type": "string",
+            "nullable": true,
+            "format": "date"
+          },
+          "activo": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "titulo",
+          "titulo_en",
+          "descripcion",
+          "descripcion_en",
+          "imagen_url",
+          "codigo",
+          "descuento_pct",
+          "tour_id",
+          "aplica_todos",
+          "desde",
+          "hasta",
+          "activo",
+          "created_at"
+        ]
+      },
+      "CrearPromoEntradaDto": {
+        "type": "object",
+        "properties": {
+          "titulo": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "descuento_pct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "titulo_en": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 120
+          },
+          "descripcion": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "descripcion_en": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 2000
+          },
+          "imagen_url": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500,
+            "format": "uri",
+            "description": "Solo https"
+          },
+          "codigo": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[A-Z0-9_-]{3,30}$",
+            "description": "Se normaliza a mayúsculas sin espacios"
+          },
+          "tour_id": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "aplica_todos": {
+            "type": "boolean"
+          },
+          "desde": {
+            "type": "string",
+            "nullable": true,
+            "format": "date"
+          },
+          "hasta": {
+            "type": "string",
+            "nullable": true,
+            "format": "date"
+          },
+          "activo": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "titulo",
+          "descuento_pct"
+        ]
+      },
+      "EditarPromoEntradaDto": {
+        "type": "object",
+        "properties": {
+          "titulo": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "titulo_en": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 120
+          },
+          "descripcion": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "descripcion_en": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 2000
+          },
+          "imagen_url": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500,
+            "format": "uri",
+            "description": "Solo https"
+          },
+          "codigo": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[A-Z0-9_-]{3,30}$",
+            "description": "Se normaliza a mayúsculas sin espacios"
+          },
+          "descuento_pct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "tour_id": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "aplica_todos": {
+            "type": "boolean"
+          },
+          "desde": {
+            "type": "string",
+            "nullable": true,
+            "format": "date"
+          },
+          "hasta": {
+            "type": "string",
+            "nullable": true,
+            "format": "date"
+          },
+          "activo": {
+            "type": "boolean"
+          }
+        }
       },
       "ClienteDto": {
         "type": "object",
@@ -3290,6 +6869,73 @@
           "activo",
           "creado_en"
         ]
+      },
+      "Problema": {
+        "type": "object",
+        "description": "Error en formato application/problem+json. Pueden venir propiedades extra según el código.",
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "detail"
+        ],
+        "additionalProperties": true,
+        "properties": {
+          "type": {
+            "type": "string",
+            "example": "urn:ga:problema:GA_VALIDACION"
+          },
+          "title": {
+            "type": "string",
+            "example": "Bad Request"
+          },
+          "status": {
+            "type": "integer",
+            "example": 400
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "GA_ERROR_INTERNO",
+              "GA_NO_AUTENTICADO",
+              "GA_SIN_PERMISO",
+              "GA_NO_ENCONTRADO",
+              "GA_PETICION_INVALIDA",
+              "GA_VALIDACION",
+              "GA_DUPLICADO",
+              "GA_PRECONDICION_REQUERIDA",
+              "GA_SERVICIO_NO_DISPONIBLE",
+              "GA_CUPO_INSUFICIENTE",
+              "GA_CUPO_MENOR_A_OCUPADO",
+              "GA_SALIDA_CERRADA",
+              "GA_FUERA_DE_PLAZO",
+              "GA_TOUR_NO_ENCONTRADO",
+              "GA_PROMO_INVALIDA",
+              "GA_CAPTCHA",
+              "GA_LIMITE_PERSONAS",
+              "GA_LIMITE_CONTACTO",
+              "GA_IDEMPOTENCIA_CONFLICTO",
+              "GA_DEMASIADAS_SOLICITUDES",
+              "GA_CUPO_RETENIDO",
+              "GA_DESCUENTO_EXCEDE_TOPE",
+              "GA_TRANSICION_INVALIDA",
+              "GA_MOTIVO_REQUERIDO",
+              "GA_SALIDA_PASADA",
+              "GA_REEMBOLSO_EXCEDE",
+              "GA_PAGO_YA_ANULADO",
+              "GA_EXCEDENTE_SIN_CONFIRMAR",
+              "GA_CONFLICTO_VERSION",
+              "GA_ULTIMO_DUENO",
+              "GA_RESERVA_FUTURA_ACTIVA",
+              "GA_ACOMPANANTES_NO_ADMITIDOS"
+            ],
+            "description": "Código estable para que el cliente decida qué mostrar"
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
       }
     }
   }

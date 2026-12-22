@@ -1,17 +1,18 @@
 import { Body, Controller, Get, HttpCode, Post, Query, Res, UseGuards } from '@nestjs/common';
-import { ApiBody, ApiOkResponse, ApiProduces, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiOkResponse, ApiProduces, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { FastifyReply } from 'fastify';
 import { LimitePanelGuard } from '../../plataforma/limite/limite-panel.guard';
 import { Actor, Roles } from '../../plataforma/auth/decoradores';
 import { ZodPipe } from '../../plataforma/validacion/zod.pipe';
 import {
   anonimizarEsquema, AnonimizarDto, AnonimizarEntradaDto, ClientesPaginaDto, consentimientoEsquema, ConsentimientoDto,
-  ConsentimientoEntradaDto, listarClientesEsquema, type AnonimizarEntrada, type ConsentimientoEntrada,
+  ConsentimientoEntradaDto, listarClientesEsquema, SEGMENTOS, type AnonimizarEntrada, type ConsentimientoEntrada,
   type ListarClientesEntrada,
 } from './clientes.dto';
 import { ClientesService } from './clientes.service';
 
 @ApiTags('panel-clientes')
+@ApiBearerAuth()
 @Controller('panel/clientes')
 export class ClientesController {
   constructor(private readonly servicio: ClientesService) {}
@@ -19,6 +20,12 @@ export class ClientesController {
   @Get()
   @Roles('dueno', 'admin', 'personal')
   @UseGuards(LimitePanelGuard)
+  @ApiQuery({ name: 'segmento', required: false, enum: SEGMENTOS })
+  @ApiQuery({ name: 'acepta', required: false, enum: ['true', 'false'] })
+  @ApiQuery({ name: 'q', required: false, schema: { type: 'string', minLength: 1, maxLength: 100 } })
+  @ApiQuery({ name: 'cursor', required: false, schema: { type: 'string', minLength: 1, maxLength: 300 } })
+  @ApiQuery({ name: 'limite', required: false, schema: { type: 'integer', minimum: 1, maximum: 100, default: 50 } })
+  @ApiResponse({ status: 429, description: 'GA_DEMASIADAS_SOLICITUDES' })
   @ApiOkResponse({ type: ClientesPaginaDto })
   listar(@Query(new ZodPipe(listarClientesEsquema)) q: ListarClientesEntrada): Promise<ClientesPaginaDto> {
     return this.servicio.listar(q);
@@ -49,7 +56,7 @@ export class ClientesController {
   @Get('export.csv')
   @Roles('dueno', 'admin')
   @ApiProduces('text/csv')
-  @ApiOkResponse({ description: 'CSV de clientes' })
+  @ApiOkResponse({ description: 'CSV de clientes', content: { 'text/csv': { schema: { type: 'string' } } } })
   async exportar(@Actor() actor: string, @Res({ passthrough: true }) res: FastifyReply): Promise<string> {
     const csv = await this.servicio.exportarCsv(actor);
     void res.header('content-type', 'text/csv; charset=utf-8');

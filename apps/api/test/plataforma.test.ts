@@ -15,7 +15,7 @@ describe('config', () => {
     expect(() => cargarConfig({ NODE_ENV: 'production' })).toThrow(/DATABASE_URL/);
   });
   it('en test usa valores de prueba', () => {
-    expect(cargarConfig({ NODE_ENV: 'test' }).cognito.region).toBe('us-east-1');
+    expect(cargarConfig({ NODE_ENV: 'test' }).cognito?.region).toBe('us-east-1');
   });
 });
 

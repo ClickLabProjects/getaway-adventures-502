@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Headers, HttpCode, Param, Post, Res } from '@nestjs/common';
-import { ApiBody, ApiCreatedResponse, ApiHeader, ApiOkResponse, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiCreatedResponse, ApiHeader, ApiOkResponse, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { FastifyReply } from 'fastify';
 import { Actor, Roles } from '../../plataforma/auth/decoradores';
 import { ErrorNegocio } from '../../plataforma/errores/error-negocio';
@@ -24,6 +24,7 @@ import { idempotencyKeyEsquema } from '../reservas/reservas.dto';
 const id = new ZodPipe(idEsquema);
 
 @ApiTags('panel-pagos')
+@ApiBearerAuth()
 @Controller('panel')
 export class PagosController {
   constructor(private readonly servicio: PagosService) {}
