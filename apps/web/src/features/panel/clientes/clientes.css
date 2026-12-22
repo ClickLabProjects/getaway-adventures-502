@@ -1,0 +1,12 @@
+.cli-filtros { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 12px; align-items: end; margin-bottom: 16px; }
+.cli-filtros label { margin-bottom: 0; }
+.cli-filtros input, .cli-filtros select { font-size: 16px; min-height: 44px; }
+.cli-filtros .btn { min-height: 44px; }
+.cli-acciones { display: flex; gap: 8px; flex-wrap: wrap; }
+.cli-acciones .btn { min-height: 44px; }
+.cli-sub { display: block; color: var(--muted); font-size: .8rem; word-break: break-all; }
+.cli-anon-input { font-size: 16px; min-height: 44px; }
+.cli-peligro { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+.cli-peligro:disabled { opacity: .5; }
+.cli-ok { background: #ecfdf5; color: #166534; border: 1px solid #bbf7d0; }
+@media (max-width: 760px) { .cli-filtros { grid-template-columns: 1fr; } }

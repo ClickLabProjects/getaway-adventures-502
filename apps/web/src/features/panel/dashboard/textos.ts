@@ -1,0 +1,23 @@
+export const T = {
+  titulo: 'Dashboard',
+  subtitulo: 'Cómo van las salidas y, para administración, las ventas.',
+  ocupTitulo: 'Ocupación de las próximas salidas',
+  ocupDias: 'Próximos días',
+  dias: (n: number) => `${n} días`,
+  ocupGrafica: 'Ocupación por salida',
+  ocupVacio: 'No hay salidas en este periodo.',
+  detalle: (o: number, c: number, u: string) => `${o} de ${c} ${u === 'vehiculos' ? 'vehículos' : 'personas'}`,
+  ventasTitulo: 'Ventas',
+  periodo: 'Periodo',
+  periodos: { '30d': 'Últimos 30 días', '90d': 'Últimos 90 días', '12m': 'Últimos 12 meses', todo: 'Todo el tiempo' },
+  kpi: {
+    ventas: 'Ventas', cobrado: 'Cobrado neto', porCobrar: 'Por cobrar', anticipos: 'Anticipos por cobrar',
+    cortesias: 'Cortesías', cancelacion: 'Tasa de cancelación',
+  },
+  reservasN: (n: number) => `${n} reserva${n === 1 ? '' : 's'}`,
+  sinDato: 'Sin datos',
+  notaCobrado: 'Pagos menos anulaciones y reembolsos.',
+  notaPorCobrar: 'Saldo de reservas confirmadas en salidas futuras.',
+  notaAnticipos: 'Anticipo aún no cubierto, en salidas futuras.',
+  notaCancelacion: 'Canceladas entre confirmadas, pagadas y canceladas.',
+};

@@ -1,0 +1,10 @@
+.promo-form .campo-error { color: #b91c1c; font-size: .82rem; margin: -8px 0 10px; }
+.promo-form input[type="checkbox"] { display: inline-block; width: auto; margin: 0 8px 0 0; min-width: 22px; min-height: 22px; vertical-align: middle; }
+.promo-form .check { display: flex; align-items: center; min-height: 44px; }
+.promo-form input, .promo-form select, .promo-form textarea { font-size: 16px; }
+.promo-form .ayuda { color: var(--muted); font-size: .8rem; margin: -8px 0 10px; }
+.promo-form .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.promo-modal { width: min(560px, 100%); }
+.promo-acciones { display: flex; gap: 8px; flex-wrap: wrap; }
+.promo-acciones .btn { min-height: 44px; }
+@media (max-width: 480px) { .promo-form .dos { grid-template-columns: 1fr; } }

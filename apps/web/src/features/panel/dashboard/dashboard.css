@@ -1,0 +1,8 @@
+.dash-bloque { margin-bottom: 32px; }
+.dash-bloque h3 { margin: 0 0 12px; }
+.dash-ctl { max-width: 240px; margin-bottom: 16px; }
+.dash-ctl select { font-size: 16px; min-height: 44px; }
+.dash-stats { margin-bottom: 0; }
+.dash-stats .stat strong { font-size: 1.4rem; }
+.dash-stats .stat small { display: block; color: var(--muted); font-size: .76rem; margin-top: 4px; }
+.dash-ocup .viz-h-label { white-space: normal; }

@@ -1,0 +1,55 @@
+/* ---------- Reservas del panel ---------- */
+.reservas-vistas { margin-bottom: 14px; max-width: 100%; overflow-x: auto; }
+.reservas-vistas button { min-height: 44px; white-space: nowrap; }
+.reservas-filtros { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 4px 14px; align-items: end; margin-bottom: 14px; }
+.reservas-filtros label { margin-bottom: 4px; }
+.reservas-filtros input, .reservas-filtros select { font-size: 16px; min-height: 44px; margin-bottom: 8px; }
+.reservas-filtros .btn { margin-bottom: 8px; min-height: 44px; }
+.reserva-codigo { font-weight: 700; font-variant-numeric: tabular-nums; }
+.panel-tabla .num { text-align: right; font-variant-numeric: tabular-nums; }
+.reservas-form input, .reservas-form select, .reservas-form textarea, .panel-modal input, .panel-modal select, .panel-modal textarea { font-size: 16px; }
+.reservas-form .check { margin-bottom: 12px; min-height: 44px; }
+.reservas-form .check input { width: 22px; height: 22px; }
+
+/* Detalle */
+.reserva-cabecera { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.reserva-cabecera h2 { margin: 0; }
+.reserva-acciones { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 18px; }
+.reserva-acciones .btn { min-height: 44px; }
+.reserva-aviso { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; margin: 12px 0; }
+.reserva-aviso .btn { min-height: 44px; }
+.reserva-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-bottom: 18px; }
+.reserva-grid .panel h3 { margin-bottom: 8px; }
+.reserva-grid .facts div { flex-wrap: wrap; }
+.reserva-grid .facts dt { color: var(--muted); }
+.reserva-grid .facts dd { margin: 0; text-align: right; }
+.reserva-seccion { margin-bottom: 20px; }
+.reserva-seccion h3 { font-family: var(--font-body); font-size: 1.05rem; margin-bottom: 8px; }
+.reserva-tabla-pagos .btn { min-height: 44px; }
+.pago-anulado td { color: var(--muted); text-decoration: line-through; }
+.historial { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--line); }
+.historial li { padding: 0 0 14px 14px; position: relative; }
+.historial li::before { content: ''; position: absolute; left: -6px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--orange); }
+.historial small { color: var(--muted); display: block; }
+.historial .cambios { font-size: .82rem; color: var(--muted); word-break: break-word; }
+.modal-form label { margin-bottom: 4px; margin-top: 10px; }
+.modal-form .campo-fila { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.modal-form input, .modal-form select, .modal-form textarea { min-height: 44px; }
+.modal-form .hint { font-size: .82rem; color: var(--muted); margin: 4px 0 0; }
+.modal-form .row-actions .btn { min-height: 44px; }
+
+/* Viajeros */
+.ocupacion { margin: 4px 0 18px; max-width: 520px; }
+.ocupacion progress { width: 100%; height: 14px; accent-color: var(--orange); }
+.viajeros-tabla td, .viajeros-tabla th { vertical-align: top; }
+
+@media print {
+  .admin-side, .nav, .footer, .no-imprimir, .panel-error { display: none !important; }
+  .admin { display: block; min-height: 0; }
+  .admin-main { padding: 0; }
+  .panel-tabla-scroll { border: 0; overflow: visible; }
+  .panel-tabla { font-size: 11pt; }
+  .panel-tabla th, .panel-tabla td { border-bottom: 1px solid #999; padding: 6px 8px; }
+  .badge { background: none !important; color: #000 !important; border: 1px solid #666; }
+  a { color: #000; text-decoration: none; }
+}

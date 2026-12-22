@@ -1,5 +1,5 @@
 import { lazy, Suspense, type ReactNode } from 'react';
-import { NavLink, Route, Routes, useParams } from 'react-router-dom';
+import { NavLink, Route, Routes } from 'react-router-dom';
 import { BarChart3, CalendarCheck, Map, Megaphone, Settings, UserCog, Users, type LucideIcon } from 'lucide-react';
 import { SesionProvider, useSesion, type Usuario } from '../../lib/auth/SesionProvider';
 import type { Rol } from '../../lib/auth/roles';
@@ -11,6 +11,18 @@ import './panel.css';
 
 // El selector del modo dev solo existe en `vite dev`; en el build la condición es falsa y Vite lo elimina.
 const SelectorDev = import.meta.env.DEV && import.meta.env.VITE_AUTH_MODO === 'dev' ? lazy(() => import('../../lib/auth/SelectorDev')) : null;
+
+const ListaReservas = lazy(() => import('./reservas/ListaReservas'));
+const DetalleReserva = lazy(() => import('./reservas/DetalleReserva'));
+const ViajerosSalida = lazy(() => import('./reservas/ViajerosSalida'));
+const ListaTours = lazy(() => import('./tours/ListaTours'));
+const EditorTour = lazy(() => import('./tours/EditorTour'));
+const SalidasTour = lazy(() => import('./tours/SalidasTour'));
+const Promociones = lazy(() => import('./promociones/Promociones'));
+const Clientes = lazy(() => import('./clientes/Clientes'));
+const Dashboard = lazy(() => import('./dashboard/Dashboard'));
+const Usuarios = lazy(() => import('./usuarios/Usuarios'));
+const Configuracion = lazy(() => import('./config/Configuracion'));
 
 interface ItemMenu { ruta: string; etiqueta: string; Icon: LucideIcon; minimo: Rol }
 
@@ -89,22 +101,24 @@ function Shell({ usuario }: { usuario: Usuario }) {
         </div>
       </aside>
       <main className="admin-main">
+        <Suspense fallback={<p role="status">{tp('cargando')}</p>}>
         <Routes>
           <Route index element={<Inicio rol={usuario.rol} />} />
           <Route path="callback" element={<Inicio rol={usuario.rol} />} />
-          <Route path="reservas" element={<Pendiente titulo={ES.secciones.reservas} />} />
-          <Route path="reservas/:id" element={<Pendiente titulo="Detalle de reserva" conId />} />
-          <Route path="salidas/:id/viajeros" element={<Pendiente titulo="Viajeros de la salida" conId />} />
-          <Route path="tours" element={<Pendiente titulo={ES.secciones.tours} />} />
-          <Route path="tours/:id" element={<Pendiente titulo="Detalle de tour" conId />} />
-          <Route path="tours/:id/salidas" element={<Pendiente titulo={ES.secciones.salidas} conId />} />
-          <Route path="promociones" element={<Pendiente titulo={ES.secciones.promociones} />} />
-          <Route path="clientes" element={<Pendiente titulo={ES.secciones.clientes} />} />
-          <Route path="dashboard" element={<Pendiente titulo={ES.secciones.dashboard} />} />
-          <Route path="usuarios" element={<Protegida minimo="dueno"><Pendiente titulo={ES.secciones.usuarios} /></Protegida>} />
-          <Route path="configuracion" element={<Protegida minimo="admin"><Pendiente titulo={ES.secciones.configuracion} /></Protegida>} />
+          <Route path="reservas" element={<ListaReservas />} />
+          <Route path="reservas/:id" element={<DetalleReserva />} />
+          <Route path="salidas/:id/viajeros" element={<ViajerosSalida />} />
+          <Route path="tours" element={<ListaTours />} />
+          <Route path="tours/:id" element={<EditorTour />} />
+          <Route path="tours/:id/salidas" element={<SalidasTour />} />
+          <Route path="promociones" element={<Promociones />} />
+          <Route path="clientes" element={<Clientes />} />
+          <Route path="dashboard" element={<Dashboard />} />
+          <Route path="usuarios" element={<Protegida minimo="dueno"><Usuarios /></Protegida>} />
+          <Route path="configuracion" element={<Protegida minimo="admin"><Configuracion /></Protegida>} />
           <Route path="*" element={<Inicio rol={usuario.rol} />} />
         </Routes>
+        </Suspense>
       </main>
     </div>
   );
@@ -118,15 +132,6 @@ function Inicio({ rol }: { rol: Rol }) {
   return (
     <div className="admin-title">
       <div><h2>Panel</h2><p className="muted">Sesión como {ES.roles[rol]}. Elige una sección del menú.</p></div>
-    </div>
-  );
-}
-
-function Pendiente({ titulo, conId }: { titulo: string; conId?: boolean }) {
-  const { id } = useParams();
-  return (
-    <div className="admin-title">
-      <div><h2>{titulo}{conId && id ? ` ${id}` : ''}</h2><p className="muted">{tp('proximamente')}</p></div>
     </div>
   );
 }
