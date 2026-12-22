@@ -129,10 +129,10 @@ describe('BD: cupo, vencimiento de pendientes y concurrencia', () => {
       const { salidaId } = await env.escenario({ cupo: 2 });
       const id = await env.reservar(salidaId, 2, 'pendiente');
       await env.app.query(`update ga.reservaciones set estado = 'confirmada' where id = $1`, [id]); // no se cuenta doble
-      await env.app.query(`update ga.reservaciones set estado = 'pagada' where id = $1`, [id]);
+      await env.pagar(id, 200); // la base la pasa a pagada
       await env.app.query(`update ga.reservaciones set estado = 'cancelada', motivo_cancelacion = 'cliente_pidio' where id = $1`, [id]);
       await env.reservar(salidaId, 2, 'confirmada');
-      expectCupo(await capturar(env.app.query(`update ga.reservaciones set estado = 'pagada' where id = $1`, [id])), 0);
+      expectCupo(await capturar(env.app.query(`update ga.reservaciones set estado = 'confirmada' where id = $1`, [id])), 0); // reactivar sin lugar
     });
   });
 

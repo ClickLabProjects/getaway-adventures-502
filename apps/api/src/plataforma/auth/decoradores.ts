@@ -1,4 +1,4 @@
-import { SetMetadata } from '@nestjs/common';
+import { createParamDecorator, ExecutionContext, SetMetadata } from '@nestjs/common';
 
 export const ROLES_PANEL = ['dueno', 'admin', 'personal', 'guia'] as const;
 export type Rol = (typeof ROLES_PANEL)[number];
@@ -16,3 +16,10 @@ export interface UsuarioAutenticado {
   sub: string;
   rol: Rol;
 }
+
+/** Actor de auditoría del usuario autenticado (`panel:<sub>`), para pasarlo a DbService.enTransaccion. */
+export const Actor = createParamDecorator((_: unknown, ctx: ExecutionContext): string => {
+  const req = ctx.switchToHttp().getRequest<{ usuario?: UsuarioAutenticado }>();
+  if (!req.usuario) throw new Error('@Actor() requiere una ruta autenticada');
+  return `panel:${req.usuario.sub}`;
+});

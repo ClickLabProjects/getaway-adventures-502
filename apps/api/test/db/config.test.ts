@@ -89,8 +89,8 @@ describe('BD: configuracion e historial', () => {
     await poner(CLAVE, '15');
     const h = await historial(CLAVE);
     expect(h).toHaveLength(2);
-    expect(h[0]).toMatchObject({ valor_anterior: 4, valor_nuevo: 12, cambiado_por: null });
-    expect(h[1]).toMatchObject({ valor_anterior: 12, valor_nuevo: 15, cambiado_por: null });
+    expect(h[0]).toMatchObject({ valor_anterior: 4, valor_nuevo: 12, cambiado_por: 'sistema:pruebas' });
+    expect(h[1]).toMatchObject({ valor_anterior: 12, valor_nuevo: 15, cambiado_por: 'sistema:pruebas' });
     const despues = (await env.app.query(`select actualizado_en from ga.configuracion where clave = $1`, [CLAVE])).rows[0].actualizado_en as Date;
     expect(despues.getTime()).toBeGreaterThan(antes.getTime());
   });
@@ -107,7 +107,7 @@ describe('BD: configuracion e historial', () => {
       c.release();
     }
     const h = await historial(CLAVE);
-    expect(h.map((x) => x.cambiado_por)).toEqual(['actor-falso-123', null]);
+    expect(h.map((x) => x.cambiado_por)).toEqual(['actor-falso-123', 'sistema:pruebas']);
     expect(h.map((x) => x.valor_nuevo)).toEqual([7, 8]);
   });
 

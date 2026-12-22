@@ -5,6 +5,9 @@
 -- (psql lee de stdin dentro del contenedor, por eso no se usa \ir). Aquí solo va lo exclusivo de desarrollo.
 -- Re-ejecutable: on conflict do nothing. Datos ficticios; sin datos personales reales.
 
+-- Actor de auditoría de este script (sesión de psql)
+select set_config('ga.actor', 'sistema:seed-local', false);
+
 -- Promoción de ejemplo (código ficticio)
 insert into ga.promociones (titulo, descripcion, codigo, descuento_pct, titulo_en, descripcion_en, aplica_todos)
 values ('Promo de ejemplo 10%', 'Descuento de prueba para desarrollo.', 'EJEMPLO10', 10,

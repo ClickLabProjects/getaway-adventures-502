@@ -271,6 +271,1079 @@
           "reservaciones"
         ]
       }
+    },
+    "/api/v1/panel/reservas": {
+      "get": {
+        "operationId": "PanelReservasController_listar",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaReservasDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "panel-reservas"
+        ]
+      },
+      "post": {
+        "operationId": "PanelReservasController_crear",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "UUID v4 generado por el cliente",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Ver crearPanelEsquema: origen es obligatorio y no puede ser web",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Repetición idempotente: la misma reservación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservaDetalleDto"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservaDetalleDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "GA_CUPO_INSUFICIENTE | GA_SALIDA_CERRADA | GA_IDEMPOTENCIA_CONFLICTO"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "panel-reservas"
+        ]
+      }
+    },
+    "/api/v1/panel/reservas/export.csv": {
+      "get": {
+        "operationId": "PanelReservasController_exportar",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "CSV (UTF-8) de las reservas filtradas; las celdas que empiezan con = + - @ se neutralizan"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "panel-reservas"
+        ]
+      }
+    },
+    "/api/v1/panel/reservas/{id}": {
+      "get": {
+        "operationId": "PanelReservasController_detalle",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservaDetalleDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "GA_NO_ENCONTRADO"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "panel-reservas"
+        ]
+      }
+    },
+    "/api/v1/panel/salidas/{id}/viajeros": {
+      "get": {
+        "operationId": "PanelReservasController_viajeros",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ViajerosSalidaDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "panel-reservas"
+        ]
+      }
+    },
+    "/api/v1/panel/reservas/{id}/confirmar": {
+      "post": {
+        "operationId": "PanelReservasController_confirmar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservaDetalleDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "panel-reservas"
+        ]
+      }
+    },
+    "/api/v1/panel/reservas/{id}/cancelar": {
+      "post": {
+        "operationId": "PanelReservasController_cancelar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CancelacionDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "panel-reservas"
+        ]
+      }
+    },
+    "/api/v1/panel/reservas/{id}/reactivar": {
+      "post": {
+        "operationId": "PanelReservasController_reactivar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservaDetalleDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "panel-reservas"
+        ]
+      }
+    },
+    "/api/v1/panel/reservas/{id}/cambiar-salida": {
+      "post": {
+        "operationId": "PanelReservasController_cambiarSalida",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CambioSalidaDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "panel-reservas"
+        ]
+      }
+    },
+    "/api/v1/panel/reservas/{id}/personas": {
+      "post": {
+        "operationId": "PanelReservasController_personas",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservaDetalleDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "panel-reservas"
+        ]
+      }
+    },
+    "/api/v1/panel/reservas/{id}/cortesia": {
+      "post": {
+        "operationId": "PanelReservasController_cortesia",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservaDetalleDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "panel-reservas"
+        ]
+      }
+    },
+    "/api/v1/panel/reservas/{id}/pagos": {
+      "post": {
+        "operationId": "PagosController_registrar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "UUID v4 generado por el cliente",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistrarPagoEntradaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Repetición idempotente: el mismo pago",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagoConSaldoDto"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagoConSaldoDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "GA_IDEMPOTENCIA_CONFLICTO | GA_TRANSICION_INVALIDA"
+          },
+          "422": {
+            "description": "GA_EXCEDENTE_SIN_CONFIRMAR"
+          }
+        },
+        "tags": [
+          "panel-pagos"
+        ]
+      },
+      "get": {
+        "operationId": "PagosController_listar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagosReservaDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "panel-pagos"
+        ]
+      }
+    },
+    "/api/v1/panel/pagos/{id}/anular": {
+      "post": {
+        "operationId": "PagosController_anular",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnularPagoEntradaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagoConSaldoDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "GA_PAGO_YA_ANULADO"
+          },
+          "422": {
+            "description": "GA_REEMBOLSO_EXCEDE"
+          }
+        },
+        "tags": [
+          "panel-pagos"
+        ]
+      }
+    },
+    "/api/v1/panel/reservas/{id}/reembolsos": {
+      "post": {
+        "operationId": "PagosController_reembolsar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReembolsoEntradaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagoConSaldoDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "GA_REEMBOLSO_EXCEDE"
+          }
+        },
+        "tags": [
+          "panel-pagos"
+        ]
+      }
+    },
+    "/api/v1/panel/tours": {
+      "get": {
+        "operationId": "PanelCatalogoController_listar",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "panel-catalogo"
+        ]
+      },
+      "post": {
+        "operationId": "PanelCatalogoController_crear",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "panel-catalogo"
+        ]
+      }
+    },
+    "/api/v1/panel/tours/{id}": {
+      "get": {
+        "operationId": "PanelCatalogoController_detalle",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "panel-catalogo"
+        ]
+      },
+      "patch": {
+        "operationId": "PanelCatalogoController_editar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "panel-catalogo"
+        ]
+      }
+    },
+    "/api/v1/panel/tours/{id}/salidas": {
+      "get": {
+        "operationId": "PanelCatalogoController_salidas",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "panel-catalogo"
+        ]
+      }
+    },
+    "/api/v1/panel/tours/{id}/salidas/generar": {
+      "post": {
+        "operationId": "PanelCatalogoController_generar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "panel-catalogo"
+        ]
+      }
+    },
+    "/api/v1/panel/salidas/{id}": {
+      "patch": {
+        "operationId": "PanelCatalogoController_editarSalida",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "panel-catalogo"
+        ]
+      }
+    },
+    "/api/v1/panel/promociones": {
+      "get": {
+        "operationId": "PanelPromocionesController_listar",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "panel-promociones"
+        ]
+      },
+      "post": {
+        "operationId": "PanelPromocionesController_crear",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "panel-promociones"
+        ]
+      }
+    },
+    "/api/v1/panel/promociones/{id}": {
+      "get": {
+        "operationId": "PanelPromocionesController_detalle",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "panel-promociones"
+        ]
+      },
+      "patch": {
+        "operationId": "PanelPromocionesController_editar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "panel-promociones"
+        ]
+      }
+    },
+    "/api/v1/panel/clientes": {
+      "get": {
+        "operationId": "ClientesController_listar",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientesPaginaDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "panel-clientes"
+        ]
+      }
+    },
+    "/api/v1/panel/clientes/consentimiento": {
+      "post": {
+        "operationId": "ClientesController_consentimiento",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsentimientoEntradaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsentimientoDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "panel-clientes"
+        ]
+      }
+    },
+    "/api/v1/panel/clientes/anonimizar": {
+      "post": {
+        "operationId": "ClientesController_anonimizar",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnonimizarEntradaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnonimizarDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "GA_RESERVA_FUTURA_ACTIVA"
+          }
+        },
+        "tags": [
+          "panel-clientes"
+        ]
+      }
+    },
+    "/api/v1/panel/clientes/export.csv": {
+      "get": {
+        "operationId": "ClientesController_exportar",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "CSV de clientes"
+          }
+        },
+        "tags": [
+          "panel-clientes"
+        ]
+      }
+    },
+    "/api/v1/panel/dashboard/ocupacion": {
+      "get": {
+        "operationId": "DashboardController_ocupacion",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OcupacionSalidaDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "panel-dashboard"
+        ]
+      }
+    },
+    "/api/v1/panel/dashboard/ventas": {
+      "get": {
+        "operationId": "DashboardController_ventas",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VentasDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "panel-dashboard"
+        ]
+      }
+    },
+    "/api/v1/panel/configuracion": {
+      "get": {
+        "operationId": "PanelConfigController_configuracion",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ConfiguracionDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "panel-config"
+        ]
+      }
+    },
+    "/api/v1/panel/configuracion/historial": {
+      "get": {
+        "operationId": "PanelConfigController_historial",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ConfiguracionCambioDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "panel-config"
+        ]
+      }
+    },
+    "/api/v1/panel/usuarios": {
+      "get": {
+        "operationId": "PanelConfigController_usuarios",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UsuarioPanelDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "panel-config"
+        ]
+      }
+    },
+    "/api/v1/panel/usuarios/{sub}/desactivar": {
+      "post": {
+        "operationId": "PanelConfigController_desactivar",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsuarioPanelDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "GA_ULTIMO_DUENO"
+          }
+        },
+        "tags": [
+          "panel-config"
+        ]
+      }
     }
   },
   "info": {
@@ -400,6 +1473,19 @@
           "precio_q": {
             "type": "number"
           },
+          "unidad_cupo": {
+            "type": "string",
+            "enum": [
+              "personas",
+              "vehiculos"
+            ],
+            "description": "Qué cuenta el cupo: personas o vehículos (ATV)"
+          },
+          "precio_acompanante_q": {
+            "type": "number",
+            "nullable": true,
+            "description": "Precio por acompañante; null si el tour no admite acompañantes"
+          },
           "lat": {
             "type": "number",
             "nullable": true
@@ -443,6 +1529,8 @@
           "imagen_url",
           "galeria",
           "precio_q",
+          "unidad_cupo",
+          "precio_acompanante_q",
           "lat",
           "lng",
           "hora_salida",
@@ -608,7 +1696,15 @@
           "personas": {
             "type": "number",
             "minimum": 1,
-            "maximum": 30
+            "maximum": 30,
+            "description": "Personas, o vehículos si el tour cuenta el cupo en vehículos"
+          },
+          "acompanantes": {
+            "type": "number",
+            "default": 0,
+            "minimum": 0,
+            "maximum": 30,
+            "description": "Acompañantes (solo tours que los admiten; no puede superar a personas)"
           },
           "notas": {
             "type": "string",
@@ -690,6 +1786,9 @@
           "personas": {
             "type": "number"
           },
+          "acompanantes": {
+            "type": "number"
+          },
           "subtotal_q": {
             "type": "number"
           },
@@ -722,6 +1821,7 @@
           "fecha",
           "tour",
           "personas",
+          "acompanantes",
           "subtotal_q",
           "descuento_q",
           "total_q",
@@ -729,6 +1829,1466 @@
           "anticipo_q",
           "necesita_factura",
           "expira_at"
+        ]
+      },
+      "ReservaListaDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "codigo": {
+            "type": "string"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "pendiente",
+              "confirmada",
+              "pagada",
+              "cancelada",
+              "vencida"
+            ],
+            "description": "Una pendiente cuyo plazo ya pasó se muestra como vencida"
+          },
+          "origen": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "telefono": {
+            "type": "string"
+          },
+          "personas": {
+            "type": "number"
+          },
+          "acompanantes": {
+            "type": "number"
+          },
+          "total_q": {
+            "type": "number"
+          },
+          "anticipo_q": {
+            "type": "number",
+            "nullable": true
+          },
+          "pagado_neto_q": {
+            "type": "number"
+          },
+          "saldo_q": {
+            "type": "number"
+          },
+          "estado_pago": {
+            "type": "string",
+            "enum": [
+              "sin_pago",
+              "parcial",
+              "pagado"
+            ]
+          },
+          "anticipo_cubierto": {
+            "type": "boolean"
+          },
+          "creado_en": {
+            "type": "string",
+            "description": "ISO 8601 (UTC)"
+          },
+          "confirmada_en": {
+            "type": "string",
+            "nullable": true
+          },
+          "expira_at": {
+            "type": "string",
+            "nullable": true
+          },
+          "salida": {
+            "type": "object"
+          },
+          "tour": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "codigo",
+          "estado",
+          "origen",
+          "nombre",
+          "email",
+          "telefono",
+          "personas",
+          "acompanantes",
+          "total_q",
+          "anticipo_q",
+          "pagado_neto_q",
+          "saldo_q",
+          "estado_pago",
+          "anticipo_cubierto",
+          "creado_en",
+          "confirmada_en",
+          "expira_at",
+          "salida",
+          "tour"
+        ]
+      },
+      "PaginaReservasDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReservaListaDto"
+            }
+          },
+          "siguiente_cursor": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "items",
+          "siguiente_cursor"
+        ]
+      },
+      "PagoPanelDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "pago",
+              "reembolso",
+              "anulacion"
+            ]
+          },
+          "anula_pago_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "metodo": {
+            "type": "string"
+          },
+          "moneda": {
+            "type": "string"
+          },
+          "monto": {
+            "type": "number"
+          },
+          "tipo_cambio": {
+            "type": "number",
+            "nullable": true
+          },
+          "monto_q": {
+            "type": "number"
+          },
+          "referencia": {
+            "type": "string",
+            "nullable": true
+          },
+          "recibido_el": {
+            "type": "string",
+            "example": "2030-06-15"
+          },
+          "motivo": {
+            "type": "string",
+            "nullable": true
+          },
+          "registrado_por": {
+            "type": "string"
+          },
+          "creado_en": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "tipo",
+          "anula_pago_id",
+          "metodo",
+          "moneda",
+          "monto",
+          "tipo_cambio",
+          "monto_q",
+          "referencia",
+          "recibido_el",
+          "motivo",
+          "registrado_por",
+          "creado_en"
+        ]
+      },
+      "HistorialPanelDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "actor": {
+            "type": "string"
+          },
+          "accion": {
+            "type": "string"
+          },
+          "cambios": {
+            "type": "object"
+          },
+          "motivo": {
+            "type": "string",
+            "nullable": true
+          },
+          "creado_en": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "actor",
+          "accion",
+          "cambios",
+          "motivo",
+          "creado_en"
+        ]
+      },
+      "ReservaDetalleDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "codigo": {
+            "type": "string"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "pendiente",
+              "confirmada",
+              "pagada",
+              "cancelada",
+              "vencida"
+            ],
+            "description": "Una pendiente cuyo plazo ya pasó se muestra como vencida"
+          },
+          "origen": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "telefono": {
+            "type": "string"
+          },
+          "personas": {
+            "type": "number"
+          },
+          "acompanantes": {
+            "type": "number"
+          },
+          "total_q": {
+            "type": "number"
+          },
+          "anticipo_q": {
+            "type": "number",
+            "nullable": true
+          },
+          "pagado_neto_q": {
+            "type": "number"
+          },
+          "saldo_q": {
+            "type": "number"
+          },
+          "estado_pago": {
+            "type": "string",
+            "enum": [
+              "sin_pago",
+              "parcial",
+              "pagado"
+            ]
+          },
+          "anticipo_cubierto": {
+            "type": "boolean"
+          },
+          "creado_en": {
+            "type": "string",
+            "description": "ISO 8601 (UTC)"
+          },
+          "confirmada_en": {
+            "type": "string",
+            "nullable": true
+          },
+          "expira_at": {
+            "type": "string",
+            "nullable": true
+          },
+          "salida": {
+            "type": "object"
+          },
+          "tour": {
+            "type": "object"
+          },
+          "idioma": {
+            "type": "string",
+            "enum": [
+              "es",
+              "en"
+            ],
+            "nullable": true
+          },
+          "notas": {
+            "type": "string",
+            "nullable": true
+          },
+          "necesita_factura": {
+            "type": "boolean"
+          },
+          "subtotal_q": {
+            "type": "number"
+          },
+          "descuento_q": {
+            "type": "number"
+          },
+          "descuento_pct": {
+            "type": "number"
+          },
+          "precio_unitario_q": {
+            "type": "number"
+          },
+          "precio_acompanante_q": {
+            "type": "number",
+            "nullable": true
+          },
+          "pct_anticipo": {
+            "type": "number",
+            "nullable": true
+          },
+          "reembolsado_q": {
+            "type": "number"
+          },
+          "excedente_q": {
+            "type": "number"
+          },
+          "motivo_cancelacion": {
+            "type": "string",
+            "nullable": true
+          },
+          "nota_cancelacion": {
+            "type": "string",
+            "nullable": true
+          },
+          "cambios_fecha": {
+            "type": "number"
+          },
+          "cortesia": {
+            "type": "object",
+            "nullable": true
+          },
+          "pagos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PagoPanelDto"
+            }
+          },
+          "historial": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistorialPanelDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "codigo",
+          "estado",
+          "origen",
+          "nombre",
+          "email",
+          "telefono",
+          "personas",
+          "acompanantes",
+          "total_q",
+          "anticipo_q",
+          "pagado_neto_q",
+          "saldo_q",
+          "estado_pago",
+          "anticipo_cubierto",
+          "creado_en",
+          "confirmada_en",
+          "expira_at",
+          "salida",
+          "tour",
+          "idioma",
+          "notas",
+          "necesita_factura",
+          "subtotal_q",
+          "descuento_q",
+          "descuento_pct",
+          "precio_unitario_q",
+          "precio_acompanante_q",
+          "pct_anticipo",
+          "reembolsado_q",
+          "excedente_q",
+          "motivo_cancelacion",
+          "nota_cancelacion",
+          "cambios_fecha",
+          "cortesia",
+          "pagos",
+          "historial"
+        ]
+      },
+      "ViajeroDto": {
+        "type": "object",
+        "properties": {
+          "reserva_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "codigo": {
+            "type": "string"
+          },
+          "estado": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "telefono": {
+            "type": "string"
+          },
+          "personas": {
+            "type": "number"
+          },
+          "acompanantes": {
+            "type": "number"
+          },
+          "notas": {
+            "type": "string",
+            "nullable": true
+          },
+          "saldo_q": {
+            "type": "number"
+          },
+          "estado_pago": {
+            "type": "string",
+            "enum": [
+              "sin_pago",
+              "parcial",
+              "pagado"
+            ]
+          }
+        },
+        "required": [
+          "reserva_id",
+          "codigo",
+          "estado",
+          "nombre",
+          "telefono",
+          "personas",
+          "acompanantes",
+          "notas",
+          "saldo_q",
+          "estado_pago"
+        ]
+      },
+      "ViajerosSalidaDto": {
+        "type": "object",
+        "properties": {
+          "salida": {
+            "type": "object"
+          },
+          "tour": {
+            "type": "object"
+          },
+          "ocupados": {
+            "type": "number"
+          },
+          "disponibles": {
+            "type": "number"
+          },
+          "viajeros": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ViajeroDto"
+            }
+          }
+        },
+        "required": [
+          "salida",
+          "tour",
+          "ocupados",
+          "disponibles",
+          "viajeros"
+        ]
+      },
+      "CancelacionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "codigo": {
+            "type": "string"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "pendiente",
+              "confirmada",
+              "pagada",
+              "cancelada",
+              "vencida"
+            ],
+            "description": "Una pendiente cuyo plazo ya pasó se muestra como vencida"
+          },
+          "origen": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "telefono": {
+            "type": "string"
+          },
+          "personas": {
+            "type": "number"
+          },
+          "acompanantes": {
+            "type": "number"
+          },
+          "total_q": {
+            "type": "number"
+          },
+          "anticipo_q": {
+            "type": "number",
+            "nullable": true
+          },
+          "pagado_neto_q": {
+            "type": "number"
+          },
+          "saldo_q": {
+            "type": "number"
+          },
+          "estado_pago": {
+            "type": "string",
+            "enum": [
+              "sin_pago",
+              "parcial",
+              "pagado"
+            ]
+          },
+          "anticipo_cubierto": {
+            "type": "boolean"
+          },
+          "creado_en": {
+            "type": "string",
+            "description": "ISO 8601 (UTC)"
+          },
+          "confirmada_en": {
+            "type": "string",
+            "nullable": true
+          },
+          "expira_at": {
+            "type": "string",
+            "nullable": true
+          },
+          "salida": {
+            "type": "object"
+          },
+          "tour": {
+            "type": "object"
+          },
+          "idioma": {
+            "type": "string",
+            "enum": [
+              "es",
+              "en"
+            ],
+            "nullable": true
+          },
+          "notas": {
+            "type": "string",
+            "nullable": true
+          },
+          "necesita_factura": {
+            "type": "boolean"
+          },
+          "subtotal_q": {
+            "type": "number"
+          },
+          "descuento_q": {
+            "type": "number"
+          },
+          "descuento_pct": {
+            "type": "number"
+          },
+          "precio_unitario_q": {
+            "type": "number"
+          },
+          "precio_acompanante_q": {
+            "type": "number",
+            "nullable": true
+          },
+          "pct_anticipo": {
+            "type": "number",
+            "nullable": true
+          },
+          "reembolsado_q": {
+            "type": "number"
+          },
+          "excedente_q": {
+            "type": "number"
+          },
+          "motivo_cancelacion": {
+            "type": "string",
+            "nullable": true
+          },
+          "nota_cancelacion": {
+            "type": "string",
+            "nullable": true
+          },
+          "cambios_fecha": {
+            "type": "number"
+          },
+          "cortesia": {
+            "type": "object",
+            "nullable": true
+          },
+          "pagos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PagoPanelDto"
+            }
+          },
+          "historial": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistorialPanelDto"
+            }
+          },
+          "reembolso_sugerido_pct": {
+            "type": "number",
+            "nullable": true,
+            "enum": [
+              100
+            ],
+            "description": "100 solo con motivo clima_volcan o agencia_cancelo; si no, null"
+          }
+        },
+        "required": [
+          "id",
+          "codigo",
+          "estado",
+          "origen",
+          "nombre",
+          "email",
+          "telefono",
+          "personas",
+          "acompanantes",
+          "total_q",
+          "anticipo_q",
+          "pagado_neto_q",
+          "saldo_q",
+          "estado_pago",
+          "anticipo_cubierto",
+          "creado_en",
+          "confirmada_en",
+          "expira_at",
+          "salida",
+          "tour",
+          "idioma",
+          "notas",
+          "necesita_factura",
+          "subtotal_q",
+          "descuento_q",
+          "descuento_pct",
+          "precio_unitario_q",
+          "precio_acompanante_q",
+          "pct_anticipo",
+          "reembolsado_q",
+          "excedente_q",
+          "motivo_cancelacion",
+          "nota_cancelacion",
+          "cambios_fecha",
+          "cortesia",
+          "pagos",
+          "historial",
+          "reembolso_sugerido_pct"
+        ]
+      },
+      "CambioSalidaDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "codigo": {
+            "type": "string"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "pendiente",
+              "confirmada",
+              "pagada",
+              "cancelada",
+              "vencida"
+            ],
+            "description": "Una pendiente cuyo plazo ya pasó se muestra como vencida"
+          },
+          "origen": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "telefono": {
+            "type": "string"
+          },
+          "personas": {
+            "type": "number"
+          },
+          "acompanantes": {
+            "type": "number"
+          },
+          "total_q": {
+            "type": "number"
+          },
+          "anticipo_q": {
+            "type": "number",
+            "nullable": true
+          },
+          "pagado_neto_q": {
+            "type": "number"
+          },
+          "saldo_q": {
+            "type": "number"
+          },
+          "estado_pago": {
+            "type": "string",
+            "enum": [
+              "sin_pago",
+              "parcial",
+              "pagado"
+            ]
+          },
+          "anticipo_cubierto": {
+            "type": "boolean"
+          },
+          "creado_en": {
+            "type": "string",
+            "description": "ISO 8601 (UTC)"
+          },
+          "confirmada_en": {
+            "type": "string",
+            "nullable": true
+          },
+          "expira_at": {
+            "type": "string",
+            "nullable": true
+          },
+          "salida": {
+            "type": "object"
+          },
+          "tour": {
+            "type": "object"
+          },
+          "idioma": {
+            "type": "string",
+            "enum": [
+              "es",
+              "en"
+            ],
+            "nullable": true
+          },
+          "notas": {
+            "type": "string",
+            "nullable": true
+          },
+          "necesita_factura": {
+            "type": "boolean"
+          },
+          "subtotal_q": {
+            "type": "number"
+          },
+          "descuento_q": {
+            "type": "number"
+          },
+          "descuento_pct": {
+            "type": "number"
+          },
+          "precio_unitario_q": {
+            "type": "number"
+          },
+          "precio_acompanante_q": {
+            "type": "number",
+            "nullable": true
+          },
+          "pct_anticipo": {
+            "type": "number",
+            "nullable": true
+          },
+          "reembolsado_q": {
+            "type": "number"
+          },
+          "excedente_q": {
+            "type": "number"
+          },
+          "motivo_cancelacion": {
+            "type": "string",
+            "nullable": true
+          },
+          "nota_cancelacion": {
+            "type": "string",
+            "nullable": true
+          },
+          "cambios_fecha": {
+            "type": "number"
+          },
+          "cortesia": {
+            "type": "object",
+            "nullable": true
+          },
+          "pagos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PagoPanelDto"
+            }
+          },
+          "historial": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistorialPanelDto"
+            }
+          },
+          "cambio_tardio": {
+            "type": "boolean",
+            "description": "Faltaban menos de 48 h para la salida original (el recargo se cobra fuera del sistema)"
+          },
+          "cambios_previos": {
+            "type": "number",
+            "description": "Cambios de fecha que ya tenía antes de este"
+          },
+          "precio_salida_destino_q": {
+            "type": "number",
+            "description": "Precio propio de la salida destino, solo si difiere del precio de la reservación (que se mantiene)"
+          }
+        },
+        "required": [
+          "id",
+          "codigo",
+          "estado",
+          "origen",
+          "nombre",
+          "email",
+          "telefono",
+          "personas",
+          "acompanantes",
+          "total_q",
+          "anticipo_q",
+          "pagado_neto_q",
+          "saldo_q",
+          "estado_pago",
+          "anticipo_cubierto",
+          "creado_en",
+          "confirmada_en",
+          "expira_at",
+          "salida",
+          "tour",
+          "idioma",
+          "notas",
+          "necesita_factura",
+          "subtotal_q",
+          "descuento_q",
+          "descuento_pct",
+          "precio_unitario_q",
+          "precio_acompanante_q",
+          "pct_anticipo",
+          "reembolsado_q",
+          "excedente_q",
+          "motivo_cancelacion",
+          "nota_cancelacion",
+          "cambios_fecha",
+          "cortesia",
+          "pagos",
+          "historial",
+          "cambio_tardio",
+          "cambios_previos"
+        ]
+      },
+      "RegistrarPagoEntradaDto": {
+        "type": "object",
+        "properties": {
+          "metodo": {
+            "type": "string",
+            "enum": [
+              "efectivo_q",
+              "efectivo_usd",
+              "transferencia",
+              "deposito",
+              "tarjeta_oficina",
+              "enlace_pago"
+            ]
+          },
+          "moneda": {
+            "type": "string",
+            "enum": [
+              "GTQ",
+              "USD"
+            ]
+          },
+          "monto": {
+            "type": "number"
+          },
+          "tipo_cambio": {
+            "type": "number",
+            "description": "Obligatorio en USD"
+          },
+          "referencia": {
+            "type": "string"
+          },
+          "recibido_el": {
+            "type": "string",
+            "format": "date",
+            "description": "Entre hoy y 30 días atrás (hora de Guatemala)"
+          },
+          "confirmar_excedente": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "metodo",
+          "moneda",
+          "monto",
+          "recibido_el"
+        ]
+      },
+      "PagoDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reservacion_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "pago",
+              "reembolso",
+              "anulacion"
+            ]
+          },
+          "anula_pago_id": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true
+          },
+          "metodo": {
+            "type": "string"
+          },
+          "moneda": {
+            "type": "string"
+          },
+          "monto": {
+            "type": "number"
+          },
+          "tipo_cambio": {
+            "type": "object",
+            "nullable": true
+          },
+          "monto_q": {
+            "type": "number"
+          },
+          "referencia": {
+            "type": "object",
+            "nullable": true
+          },
+          "recibido_el": {
+            "type": "string",
+            "format": "date"
+          },
+          "motivo": {
+            "type": "object",
+            "nullable": true
+          },
+          "registrado_por": {
+            "type": "string"
+          },
+          "creado_en": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "reservacion_id",
+          "tipo",
+          "anula_pago_id",
+          "metodo",
+          "moneda",
+          "monto",
+          "tipo_cambio",
+          "monto_q",
+          "referencia",
+          "recibido_el",
+          "motivo",
+          "registrado_por",
+          "creado_en"
+        ]
+      },
+      "SaldoDto": {
+        "type": "object",
+        "properties": {
+          "estado_reserva": {
+            "type": "string"
+          },
+          "total_q": {
+            "type": "number"
+          },
+          "pagado_neto_q": {
+            "type": "number"
+          },
+          "reembolsado_q": {
+            "type": "number"
+          },
+          "saldo_q": {
+            "type": "number"
+          },
+          "excedente_q": {
+            "type": "number"
+          },
+          "estado_pago": {
+            "type": "string",
+            "enum": [
+              "sin_pago",
+              "parcial",
+              "pagado"
+            ]
+          },
+          "anticipo_cubierto": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "estado_reserva",
+          "total_q",
+          "pagado_neto_q",
+          "reembolsado_q",
+          "saldo_q",
+          "excedente_q",
+          "estado_pago",
+          "anticipo_cubierto"
+        ]
+      },
+      "PagoConSaldoDto": {
+        "type": "object",
+        "properties": {
+          "pago": {
+            "$ref": "#/components/schemas/PagoDto"
+          },
+          "saldo": {
+            "$ref": "#/components/schemas/SaldoDto"
+          }
+        },
+        "required": [
+          "pago",
+          "saldo"
+        ]
+      },
+      "AnularPagoEntradaDto": {
+        "type": "object",
+        "properties": {
+          "motivo": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "motivo"
+        ]
+      },
+      "ReembolsoEntradaDto": {
+        "type": "object",
+        "properties": {
+          "monto_q": {
+            "type": "number"
+          },
+          "metodo": {
+            "type": "string",
+            "enum": [
+              "efectivo_q",
+              "transferencia",
+              "deposito",
+              "tarjeta_oficina",
+              "enlace_pago"
+            ]
+          },
+          "motivo": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "monto_q",
+          "metodo",
+          "motivo"
+        ]
+      },
+      "PagosReservaDto": {
+        "type": "object",
+        "properties": {
+          "pagos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PagoDto"
+            }
+          },
+          "saldo": {
+            "$ref": "#/components/schemas/SaldoDto"
+          }
+        },
+        "required": [
+          "pagos",
+          "saldo"
+        ]
+      },
+      "ClienteDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "telefono": {
+            "type": "string"
+          },
+          "reservas": {
+            "type": "number"
+          },
+          "reservas_activas": {
+            "type": "number"
+          },
+          "viajeros": {
+            "type": "number"
+          },
+          "total_q": {
+            "type": "number"
+          },
+          "pagado_q": {
+            "type": "number"
+          },
+          "acepta_promos": {
+            "type": "boolean"
+          },
+          "primera_reserva": {
+            "type": "string"
+          },
+          "ultima_reserva": {
+            "type": "string"
+          },
+          "ultimo_viaje": {
+            "type": "string"
+          },
+          "tours": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "email",
+          "nombre",
+          "telefono",
+          "reservas",
+          "reservas_activas",
+          "viajeros",
+          "total_q",
+          "pagado_q",
+          "acepta_promos",
+          "primera_reserva",
+          "ultima_reserva",
+          "ultimo_viaje",
+          "tours"
+        ]
+      },
+      "ClientesPaginaDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClienteDto"
+            }
+          },
+          "siguiente_cursor": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "items",
+          "siguiente_cursor"
+        ]
+      },
+      "ConsentimientoEntradaDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "acepta": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "email",
+          "acepta"
+        ]
+      },
+      "ConsentimientoDto": {
+        "type": "object",
+        "properties": {
+          "acepta": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "acepta"
+        ]
+      },
+      "AnonimizarEntradaDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "AnonimizarDto": {
+        "type": "object",
+        "properties": {
+          "reservaciones_anonimizadas": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "reservaciones_anonimizadas"
+        ]
+      },
+      "OcupacionSalidaDto": {
+        "type": "object",
+        "properties": {
+          "salida_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fecha": {
+            "type": "string"
+          },
+          "hora": {
+            "type": "string",
+            "nullable": true
+          },
+          "tour_id": {
+            "type": "string"
+          },
+          "tour": {
+            "type": "string"
+          },
+          "unidad_cupo": {
+            "type": "string",
+            "enum": [
+              "personas",
+              "vehiculos"
+            ]
+          },
+          "cupo": {
+            "type": "number"
+          },
+          "ocupados": {
+            "type": "number"
+          },
+          "porcentaje": {
+            "type": "number",
+            "description": "Porcentaje 0 a 100 (un decimal); puede pasar de 100 si hay sobreventa"
+          }
+        },
+        "required": [
+          "salida_id",
+          "fecha",
+          "hora",
+          "tour_id",
+          "tour",
+          "unidad_cupo",
+          "cupo",
+          "ocupados",
+          "porcentaje"
+        ]
+      },
+      "VentasDto": {
+        "type": "object",
+        "properties": {
+          "periodo": {
+            "type": "string",
+            "enum": [
+              "30d",
+              "90d",
+              "12m",
+              "todo"
+            ]
+          },
+          "ventas_n": {
+            "type": "number"
+          },
+          "ventas_q": {
+            "type": "number"
+          },
+          "cobrado_neto_q": {
+            "type": "number",
+            "description": "Pagos menos anulaciones y reembolsos, sin método desconocido"
+          },
+          "por_cobrar_q": {
+            "type": "number",
+            "description": "Saldo de reservas confirmadas en salidas futuras"
+          },
+          "anticipos_por_cobrar_q": {
+            "type": "number",
+            "description": "Anticipo aún no cubierto en reservas confirmadas de salidas futuras"
+          },
+          "cortesias_n": {
+            "type": "number"
+          },
+          "tasa_cancelacion_pct": {
+            "type": "number",
+            "nullable": true,
+            "description": "Canceladas / (confirmadas + pagadas + canceladas), en %"
+          }
+        },
+        "required": [
+          "periodo",
+          "ventas_n",
+          "ventas_q",
+          "cobrado_neto_q",
+          "por_cobrar_q",
+          "anticipos_por_cobrar_q",
+          "cortesias_n",
+          "tasa_cancelacion_pct"
+        ]
+      },
+      "ConfiguracionDto": {
+        "type": "object",
+        "properties": {
+          "clave": {
+            "type": "string"
+          },
+          "valor": {
+            "type": "object",
+            "description": "Valor JSON"
+          },
+          "descripcion": {
+            "type": "string"
+          },
+          "pendiente_confirmar": {
+            "type": "boolean"
+          },
+          "actualizado_en": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "clave",
+          "valor",
+          "descripcion",
+          "pendiente_confirmar",
+          "actualizado_en"
+        ]
+      },
+      "ConfiguracionCambioDto": {
+        "type": "object",
+        "properties": {
+          "clave": {
+            "type": "string"
+          },
+          "valor_anterior": {
+            "type": "object"
+          },
+          "valor_nuevo": {
+            "type": "object"
+          },
+          "cambiado_en": {
+            "type": "string"
+          },
+          "cambiado_por": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "clave",
+          "valor_anterior",
+          "valor_nuevo",
+          "cambiado_en",
+          "cambiado_por"
+        ]
+      },
+      "UsuarioPanelDto": {
+        "type": "object",
+        "properties": {
+          "sub": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "rol": {
+            "type": "string",
+            "enum": [
+              "dueno",
+              "admin",
+              "personal",
+              "guia"
+            ]
+          },
+          "activo": {
+            "type": "boolean"
+          },
+          "creado_en": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sub",
+          "email",
+          "rol",
+          "activo",
+          "creado_en"
         ]
       }
     }

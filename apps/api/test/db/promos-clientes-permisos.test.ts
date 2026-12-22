@@ -24,7 +24,7 @@ describe('BD: promociones, vista clientes y permisos', () => {
       const p = await promo(tourId);
       const pOtro = await promo(otro.tourId);
       const global = await promo(null, true);
-      await env.app.query(`delete from ga.tours where id = $1`, [tourId]);
+      await env.dev.query(`delete from ga.tours where id = $1`, [tourId]); // ga_app ya no borra tours
       expect(await estadoPromo(p)).toEqual({ activo: false, tour_id: null, aplica_todos: false });
       expect(await estadoPromo(pOtro)).toMatchObject({ activo: true, tour_id: otro.tourId });
       expect(await estadoPromo(global)).toMatchObject({ activo: true, aplica_todos: true });
@@ -34,7 +34,7 @@ describe('BD: promociones, vista clientes y permisos', () => {
       const { tourId, salidaId } = await env.escenario();
       await env.reservar(salidaId, 1, 'confirmada');
       const p = await promo(tourId);
-      const e = await capturar(env.app.query(`delete from ga.tours where id = $1`, [tourId]));
+      const e = await capturar(env.dev.query(`delete from ga.tours where id = $1`, [tourId]));
       expect(e?.code).toBe('23503');
       expect(await estadoPromo(p)).toMatchObject({ activo: true, tour_id: tourId });
     });

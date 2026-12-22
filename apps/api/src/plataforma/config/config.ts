@@ -14,6 +14,8 @@ const esquema = z.object({
   TRUST_PROXY: z.string().optional(),
   RATE_LIMIT_RESERVAS_MAX: z.coerce.number().int().min(1).default(10),
   RATE_LIMIT_RESERVAS_VENTANA_MS: z.coerce.number().int().min(1000).default(60_000),
+  RATE_LIMIT_PANEL_MAX: z.coerce.number().int().min(1).default(120),
+  RATE_LIMIT_PANEL_VENTANA_MS: z.coerce.number().int().min(1000).default(60_000),
 });
 
 export type Config = {
@@ -31,6 +33,8 @@ export type Config = {
   trustProxy: boolean | number | string[];
   /** Límite por IP de POST /reservaciones. */
   limiteReservas: { max: number; ventanaMs: number };
+  /** Límite por usuario (sub) de las listas del panel (reservas y clientes). */
+  limitePanel: { max: number; ventanaMs: number };
 };
 
 export const CONFIG = Symbol('CONFIG');
@@ -73,6 +77,7 @@ export function cargarConfig(env: NodeJS.ProcessEnv = process.env): Config {
     versionAviso: e.VERSION_AVISO_PRIVACIDAD,
     trustProxy,
     limiteReservas: { max: e.RATE_LIMIT_RESERVAS_MAX, ventanaMs: e.RATE_LIMIT_RESERVAS_VENTANA_MS },
+    limitePanel: { max: e.RATE_LIMIT_PANEL_MAX, ventanaMs: e.RATE_LIMIT_PANEL_VENTANA_MS },
   };
 }
 

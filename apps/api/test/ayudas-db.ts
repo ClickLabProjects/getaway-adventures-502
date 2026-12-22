@@ -63,8 +63,9 @@ export function detalle(e: ErrorPg | null): Record<string, number> {
 }
 
 export class Entorno {
-  readonly dev = new Pool({ connectionString: URL_DEV, max: 3 });
-  readonly app = new Pool({ connectionString: URL_APP, max: 15 });
+  // `ga.actor` de sesión: los triggers de historial y de estado lo exigen (la API lo fija por transacción).
+  readonly dev = new Pool({ connectionString: URL_DEV, max: 3, options: '-c ga.actor=sistema:pruebas' });
+  readonly app = new Pool({ connectionString: URL_APP, max: 15, options: '-c ga.actor=sistema:pruebas' });
   readonly lectura = new Pool({ connectionString: URL_LECTURA, max: 2 });
   private tours: string[] = [];
   private promos: string[] = [];
@@ -119,8 +120,13 @@ export class Entorno {
   ): Promise<string> {
     const email = extra.email ?? this.email();
     if (extra.email) this.emails.push(extra.email.toLowerCase());
+    // La base solo deja nacer pendiente o confirmada: cancelada y vencida nacen como pendiente ya vencida y se
+    // mueven con un UPDATE; pagada nace confirmada y se paga completa (la base la pasa a pagada).
+    const terminal = estado === 'cancelada' || estado === 'vencida';
+    const inicial = terminal ? 'pendiente' : estado === 'pagada' ? 'confirmada' : estado;
+    const expira = extra.expira_at ?? (terminal ? new Date(Date.now() - 10 * 86_400_000).toISOString() : null);
     // Un expira_at explícito solo lo acepta la base con ga.permitir_plazo_manual (transacción propia si hace falta).
-    const manual = extra.expira_at != null;
+    const manual = expira != null;
     let propio: PoolClient | null = null;
     if (manual && cliente === this.app) {
       propio = await (cliente as Pool).connect();
@@ -130,27 +136,34 @@ export class Entorno {
     if (manual) await cliente.query(`select set_config('ga.permitir_plazo_manual', 'on', true)`);
     let r;
     try {
-    r = await cliente.query(
-      `insert into ga.reservaciones
-         (codigo, salida_id, nombre, email, telefono, personas, total_q, estado, expira_at, client_ref, acepta_promos, created_at,
-          motivo_cancelacion)
-       values ($1, $2, 'Cliente Falso', $3, '55550000', $4, $5, $6, $7, $8, $9, coalesce($10::timestamptz, now()),
-               case when $6 = 'cancelada' then 'cliente_pidio' end)
-       returning id`,
-      [
-        `T${randomUUID().slice(0, 12)}`,
-        salidaId,
-        email,
-        personas,
-        personas * 100,
-        estado,
-        extra.expira_at ?? null,
-        extra.client_ref ?? null,
-        extra.acepta_promos ?? false,
-        extra.created_at ?? null,
-      ],
-    );
-    if (propio) await propio.query('commit');
+      r = await cliente.query(
+        `insert into ga.reservaciones
+           (codigo, salida_id, nombre, email, telefono, personas, precio_unitario_q, total_q, estado, expira_at, client_ref, acepta_promos, created_at)
+         values ($1, $2, 'Cliente Falso', $3, '55550000', $4, 100, $5, $6, $7, $8, $9, coalesce($10::timestamptz, now()))
+         returning id`,
+        [
+          `T${randomUUID().slice(0, 12)}`,
+          salidaId,
+          email,
+          personas,
+          personas * 100,
+          inicial,
+          expira,
+          extra.client_ref ?? null,
+          extra.acepta_promos ?? false,
+          extra.created_at ?? null,
+        ],
+      );
+      const id = r.rows[0].id as string;
+      if (terminal) {
+        await cliente.query(
+          `update ga.reservaciones set estado = $2, motivo_cancelacion = case when $2 = 'cancelada' then 'cliente_pidio' end where id = $1`,
+          [id, estado],
+        );
+      } else if (estado === 'pagada') {
+        await this.pagar(id, personas * 100, cliente);
+      }
+      if (propio) await propio.query('commit');
     } catch (e) {
       if (propio) await propio.query('rollback');
       throw e;
@@ -160,8 +173,22 @@ export class Entorno {
     return r.rows[0].id as string;
   }
 
+  /** Registra un pago (transferencia en Q) con ga_app; la base recalcula el estado de la reservación. */
+  async pagar(reservacionId: string, montoQ: number, cliente: Pick<Pool | PoolClient, 'query'> = this.app): Promise<void> {
+    await cliente.query(
+      `insert into ga.pagos (reservacion_id, metodo, monto, monto_q) values ($1, 'transferencia', $2, $2)`,
+      [reservacionId, montoQ],
+    );
+  }
+
   async limpiar(): Promise<void> {
     const t = this.tours;
+    await this.dev.query(
+      `delete from ga.pagos where reservacion_id in (
+         select r.id from ga.reservaciones r where r.salida_id in (select id from ga.salidas where tour_id = any($1))
+            or lower(r.email) = any($2))`,
+      [t, this.emails],
+    );
     await this.dev.query(
       `delete from ga.reservaciones where salida_id in (select id from ga.salidas where tour_id = any($1))`,
       [t],

@@ -36,6 +36,12 @@ export interface TourTabla {
   max_personas_web: number | null;
   pct_anticipo: NumericoNulo;
   cierre_hora_dia_anterior: string | null;
+  precio_acompanante_q: NumericoNulo;
+  unidad_cupo: Generated<'personas' | 'vehiculos'>;
+  dias_semana: number[] | null;
+  horas_salida: string[] | null;
+  cupo_defecto: number | null;
+  actualizado_en: ColumnType<Date, never, Date | string>;
 }
 
 export interface SalidaTabla {
@@ -68,6 +74,8 @@ export interface PromocionTabla {
 
 export type EstadoReservacion = 'pendiente' | 'confirmada' | 'pagada' | 'cancelada' | 'vencida';
 
+export type OrigenReservacion = 'web' | 'whatsapp' | 'instagram' | 'oficina' | 'telefono';
+
 export interface ReservacionTabla {
   id: Generated<string>;
   codigo: string;
@@ -92,6 +100,19 @@ export interface ReservacionTabla {
   anticipo_q: ColumnType<string | null, string | number | null | undefined, string | number | null>;
   motivo_cancelacion: string | null;
   nota_cancelacion: string | null;
+  origen: Generated<OrigenReservacion>;
+  idioma: 'es' | 'en' | null;
+  precio_unitario_q: Numerico;
+  precio_acompanante_q: NumericoNulo;
+  acompanantes: Generated<number>;
+  descuento_pct: ColumnType<string, string | number | undefined, string | number>;
+  confirmada_en: ColumnType<Date | null, never, never>;
+  cambios_fecha: ColumnType<number, never, never>;
+  cortesia_motivo: string | null;
+  cortesia_por: string | null;
+  cortesia_en: ColumnType<Date | null, Date | string | null | undefined, Date | string | null>;
+  anonimizada_en: ColumnType<Date | null, never, never>;
+  actualizado_en: ColumnType<Date, never, never>;
 }
 
 export type RolPanel = 'dueno' | 'admin' | 'personal' | 'guia';

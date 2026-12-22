@@ -4,6 +4,7 @@ import { STATUS_CODES } from 'node:http';
 import { ZodError } from 'zod';
 import type { CodigoError } from './codigos';
 import { ErrorNegocio } from './error-negocio';
+import { traducirErrorSql } from './traductor-sql';
 
 export interface Problema {
   type: string;
@@ -45,12 +46,12 @@ export class FiltroErrores implements ExceptionFilter {
   catch(excepcion: unknown, host: ArgumentsHost): void {
     const reply = host.switchToHttp().getResponse<FastifyReply>();
     let problema: Problema;
+    let traducido: ErrorNegocio | null;
 
     if (excepcion instanceof ErrorNegocio) {
       problema = { ...construirProblema(excepcion.status, excepcion.code, excepcion.detail), ...excepcion.extensiones };
-    } else if ((excepcion as { code?: unknown } | null)?.code === 'GA005') {
-      // Trigger de la base: el descuento de un código supera el tope configurado.
-      problema = construirProblema(422, 'GA_DESCUENTO_EXCEDE_TOPE', 'El descuento supera el máximo permitido para un código.');
+    } else if ((traducido = traducirErrorSql(excepcion))) {
+      problema = { ...construirProblema(traducido.status, traducido.code, traducido.detail), ...traducido.extensiones };
     } else if (excepcion instanceof ZodError) {
       problema = construirProblema(400, 'GA_VALIDACION', 'Los datos enviados no son válidos.');
     } else if (excepcion instanceof HttpException) {
