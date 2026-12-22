@@ -37,10 +37,18 @@ describe('DbService contra Postgres local', () => {
   it('enTransaccion revierte si la función lanza', async (ctx) => {
     if (!disponible) return ctx.skip();
     await expect(
-      db.enTransaccion(async (tx) => {
+      db.enTransaccion('sistema:prueba', async (tx) => {
         await sql`create temp table t_prueba(x int)`.execute(tx);
         throw new Error('revertir');
       }),
     ).rejects.toThrow('revertir');
+  });
+
+  it('enTransaccion fija ga.actor y rechaza actor vacío', async (ctx) => {
+    if (!disponible) return ctx.skip();
+    const r = await db.enTransaccion('panel:abc', async (tx) => sql<{ a: string }>`select current_setting('ga.actor') as a`.execute(tx));
+    expect(r.rows[0]?.a).toBe('panel:abc');
+    expect(() => db.enTransaccion('', async () => 1)).toThrow();
+    expect(() => db.enTransaccion('otro', async () => 1)).toThrow();
   });
 });

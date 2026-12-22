@@ -8,8 +8,16 @@ import { SaludModule } from './plataforma/salud/salud.module';
 import { CatalogoModule } from './modulos/catalogo/catalogo.module';
 import { ReservasModule } from './modulos/reservas/reservas.module';
 import { PromocionesModule } from './modulos/promociones/promociones.module';
+import { PanelReservasModule } from './modulos/panel-reservas/panel-reservas.module';
+import { PagosModule } from './modulos/pagos/pagos.module';
+import { PanelCatalogoModule } from './modulos/panel-catalogo/panel-catalogo.module';
+import { PanelPromocionesModule } from './modulos/panel-promociones/panel-promociones.module';
+import { ClientesModule } from './modulos/clientes/clientes.module';
+import { DashboardModule } from './modulos/dashboard/dashboard.module';
+import { PanelConfigModule } from './modulos/panel-config/panel-config.module';
 
 @Module({
-  imports: [ConfigModule, DbModule, RelojModule, ErroresModule, AuthModule, SaludModule, CatalogoModule, PromocionesModule, ReservasModule],
+  imports: [ConfigModule, DbModule, RelojModule, ErroresModule, AuthModule, SaludModule, CatalogoModule, PromocionesModule, ReservasModule,
+    PanelReservasModule, PagosModule, PanelCatalogoModule, PanelPromocionesModule, ClientesModule, DashboardModule, PanelConfigModule],
 })
 export class AppModule {}

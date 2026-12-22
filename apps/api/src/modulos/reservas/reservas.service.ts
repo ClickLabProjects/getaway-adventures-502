@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { CONFIG, type Config } from '../../plataforma/config/config';
-import { DbService, type Tx } from '../../plataforma/db/db.service';
+import { ACTOR_WEB, DbService, type Tx } from '../../plataforma/db/db.service';
 import { ErrorNegocio } from '../../plataforma/errores/error-negocio';
 import { PromocionesRepo } from '../promociones/promociones.repo';
 import { CaptchaNoDisponible, VERIFICADOR_CAPTCHA, type VerificadorCaptcha } from './captcha';
@@ -76,7 +76,7 @@ export class ReservasService {
     try {
       for (let intento = 1; ; intento++) {
         try {
-          const fila = await this.db.enTransaccion((tx) => this.enTransaccion(tx, e, clientRef));
+          const fila = await this.db.enTransaccion(ACTOR_WEB, (tx) => this.enTransaccion(tx, e, clientRef));
           return { reserva: aDto(fila), creada: true };
         } catch (err) {
           if (intento < INTENTOS && esReintentable(err)) {
@@ -93,7 +93,7 @@ export class ReservasService {
         const ganadora = await this.repo.porClientRef(clientRef);
         if (ganadora) return this.repeticion(ganadora, e);
       }
-      throw this.traducir(err);
+      throw err; // los errores SQL de negocio los traduce el filtro global (traductor-sql)
     }
   }
 
@@ -194,27 +194,5 @@ export class ReservasService {
     });
     if (e.acepta_promos) await this.repo.insertarConsentimiento(tx, e.email, id, this.config.versionAviso);
     return this.repo.porId(tx, id);
-  }
-
-  private traducir(err: unknown): unknown {
-    if (err instanceof ErrorNegocio) return err;
-    const x = errPg(err);
-    switch (x.code) {
-      case 'GA001': {
-        let disponibles = 0;
-        try {
-          disponibles = Number((JSON.parse(x.detail ?? '{}') as { disponibles?: number }).disponibles ?? 0);
-        } catch {
-          /* detalle ilegible: se informa 0 */
-        }
-        return new ErrorNegocio('GA_CUPO_INSUFICIENTE', 409, `Solo quedan ${disponibles} lugares disponibles.`, { disponibles });
-      }
-      case 'GA003':
-        return new ErrorNegocio('GA_SALIDA_CERRADA', 409, 'La salida seleccionada no está disponible.');
-      case 'GA004':
-        return new ErrorNegocio('GA_FUERA_DE_PLAZO', 409, 'La reserva en línea para esta salida ya cerró.');
-      default:
-        return err;
-    }
   }
 }

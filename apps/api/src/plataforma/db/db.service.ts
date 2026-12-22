@@ -9,6 +9,12 @@ export type { BaseDatos };
 
 export type Tx = Transaction<BaseDatos>;
 
+/** Actor de auditoría: `panel:<sub>`, `web` o `sistema:<proceso>`. */
+export const ACTOR_WEB = 'web';
+export const actorPanel = (sub: string) => `panel:${sub}`;
+export const actorSistema = (proceso: string) => `sistema:${proceso}`;
+const ACTOR_VALIDO = /^(web|(panel|sistema):[^\s]{1,200})$/;
+
 @Injectable()
 export class DbService implements OnApplicationShutdown {
   private readonly pool: Pool;
@@ -29,9 +35,14 @@ export class DbService implements OnApplicationShutdown {
   }
 
   /** Ejecuta `fn` en una transacción; si lanza, se revierte. */
-  enTransaccion<T>(fn: (tx: Tx) => Promise<T>): Promise<T> {
+  enTransaccion<T>(actor: string, fn: (tx: Tx) => Promise<T>): Promise<T> {
+    if (!ACTOR_VALIDO.test(actor)) throw new Error('Actor de auditoría inválido o vacío');
     // READ COMMITTED explícito: los triggers de cupo lo exigen.
-    return this.kysely.transaction().setIsolationLevel('read committed').execute(fn);
+    return this.kysely.transaction().setIsolationLevel('read committed').execute(async (tx) => {
+      // Primera sentencia: el actor queda disponible para los triggers de auditoría (solo esta transacción).
+      await sql`select set_config('ga.actor', ${actor}, true)`.execute(tx);
+      return fn(tx);
+    });
   }
 
   async comprobarConexion(): Promise<void> {
