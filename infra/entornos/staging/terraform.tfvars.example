@@ -1,0 +1,19 @@
+# Copia a terraform.tfvars (ignorado por git). Sin secretos aquí.
+region         = "us-east-1"
+zona_lightsail = "us-east-1a"
+
+# Tu IP pública con /32 (consúltala con: curl -s https://checkip.amazonaws.com)
+ssh_cidr = "203.0.113.7/32"
+
+# Contenido del archivo .pub de tu llave SSH
+clave_publica_ssh = "ssh-ed25519 AAAA... usuario@equipo"
+
+# Prefijo único para el dominio de login (Hosted UI)
+prefijo_dominio_cognito = "ga502-staging-CAMBIA"
+
+# Sitio de staging (GitHub Pages)
+origen_web = "https://clicklabprojects.github.io"
+base_web   = "/getaway-adventures-502/"
+
+# Staging usa la base externa (Supabase de dev). Producción: true.
+crear_bd_lightsail = false

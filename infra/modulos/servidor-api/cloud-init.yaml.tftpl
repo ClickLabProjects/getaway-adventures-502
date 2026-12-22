@@ -1,0 +1,46 @@
+#cloud-config
+# Primer arranque: Docker + compose, /opt/ga con docker-compose.yml y Caddyfile. NO escribe secretos:
+# la persona crea /opt/ga/.env y /opt/ga/caddy.env a mano (ver infra/README.md).
+package_update: true
+package_upgrade: true
+packages:
+  - docker.io
+  - docker-compose-v2
+  - jq
+  - curl
+  - unattended-upgrades
+write_files:
+  - path: /opt/ga/docker-compose.yml
+    encoding: b64
+    permissions: "0644"
+    content: ${compose_b64}
+  - path: /opt/ga/Caddyfile
+    encoding: b64
+    permissions: "0644"
+    content: ${caddyfile_b64}
+  - path: /usr/local/sbin/ga-actualizar-rangos-cloudfront.sh
+    encoding: b64
+    owner: root:root
+    permissions: "0755"
+    content: ${rangos_b64}
+  - path: /opt/ga/caddy.env.example
+    encoding: b64
+    permissions: "0644"
+    content: ${caddy_env_b64}
+  - path: /opt/ga/.env.example
+    encoding: b64
+    permissions: "0644"
+    content: ${env_example_b64}
+  - path: /etc/cron.d/ga-rangos-cloudfront
+    permissions: "0644"
+    content: |
+      # Los rangos de CloudFront cambian: se refrescan cada semana y Caddy recarga su configuración.
+      17 4 * * 1 root (/usr/local/sbin/ga-actualizar-rangos-cloudfront.sh && cd /opt/ga && docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile) >> /var/log/ga-rangos.log 2>&1
+runcmd:
+  - [ systemctl, enable, --now, docker ]
+  - [ usermod, -aG, docker, ubuntu ]
+  - [ mkdir, -p, /opt/ga/rangos, /opt/ga/ca ]
+  - [ chown, -R, "ubuntu:ubuntu", /opt/ga ]
+  # Swap de 1 GB: el servidor tiene 1 GB de RAM.
+  - [ sh, -c, "[ -f /swapfile ] || (fallocate -l 1G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile && echo '/swapfile none swap sw 0 0' >> /etc/fstab)" ]
+  - [ /usr/local/sbin/ga-actualizar-rangos-cloudfront.sh ]

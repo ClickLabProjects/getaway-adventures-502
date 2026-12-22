@@ -1,0 +1,34 @@
+# Cadena: Cliente -> CloudFront -> Caddy -> API. Ver apps/api/DESPLIEGUE.md.
+{
+	servers {
+		# Rangos de CloudFront (origin-facing); los regenera actualizar-rangos-cloudfront.sh.
+		# Define trusted_proxies static <rangos> y trusted_proxies_strict.
+		import /etc/caddy/rangos/cloudfront.caddy
+	}
+}
+
+{$SITE_ADDRESS} {
+	# Sin la cabecera secreta que pone CloudFront, nadie llega a la API (ni llamando directo al origen).
+	# Debe ser el PRIMER bloque: un "respond" suelto de nivel de sitio se ordena después de los "handle" y nunca corría.
+	# {$ORIGIN_VERIFY} se sustituye al cargar la configuración.
+	@sinSecreto {
+		not header X-Origin-Verify {$ORIGIN_VERIFY}
+	}
+	handle @sinSecreto {
+		respond 403
+	}
+
+	@api path /api/*
+	handle @api {
+		reverse_proxy api:3100 {
+			# La API solo ve la IP real calculada por Caddy, nunca un X-Forwarded-For del cliente.
+			header_up X-Forwarded-For {client_ip}
+			header_up -X-Origin-Verify
+		}
+	}
+
+	# Todo lo demás no existe en este origen.
+	handle {
+		respond 404
+	}
+}

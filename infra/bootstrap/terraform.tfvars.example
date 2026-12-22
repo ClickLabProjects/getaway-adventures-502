@@ -1,0 +1,3 @@
+# Copia a terraform.tfvars (ignorado por git).
+region        = "us-east-1"
+nombre_bucket = "ga502-tfstate-CAMBIA-ESTE-SUFIJO"
