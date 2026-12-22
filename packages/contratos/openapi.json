@@ -400,6 +400,19 @@
           "precio_q": {
             "type": "number"
           },
+          "unidad_cupo": {
+            "type": "string",
+            "enum": [
+              "personas",
+              "vehiculos"
+            ],
+            "description": "Qué cuenta el cupo: personas o vehículos (ATV)"
+          },
+          "precio_acompanante_q": {
+            "type": "number",
+            "nullable": true,
+            "description": "Precio por acompañante; null si el tour no admite acompañantes"
+          },
           "lat": {
             "type": "number",
             "nullable": true
@@ -443,6 +456,8 @@
           "imagen_url",
           "galeria",
           "precio_q",
+          "unidad_cupo",
+          "precio_acompanante_q",
           "lat",
           "lng",
           "hora_salida",
@@ -608,7 +623,15 @@
           "personas": {
             "type": "number",
             "minimum": 1,
-            "maximum": 30
+            "maximum": 30,
+            "description": "Personas, o vehículos si el tour cuenta el cupo en vehículos"
+          },
+          "acompanantes": {
+            "type": "number",
+            "default": 0,
+            "minimum": 0,
+            "maximum": 30,
+            "description": "Acompañantes (solo tours que los admiten; no puede superar a personas)"
           },
           "notas": {
             "type": "string",
@@ -690,6 +713,9 @@
           "personas": {
             "type": "number"
           },
+          "acompanantes": {
+            "type": "number"
+          },
           "subtotal_q": {
             "type": "number"
           },
@@ -722,6 +748,7 @@
           "fecha",
           "tour",
           "personas",
+          "acompanantes",
           "subtotal_q",
           "descuento_q",
           "total_q",

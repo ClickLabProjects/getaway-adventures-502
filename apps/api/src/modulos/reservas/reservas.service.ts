@@ -25,7 +25,8 @@ const esReintentable = (e: unknown) => {
 /** Hash estable del cuerpo ya normalizado, sin el token del captcha. */
 export function hashCuerpo(e: CrearReservaEntrada): string {
   const { turnstile_token: _omitido, ...resto } = e;
-  const canonico = JSON.stringify(Object.entries(resto).sort(([a], [b]) => (a < b ? -1 : 1)));
+  // acompanantes entra al hash solo si es > 0: así las repeticiones de reservas anteriores (sin el campo) siguen siendo válidas.
+  const canonico = JSON.stringify(Object.entries(resto).filter(([k, v]) => k !== 'acompanantes' || v !== 0).sort(([a], [b]) => (a < b ? -1 : 1)));
   return createHash('sha256').update(canonico).digest('hex');
 }
 
@@ -143,6 +144,10 @@ export class ReservasService {
       );
     }
 
+    if (e.acompanantes > 0 && salida.precio_acompanante_q === null) {
+      throw new ErrorNegocio('GA_ACOMPANANTES_NO_ADMITIDOS', 422, 'Este tour no admite acompañantes.', { campo: 'acompanantes' });
+    }
+
     let promoId: string | null = null;
     let descuentoPct: number | null = null;
     if (e.codigo_promo) {
@@ -158,6 +163,8 @@ export class ReservasService {
       precioTour: salida.precio_tour,
       precioSalida: salida.precio_salida,
       personas: e.personas,
+      acompanantes: e.acompanantes,
+      precioAcompanante: salida.precio_acompanante_q,
       descuentoPct,
     });
 
@@ -180,6 +187,11 @@ export class ReservasService {
       email: e.email,
       telefono: e.telefono,
       personas: e.personas,
+      acompanantes: e.acompanantes,
+      idioma: e.idioma,
+      precioUnitarioQ: c.precioUnitarioQ,
+      precioAcompananteQ: c.precioAcompananteQ,
+      descuentoPct: descuentoPct ?? 0,
       notas: e.notas,
       subtotalQ: c.subtotalQ,
       descuentoQ: c.descuentoQ,

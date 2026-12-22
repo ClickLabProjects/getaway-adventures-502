@@ -15,7 +15,7 @@ export class CatalogoRepo {
       .select([
         'id', 'slug', 'nombre', 'nombre_en', 'destino', 'destino_en', 'descripcion', 'descripcion_en',
         'duracion', 'duracion_en', 'incluye', 'incluye_en', 'punto_salida', 'punto_salida_en',
-        'horario', 'horario_en', 'imagen_url', 'galeria', 'precio_q', 'lat', 'lng',
+        'horario', 'horario_en', 'imagen_url', 'galeria', 'precio_q', 'lat', 'lng', 'unidad_cupo', 'precio_acompanante_q',
         sql<string | null>`to_char(hora_salida, 'HH24:MI')`.as('hora_salida'),
         sql<number>`coalesce(max_personas_web, ga.config_int('max_personas_reserva_web'))`.as('max_personas_web'),
         sql<string>`coalesce(pct_anticipo, ga.config_int('pct_anticipo_defecto'))`.as('pct_anticipo'),
@@ -24,7 +24,7 @@ export class CatalogoRepo {
   }
 
   private aDto(f: Awaited<ReturnType<ReturnType<CatalogoRepo['consultaTours']>['execute']>>[number]): TourDto {
-    return { ...f, precio_q: Number(f.precio_q), lat: num(f.lat), lng: num(f.lng), pct_anticipo: Number(f.pct_anticipo) };
+    return { ...f, precio_q: Number(f.precio_q), lat: num(f.lat), lng: num(f.lng), precio_acompanante_q: num(f.precio_acompanante_q), pct_anticipo: Number(f.pct_anticipo) };
   }
 
   async toursActivos(): Promise<TourDto[]> {

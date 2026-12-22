@@ -17,6 +17,7 @@ export interface SalidaBloqueada {
   tour_nombre_en: string | null;
   max_personas_web: number | null;
   pct_anticipo: string | null;
+  precio_acompanante_q: string | null;
 }
 
 export interface ReservaFila {
@@ -27,6 +28,7 @@ export interface ReservaFila {
   estado: string;
   fecha: string;
   personas: number;
+  acompanantes: number;
   subtotal_q: string;
   descuento_q: string;
   total_q: string;
@@ -46,6 +48,11 @@ export interface NuevaReserva {
   email: string;
   telefono: string;
   personas: number;
+  acompanantes: number;
+  idioma: 'es' | 'en';
+  precioUnitarioQ: number;
+  precioAcompananteQ: number | null;
+  descuentoPct: number;
   notas: string | null;
   subtotalQ: number;
   descuentoQ: number;
@@ -66,6 +73,7 @@ export function aDto(f: ReservaFila): ReservaDto {
     fecha: f.fecha,
     tour: { slug: f.tour_slug, nombre: f.tour_nombre, nombre_en: f.tour_nombre_en },
     personas: f.personas,
+    acompanantes: f.acompanantes,
     subtotal_q: Number(f.subtotal_q),
     descuento_q: Number(f.descuento_q),
     total_q: Number(f.total_q),
@@ -77,7 +85,7 @@ export function aDto(f: ReservaFila): ReservaDto {
 }
 
 const COLUMNAS = sql`
-  r.salida_id, r.cuerpo_hash, r.email, r.codigo, r.estado, to_char(s.fecha, 'YYYY-MM-DD') as fecha, r.personas,
+  r.salida_id, r.cuerpo_hash, r.email, r.codigo, r.estado, to_char(s.fecha, 'YYYY-MM-DD') as fecha, r.personas, r.acompanantes,
   coalesce(r.subtotal_q, r.total_q) as subtotal_q, r.descuento_q, r.total_q, r.expira_at,
   r.pct_anticipo, r.anticipo_q, r.necesita_factura,
   t.slug as tour_slug, t.nombre as tour_nombre, t.nombre_en as tour_nombre_en`;
@@ -100,7 +108,7 @@ export class ReservasRepo {
       select s.id, s.cupo, s.activo, t.activo as tour_activo, to_char(s.fecha, 'YYYY-MM-DD') as fecha,
              s.precio_q as precio_salida, t.precio_q as precio_tour,
              t.slug as tour_slug, t.nombre as tour_nombre, t.nombre_en as tour_nombre_en,
-             t.max_personas_web, t.pct_anticipo
+             t.max_personas_web, t.pct_anticipo, t.precio_acompanante_q
       from salidas s join tours t on t.id = s.tour_id
       where s.id = ${salidaId}
       for no key update of s`.execute(tx);
@@ -136,11 +144,11 @@ export class ReservasRepo {
     return r.rows[0]!.n;
   }
 
-  /** Personas retenidas por pendientes vigentes en la salida (de cualquier contacto). */
+  /** Personas retenidas por pendientes vigentes de la web en la salida (de cualquier contacto); las del panel no cuentan. */
   async personasPendientes(tx: Kysely<BaseDatos>, salidaId: string): Promise<number> {
     const r = await sql<{ n: number }>`
       select coalesce(sum(personas), 0)::int as n from reservaciones
-      where salida_id = ${salidaId} and estado = 'pendiente' and expira_at > now()`.execute(tx);
+      where salida_id = ${salidaId} and estado = 'pendiente' and expira_at > now() and origen = 'web'`.execute(tx);
     return r.rows[0]!.n;
   }
 
@@ -159,6 +167,12 @@ export class ReservasRepo {
         email: n.email,
         telefono: n.telefono,
         personas: n.personas,
+        acompanantes: n.acompanantes,
+        origen: 'web',
+        idioma: n.idioma,
+        precio_unitario_q: n.precioUnitarioQ.toFixed(2),
+        precio_acompanante_q: n.precioAcompananteQ === null ? null : n.precioAcompananteQ.toFixed(2),
+        descuento_pct: n.descuentoPct.toFixed(2),
         notas: n.notas,
         subtotal_q: n.subtotalQ.toFixed(2),
         descuento_q: n.descuentoQ.toFixed(2),

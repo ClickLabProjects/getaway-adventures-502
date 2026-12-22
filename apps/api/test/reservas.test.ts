@@ -93,7 +93,7 @@ describe('POST /reservaciones: camino feliz', () => {
     });
     expect(j.codigo).toMatch(/^GA-[0-9A-F]{6}$/);
     expect(new Date(j.expira_at).getTime()).toBeGreaterThan(Date.now());
-    expect(Object.keys(j).sort()).toEqual(['anticipo_q', 'codigo', 'descuento_q', 'estado', 'expira_at', 'fecha', 'necesita_factura', 'pct_anticipo', 'personas', 'subtotal_q', 'total_q', 'tour']);
+    expect(Object.keys(j).sort()).toEqual(['acompanantes', 'anticipo_q', 'codigo', 'descuento_q', 'estado', 'expira_at', 'fecha', 'necesita_factura', 'pct_anticipo', 'personas', 'subtotal_q', 'total_q', 'tour']);
     const c = await env.dev.query(`select count(*)::int n from ga.consentimientos where lower(email) = $1`, [body.email.toLowerCase()]);
     expect(c.rows[0].n).toBe(0);
   });
@@ -411,6 +411,47 @@ describe('POST /reservaciones: tope de cupo retenido por pendientes', () => {
     } finally {
       await fijarPct(100);
     }
+  });
+});
+
+describe('POST /reservaciones: el tope de cupo retenido solo cuenta pendientes de origen web', () => {
+  it('pendientes de oficina/whatsapp no retienen; las web sí', async () => {
+    await fijarPct(60);
+    try {
+      const e = await escenario(10); // tope: 6 personas pendientes web
+      const a = await env.reservar(e.salidaId, 3, 'pendiente');
+      const b = await env.reservar(e.salidaId, 3, 'pendiente');
+      await env.dev.query(`update ga.reservaciones set origen = 'oficina' where id = any($1)`, [[a, b]]);
+      // 6 pendientes del panel no cuentan: la web aún puede reservar hasta el tope.
+      expect((await post(cuerpoBase(e.salidaId, { personas: 3, telefono: '60000055' }))).statusCode).toBe(201);
+      await env.dev.query(`update ga.reservaciones set origen = 'web' where id = $1`, [a]);
+      // Ahora retienen 3 (a) + 3 (la nueva) = 6: una más supera el 60 %.
+      const r = await post(cuerpoBase(e.salidaId, { personas: 1, telefono: '60000066' }));
+      expect(r.statusCode).toBe(409);
+      expect(r.json().code).toBe('GA_CUPO_RETENIDO');
+    } finally {
+      await fijarPct(100);
+    }
+  });
+});
+
+describe('POST /reservaciones: acompañantes', () => {
+  it('tour sin tarifa de acompañante: 422 GA_ACOMPANANTES_NO_ADMITIDOS y no crea la reserva', async () => {
+    const e = await escenario();
+    const body = cuerpoBase(e.salidaId, { personas: 2, acompanantes: 1 });
+    const r = await post(body);
+    expect(r.statusCode).toBe(422);
+    expect(r.json().code).toBe('GA_ACOMPANANTES_NO_ADMITIDOS');
+    const n = (await env.dev.query(`select count(*)::int n from ga.reservaciones where lower(email) = $1`, [body.email.toLowerCase()])).rows[0].n;
+    expect(n).toBe(0);
+  });
+
+  it('tour de vehículos con tarifa: 201 y el total suma la tarifa de acompañante', async () => {
+    const e = await escenario();
+    await env.dev.query(`update ga.tours set unidad_cupo = 'vehiculos', precio_acompanante_q = 40 where id = $1`, [e.tourId]);
+    const r = await post(cuerpoBase(e.salidaId, { personas: 2, acompanantes: 1 }));
+    expect(r.statusCode).toBe(201);
+    expect(r.json()).toMatchObject({ acompanantes: 1, subtotal_q: 240, total_q: 240 });
   });
 });
 

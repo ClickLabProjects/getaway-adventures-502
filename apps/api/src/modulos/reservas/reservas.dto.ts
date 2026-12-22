@@ -18,6 +18,7 @@ export const crearReservaEsquema = z
     email: z.string().trim().max(254).pipe(z.email()).transform((s) => s.toLowerCase()),
     telefono: z.string().trim().min(8).max(20).regex(/^[0-9+().\-\s]+$/, 'Teléfono inválido'),
     personas: z.number().int().min(1).max(30),
+    acompanantes: z.number().int().min(0).max(30).default(0),
     notas: z.string().max(1000).refine(sinControlSalvoSalto, 'Caracteres no permitidos').nullish().transform((s) => (s?.trim() ? s.trim() : null)),
     codigo_promo: z.string().max(60).nullish().transform((s) => (s && normalizarCodigo(s) ? normalizarCodigo(s) : null)),
     acepta_promos: z.boolean(),
@@ -25,7 +26,8 @@ export const crearReservaEsquema = z
     idioma: z.enum(['es', 'en']),
     turnstile_token: z.string().min(1).max(2048),
   })
-  .strict();
+  .strict()
+  .refine((d) => d.acompanantes <= d.personas, { path: ['acompanantes'], message: 'No puede haber más acompañantes que conductores' });
 export type CrearReservaEntrada = z.infer<typeof crearReservaEsquema>;
 
 /** Solo UUID v4 (el cliente lo genera con crypto.randomUUID()). */
@@ -36,7 +38,8 @@ export class CrearReservaEntradaDto {
   @ApiProperty() nombre!: string;
   @ApiProperty() email!: string;
   @ApiProperty() telefono!: string;
-  @ApiProperty({ minimum: 1, maximum: 30 }) personas!: number;
+  @ApiProperty({ minimum: 1, maximum: 30, description: 'Personas, o vehículos si el tour cuenta el cupo en vehículos' }) personas!: number;
+  @ApiProperty({ required: false, default: 0, minimum: 0, maximum: 30, description: 'Acompañantes (solo tours que los admiten; no puede superar a personas)' }) acompanantes?: number;
   @ApiProperty({ required: false, nullable: true, type: String }) notas?: string | null;
   @ApiProperty({ required: false, nullable: true, type: String }) codigo_promo?: string | null;
   @ApiProperty() acepta_promos!: boolean;
@@ -57,6 +60,7 @@ export class ReservaDto {
   @ApiProperty({ example: '2030-06-15' }) fecha!: string;
   @ApiProperty({ type: ReservaTourDto }) tour!: ReservaTourDto;
   @ApiProperty() personas!: number;
+  @ApiProperty() acompanantes!: number;
   @ApiProperty() subtotal_q!: number;
   @ApiProperty() descuento_q!: number;
   @ApiProperty() total_q!: number;

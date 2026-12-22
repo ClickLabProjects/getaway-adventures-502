@@ -11,7 +11,7 @@
 Roles: `ga_owner` (NOLOGIN, dueño del esquema), `ga_migrator` (login, hace `SET ROLE ga_owner` en cada migración),
 `ga_app` (la API; search_path `ga`, `statement_timeout` 15s, `idle_in_transaction_session_timeout` 30s), `ga_lectura` (solo SELECT).
 Los permisos por tabla se otorgan en cada migración (no en `roles.sql`): `ga_app` hace SELECT/INSERT/UPDATE en
-reservaciones y nunca DELETE; DELETE solo en tours, salidas, promociones y usuarios_panel; no crea tablas ni ve `ga_meta`.
+reservaciones y nunca DELETE; tampoco DELETE en tours, salidas, promociones ni usuarios_panel (baja = `activo = false`); en `pagos`, `reservaciones_historial` y `auditoria` solo SELECT e INSERT; no crea tablas ni ve `ga_meta`.
 Los privilegios por omisión de tablas futuras son solo SELECT: cada migración nueva debe otorgar el resto.
 La tabla de versiones de dbmate vive en `ga_meta.schema_migrations` (esquema de `ga_migrator`, inaccesible para la API).
 
@@ -127,3 +127,38 @@ tengan reservas (si las tienen, avisa con `NOTICE`). Para extender el calendario
 Por defecto NO toca los tours que ya existen (no pisa lo editado en el panel). Solo con `-v actualizar_tours=1` reescribe
 textos, imágenes, precio y horas de los 7 tours (carga corregida a propósito).
 En local, `db:local:seed` lo concatena (con `actualizar_tours=1`) antes de `seed/local.sql`.
+
+## Panel, Fase 1 (`20261222120000_panel_fase1`)
+Diseño en `docs/arquitectura/api-panel.md`. Resumen de lo que la base garantiza:
+- **Actor:** la API fija `ga.actor` (`web`, `panel:<sub>`, `sistema:<x>`) en cada transacción. Los triggers de estado, historial,
+  pagos y `anonimizar_cliente` fallan (P0001) si está vacío. La auditoría genérica (tours, salidas, promociones, usuarios) anota
+  `sin_actor` en vez de fallar, para no romper scripts de operación (`make-admin`). Los scripts de carga fijan su propio actor.
+- **Reservaciones:** `origen`, `idioma`, `precio_unitario_q`, `precio_acompanante_q`, `acompanantes`, `descuento_pct`,
+  `confirmada_en`, `cambios_fecha` (la sube un trigger al cambiar `salida_id`), cortesía, `anonimizada_en`, `actualizado_en`.
+  `personas` es lo que cuenta el cupo (conductores o vehículos en los ATV); `acompanantes <= personas` y solo si el tour tiene
+  `precio_acompanante_q`. Total = personas × precio_unitario + acompanantes × precio_acompanante, menos el descuento.
+  Las reservaciones anteriores se respaldaron con precio por persona y % de descuento derivados de lo guardado, y las `pagada` con
+  un pago `MIGRACION-PAGO-PREVIO` (método transferencia, desconocido).
+- **Estados (GA006):** pendiente → confirmada | cancelada | vencida (solo si venció); confirmada → cancelada | pagada (solo con
+  pagado neto >= total); pagada → cancelada | confirmada (solo si queda saldo); cancelada → pendiente | confirmada (borra motivo y nota,
+  revalida cupo); vencida → pendiente | confirmada | cancelada. Cancelar exige motivo (GA007). Cambio de salida: mismo tour, activa (GA003)
+  y futura (GA008); no sobre canceladas ni vencidas (GA006).
+- **Pagos (`ga.pagos`, solo INSERT):** `tipo` pago | reembolso | anulacion. Un pago solo entra sobre confirmada o pagada (GA006) y no
+  puede pasar del saldo sin `set local ga.confirmar_excedente = 'on'` (GA011); un reembolso no supera lo pagado neto (GA009); anular
+  copia reservación, método y montos del pago original (lo que mande el cliente se ignora), no se puede anular dos veces (GA010) ni dejar
+  el neto en negativo (GA009). Un trigger recalcula confirmada/pagada. Vista `ga.reservas_saldo` (`pagado_neto_q`, `saldo_q`, `estado_pago`).
+- **Historial y auditoría:** `ga.reservaciones_historial` (trigger; sin valores de datos personales, solo el nombre del campo que cambió)
+  y `ga.auditoria` (trigger en tours, salidas, promociones y usuarios; la API agrega exportaciones y desactivaciones).
+- **Tours:** `unidad_cupo` (personas | vehiculos), `precio_acompanante_q`, `dias_semana` (ISO, 1 = lunes), `horas_salida`, `cupo_defecto`,
+  `actualizado_en` (para `If-Match`).
+- **Último dueño:** no se puede desactivar, cambiar de rol ni borrar al último dueño activo (GA013).
+- **`ga.clientes`:** lo pagado sale de `pagos`, las vencidas no suman, los anonimizados no aparecen; `viajeros` suma `personas + acompanantes`.
+- **`ga.anonimizar_cliente(email)`:** única función `security definer`; solo `ga_app` puede ejecutarla. Reemplaza nombre, correo, teléfono y
+  notas de todas las reservaciones del cliente (y su correo en `consentimientos`) por valores neutros; rechaza con GA014 si tiene una
+  reservación futura activa; deja su propia fila en `ga.auditoria` (no hace falta que la API la repita).
+- **Rollback:** falla con `down destructivo` si hay pagos reales, historial, auditoría, reservaciones del panel o parámetros ATV/salidas.
+- **Pagos migrados:** las reservaciones `pagada` anteriores quedan con un pago `MIGRACION-PAGO-PREVIO` de método `desconocido`;
+  ese método se excluye de los reportes de caja. El tipo de cambio de pagos en USD debe estar entre `tipo_cambio_min` y `tipo_cambio_max`
+  (configuración) y `monto_q` lo calcula la base; `recibido_el` va de hoy a 30 días atrás.
+- **Estado y total:** `confirmada`/`pagada` se derivan siempre de `pagado_neto >= total_q`. Una reservación nace `pendiente` o `confirmada`
+  (`pagada` solo como cortesía). La cortesía la fija un dueño activo (`cortesia_por` = actor); `anonimizar_cliente` también exige un dueño activo.

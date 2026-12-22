@@ -191,25 +191,31 @@ describe('BD: ronda 2 (reglas por tour)', () => {
   });
 
   describe('motivo de cancelación', () => {
-    const insertar = (salidaId: string, motivo: string | null, nota: string | null, estado = 'cancelada') =>
-      env.app.query(
-        `insert into ga.reservaciones (codigo, salida_id, nombre, email, telefono, personas, total_q, estado, expira_at, motivo_cancelacion, nota_cancelacion)
-         values ($1, $2, 'Cliente Falso', $3, '55550000', 1, 100, $4, case when $4 = 'pendiente' then now() + interval '1 hour' end, $5, $6)`,
-        [`T${Math.random().toString(16).slice(2, 14)}`, salidaId, env.email(), estado, motivo, nota],
+    // La reservación nace pendiente y se cancela con un UPDATE (ahí aplican el trigger de estado y los CHECK de motivo).
+    const insertar = async (salidaId: string, motivo: string | null, nota: string | null, estado = 'cancelada') => {
+      const r = await env.app.query(
+        `insert into ga.reservaciones (codigo, salida_id, nombre, email, telefono, personas, precio_unitario_q, total_q, estado, expira_at)
+         values ($1, $2, 'Cliente Falso', $3, '55550000', 1, 100, 100, 'pendiente', now() + interval '1 hour') returning id`,
+        [`T${Math.random().toString(16).slice(2, 14)}`, salidaId, env.email()],
       );
+      if (estado === 'pendiente') return;
+      await env.app.query(
+        `update ga.reservaciones set estado = $2, motivo_cancelacion = $3, nota_cancelacion = $4 where id = $1`,
+        [r.rows[0].id, estado, motivo, nota],
+      );
+    };
 
     it('cancelada sin motivo se rechaza', async () => {
       const { salidaId } = await env.escenario();
       const e = await capturar(insertar(salidaId, null, null));
-      expect(e?.code).toBe('23514');
-      expect(e?.message).toContain('reservaciones_cancelada_motivo_check');
+      expect(e?.code).toBe('GA007'); // el trigger de estado exige el motivo antes que el CHECK
     });
 
     it('cancelar una existente sin motivo se rechaza; con motivo pasa', async () => {
       const { salidaId } = await env.escenario();
       const id = await env.reservar(salidaId, 1, 'confirmada');
       const e = await capturar(env.app.query(`update ga.reservaciones set estado = 'cancelada' where id = $1`, [id]));
-      expect(e?.code).toBe('23514');
+      expect(e?.code).toBe('GA007'); // el trigger de estado exige el motivo antes que el CHECK
       expect(await capturar(env.app.query(`update ga.reservaciones set estado = 'cancelada', motivo_cancelacion = 'no_pago' where id = $1`, [id]))).toBeNull();
     });
 
@@ -328,8 +334,8 @@ describe('BD: ronda 2 (reglas por tour)', () => {
       await enTx(async (c) => {
         // INSERT directo sin la GUC (env.reservar la activa cuando se le da expira_at)
         const id = (await c.query(
-          `insert into ga.reservaciones (codigo, salida_id, nombre, email, telefono, personas, total_q, estado, expira_at)
-           values ($1, $2, 'Cliente Falso', $3, '55550000', 1, 100, 'pendiente', now() + interval '1 hour') returning id`,
+          `insert into ga.reservaciones (codigo, salida_id, nombre, email, telefono, personas, precio_unitario_q, total_q, estado, expira_at)
+           values ($1, $2, 'Cliente Falso', $3, '55550000', 1, 100, 100, 'pendiente', now() + interval '1 hour') returning id`,
           [`T${Math.random().toString(16).slice(2, 14)}`, salidaId, env.email()],
         )).rows[0].id as string;
         expect(await leer(c, id)).toBeCloseTo(3, 3);

@@ -185,7 +185,7 @@ describe('BD: ocupa_lugar, salida cerrada, plazo, aislamiento, sobreventa, pendi
       const o = await env.app.query(`select ga.ocupados($1) as n`, [salidaId]);
       expect(o.rows[0].n).toBe(5);
       await env.app.query(`update ga.reservaciones set estado = 'confirmada' where id = $1`, [ids[2]]); // pendiente -> confirmada
-      await env.app.query(`update ga.reservaciones set estado = 'pagada' where id = $1`, [ids[0]]);
+      await env.pagar(ids[0], 100); // la base la pasa a pagada
       await env.app.query(`update ga.reservaciones set personas = 1 where id = $1`, [ids[1]]); // bajar siempre se puede
       const e = await capturar(env.app.query(`update ga.reservaciones set personas = 3 where id = $1`, [ids[1]]));
       expect(e?.code).toBe('GA001');
@@ -211,7 +211,7 @@ describe('BD: ocupa_lugar, salida cerrada, plazo, aislamiento, sobreventa, pendi
   describe('g. pendientes y expira_at', () => {
     it('pasar a pendiente sin expira_at le fija uno vigente', async () => {
       const { salidaId } = await env.escenario({ cupo: 5 });
-      const id = await env.reservar(salidaId, 1, 'confirmada');
+      const id = await env.reservar(salidaId, 1, 'cancelada'); // cancelada -> pendiente es una transición válida
       await env.app.query(`update ga.reservaciones set estado = 'pendiente' where id = $1`, [id]);
       const r = await env.app.query(`select expira_at > now() as vigente from ga.reservaciones where id = $1`, [id]);
       expect(r.rows[0].vigente).toBe(true);
@@ -227,7 +227,7 @@ describe('BD: ocupa_lugar, salida cerrada, plazo, aislamiento, sobreventa, pendi
 
     it('si se da un expira_at nuevo al pasar a pendiente, se ignora y se calcula', async () => {
       const { salidaId } = await env.escenario({ cupo: 5 });
-      const id = await env.reservar(salidaId, 1, 'confirmada');
+      const id = await env.reservar(salidaId, 1, 'cancelada'); // cancelada -> pendiente es una transición válida
       await env.app.query(`update ga.reservaciones set estado = 'pendiente', expira_at = now() + interval '100 hours' where id = $1`, [id]);
       const r = await env.app.query(`select expira_at < now() + interval '20 hours' as ok from ga.reservaciones where id = $1`, [id]);
       expect(r.rows[0].ok).toBe(true);

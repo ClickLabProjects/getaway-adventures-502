@@ -5,7 +5,7 @@ const base = { precioTour: '100.00', precioSalida: null, personas: 2, descuentoP
 
 describe('cotizador', () => {
   it('sin promo: subtotal = precio × personas, total = subtotal', () => {
-    expect(cotizar(base)).toEqual({ precioUnitarioQ: 100, subtotalQ: 200, descuentoQ: 0, totalQ: 200 });
+    expect(cotizar(base)).toEqual({ precioUnitarioQ: 100, precioAcompananteQ: null, subtotalQ: 200, descuentoQ: 0, totalQ: 200 });
   });
   it('usa el precio especial de la salida si existe (incluso 0)', () => {
     expect(cotizar({ ...base, precioSalida: '150.50' }).subtotalQ).toBe(301);

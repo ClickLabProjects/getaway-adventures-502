@@ -29,6 +29,7 @@ export const CODIGOS_ERROR = [
   'GA_CONFLICTO_VERSION',
   'GA_ULTIMO_DUENO',
   'GA_RESERVA_FUTURA_ACTIVA',
+  'GA_ACOMPANANTES_NO_ADMITIDOS',
 ] as const;
 
 export type CodigoError = (typeof CODIGOS_ERROR)[number];

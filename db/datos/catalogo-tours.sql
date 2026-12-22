@@ -17,6 +17,8 @@
 \endif
 
 begin;
+-- Actor de auditoría de este script (los triggers de ga.auditoria lo leen).
+select set_config('ga.actor', 'sistema:catalogo-tours', true);
 
 -- 1. Tours --------------------------------------------------------------------------------------------------
 -- Los datos van primero a una tabla temporal. Por defecto solo se crean los tours que faltan (no se pisa lo que
@@ -103,15 +105,28 @@ insert into _cat (slug, hora, cupo, dias, hora_tour, cierre) values
 update _tours t set hora_salida = c.hora_tour, cierre_hora_dia_anterior = c.cierre
   from (select distinct slug, hora_tour, cierre from _cat) c
  where t.slug = c.slug;
+-- Panel Fase 1: cupo por defecto (el mayor de sus salidas), días de la semana solo si no son todos y horas solo si
+-- hay más de una. ATV: el cupo se cuenta en vehículos; Pueblos admite acompañante a Q300 (Pacaya: pendiente con la agencia).
+update _tours t set cupo_defecto = c.cupo_max,
+    dias_semana = case when c.dias_distintos then c.dias_primero::int[]::smallint[] end,
+    horas_salida = case when c.n_horas > 1 then c.horas end
+  from (select slug, max(cupo) as cupo_max, count(*) as n_horas, array_agg(hora order by hora) as horas,
+               bool_or(cardinality(dias) < 7) as dias_distintos, (array_agg(dias::text))[1] as dias_primero
+          from _cat group by slug) c
+ where t.slug = c.slug;
+update _tours set unidad_cupo = 'vehiculos' where slug in ('pacaya-atv', 'pueblos-atv');
+update _tours set precio_acompanante_q = 300 where slug = 'pueblos-atv';
 update _tours set horario_en = 'Departs 7:00 am from Antigua, Monday to Thursday' where slug = 'acatenango-4x4';
 update _tours set horario_en = 'Two departures: 10:00 am and 2:00 pm from the agency in Antigua' where slug = 'pueblos-atv';
 
 -- Por defecto: crea los que faltan y no toca los existentes.
 insert into ga.tours
   (slug, nombre, destino, descripcion, precio_q, duracion, horario, incluye, imagen_url, galeria, orden,
-   hora_salida, cierre_hora_dia_anterior, horario_en)
+   hora_salida, cierre_hora_dia_anterior, horario_en, unidad_cupo, precio_acompanante_q, dias_semana, horas_salida,
+   cupo_defecto)
 select slug, nombre, destino, descripcion, precio_q, duracion, horario, incluye, imagen_url, galeria, orden,
-       hora_salida, cierre_hora_dia_anterior, horario_en
+       hora_salida, cierre_hora_dia_anterior, horario_en, unidad_cupo, precio_acompanante_q, dias_semana, horas_salida,
+       cupo_defecto
   from _tours
 on conflict (slug) do nothing;
 
@@ -122,6 +137,8 @@ update ga.tours g set
   duracion = t.duracion, horario = t.horario, incluye = t.incluye, imagen_url = t.imagen_url,
   galeria = t.galeria, orden = t.orden, hora_salida = t.hora_salida,
   cierre_hora_dia_anterior = t.cierre_hora_dia_anterior, horario_en = coalesce(t.horario_en, g.horario_en),
+  unidad_cupo = t.unidad_cupo, precio_acompanante_q = t.precio_acompanante_q, dias_semana = t.dias_semana,
+  horas_salida = t.horas_salida, cupo_defecto = t.cupo_defecto,
   horas_corte = null, max_personas_web = null, pct_anticipo = null
   from _tours t where g.slug = t.slug;
 \endif

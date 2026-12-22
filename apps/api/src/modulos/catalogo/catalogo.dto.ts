@@ -20,6 +20,8 @@ export class TourDto {
   @ApiProperty({ nullable: true, type: String }) imagen_url!: string | null;
   @ApiProperty({ type: [String] }) galeria!: string[];
   @ApiProperty() precio_q!: number;
+  @ApiProperty({ enum: ['personas', 'vehiculos'], description: 'Qué cuenta el cupo: personas o vehículos (ATV)' }) unidad_cupo!: 'personas' | 'vehiculos';
+  @ApiProperty({ nullable: true, type: Number, description: 'Precio por acompañante; null si el tour no admite acompañantes' }) precio_acompanante_q!: number | null;
   @ApiProperty({ nullable: true, type: Number }) lat!: number | null;
   @ApiProperty({ nullable: true, type: Number }) lng!: number | null;
   @ApiProperty({ nullable: true, type: String, example: '08:00', description: 'HH:MM, hora de Guatemala' })

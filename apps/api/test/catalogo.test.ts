@@ -68,7 +68,7 @@ describe('GET /tours', () => {
     expect(Object.keys(t).sort()).toEqual([
       'descripcion', 'descripcion_en', 'destino', 'destino_en', 'duracion', 'duracion_en', 'galeria', 'horario',
       'horario_en', 'hora_salida', 'max_personas_web', 'pct_anticipo', 'id', 'imagen_url', 'incluye', 'incluye_en', 'lat', 'lng', 'nombre', 'nombre_en',
-      'precio_q', 'punto_salida', 'punto_salida_en', 'slug',
+      'precio_q', 'punto_salida', 'punto_salida_en', 'slug', 'unidad_cupo', 'precio_acompanante_q',
     ].sort());
     expect(t['precio_q']).toBe(100);
   });
