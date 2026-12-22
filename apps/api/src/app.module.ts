@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
+import { APP_INTERCEPTOR } from '@nestjs/core';
+import { SinCachePanelInterceptor } from './plataforma/http/sin-cache-panel.interceptor';
 import { AuthModule } from './plataforma/auth/auth.module';
 import { ConfigModule } from './plataforma/config/config.module';
 import { DbModule } from './plataforma/db/db.module';
@@ -19,5 +21,6 @@ import { PanelConfigModule } from './modulos/panel-config/panel-config.module';
 @Module({
   imports: [ConfigModule, DbModule, RelojModule, ErroresModule, AuthModule, SaludModule, CatalogoModule, PromocionesModule, ReservasModule,
     PanelReservasModule, PagosModule, PanelCatalogoModule, PanelPromocionesModule, ClientesModule, DashboardModule, PanelConfigModule],
+  providers: [{ provide: APP_INTERCEPTOR, useClass: SinCachePanelInterceptor }],
 })
 export class AppModule {}

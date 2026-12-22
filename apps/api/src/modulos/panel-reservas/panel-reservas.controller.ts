@@ -1,3 +1,5 @@
+import { UseGuards } from '@nestjs/common';
+import { LimitePanelGuard } from '../../plataforma/limite/limite-panel.guard';
 import { Body, Controller, Get, Headers, HttpCode, Param, Post, Query, Res } from '@nestjs/common';
 import { ApiBearerAuth, ApiBody, ApiCreatedResponse, ApiHeader, ApiOkResponse, ApiProduces, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { FastifyReply } from 'fastify';
@@ -25,9 +27,9 @@ export class PanelReservasController {
 
   @Get('reservas')
   @Roles(...PERSONAL)
+  @UseGuards(LimitePanelGuard)
   @ApiOkResponse({ type: PaginaReservasDto })
-  listar(@Actor() actor: string, @Query(new ZodPipe(listarEsquema)) q: ListarEntrada, @Res({ passthrough: true }) res: FastifyReply) {
-    void res.header('cache-control', 'no-store');
+  listar(@Actor() actor: string, @Query(new ZodPipe(listarEsquema)) q: ListarEntrada) {
     return this.servicio.listar(actor, q);
   }
 
@@ -40,7 +42,6 @@ export class PanelReservasController {
     const cuerpo = await this.servicio.exportar(actor, q);
     void res.header('content-type', 'text/csv; charset=utf-8');
     void res.header('content-disposition', 'attachment; filename="reservas.csv"');
-    void res.header('cache-control', 'no-store');
     return cuerpo;
   }
 
@@ -48,16 +49,14 @@ export class PanelReservasController {
   @Roles(...PERSONAL)
   @ApiOkResponse({ type: ReservaDetalleDto })
   @ApiResponse({ status: 404, description: 'GA_NO_ENCONTRADO' })
-  detalle(@Actor() actor: string, @Param('id', pId()) id: string, @Res({ passthrough: true }) res: FastifyReply) {
-    void res.header('cache-control', 'no-store');
+  detalle(@Actor() actor: string, @Param('id', pId()) id: string) {
     return this.servicio.detalle(actor, id);
   }
 
   @Get('salidas/:id/viajeros')
   @Roles(...PERSONAL)
   @ApiOkResponse({ type: ViajerosSalidaDto })
-  viajeros(@Actor() actor: string, @Param('id', pId()) id: string, @Res({ passthrough: true }) res: FastifyReply) {
-    void res.header('cache-control', 'no-store');
+  viajeros(@Actor() actor: string, @Param('id', pId()) id: string) {
     return this.servicio.viajeros(actor, id);
   }
 
@@ -77,7 +76,6 @@ export class PanelReservasController {
   ): Promise<ReservaDetalleDto> {
     const k = idempotencyKeyEsquema.safeParse(clave);
     if (!k.success) throw new ErrorNegocio('GA_VALIDACION', 400, 'Falta la cabecera Idempotency-Key (UUID) o no es válida.');
-    void res.header('cache-control', 'no-store');
     const r = await this.servicio.crear(actor, cuerpo, k.data);
     if (!r.creada) void res.status(200);
     return r.reserva;

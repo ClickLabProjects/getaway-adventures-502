@@ -29,9 +29,10 @@ export class PagosService {
   ) {}
 
   async registrar(actor: string, reservaId: string, e: RegistrarPagoEntrada, clave: string): Promise<{ resultado: PagoConSaldoDto; creado: boolean }> {
+    const clientRef = `panel:${clave}`; // mismo formato que en reservas
     try {
       return await this.db.enTransaccion(actor, async (tx) => {
-        const previo = await this.repo.pagoPorClientRef(tx, clave);
+        const previo = await this.repo.pagoPorClientRef(tx, clientRef);
         if (previo) return this.repetir(tx, previo, reservaId, e);
         if (!(await this.repo.existeReserva(tx, reservaId))) throw noEncontrada();
         if (e.confirmar_excedente === true) await this.repo.permitirExcedente(tx);
@@ -45,7 +46,7 @@ export class PagosService {
           montoQ: e.monto, // provisional: la base lo recalcula (USD = monto x tipo de cambio)
           referencia: e.referencia ?? null,
           recibidoEl: e.recibido_el,
-          clientRef: clave,
+          clientRef,
         });
         return { resultado: { pago, saldo: await this.repo.saldo(tx, reservaId) }, creado: true };
       });
@@ -53,7 +54,7 @@ export class PagosService {
       if (esChoqueClientRef(err)) {
         // Carrera entre dos peticiones con la misma clave: la otra ya confirmó; se devuelve su pago.
         return this.db.enTransaccion(actor, async (tx) => {
-          const previo = await this.repo.pagoPorClientRef(tx, clave);
+          const previo = await this.repo.pagoPorClientRef(tx, clientRef);
           if (!previo) throw err;
           return this.repetir(tx, previo, reservaId, e);
         });

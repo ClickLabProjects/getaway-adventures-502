@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+/** Solo https: (nada de http:, javascript:, data:). */
+const urlHttps = z.string().max(500).url().refine((u) => u.toLowerCase().startsWith('https://'), 'Debe ser https');
+
 const fecha = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/)
@@ -14,7 +17,7 @@ const campos = {
   titulo_en: z.string().trim().max(120).nullable(),
   descripcion: z.string().trim().max(2000),
   descripcion_en: z.string().trim().max(2000).nullable(),
-  imagen_url: z.string().url().max(500).nullable(),
+  imagen_url: urlHttps.nullable(),
   codigo: codigo.nullable(),
   descuento_pct: z.number().min(0).max(100),
   tour_id: z.string().uuid().nullable(),

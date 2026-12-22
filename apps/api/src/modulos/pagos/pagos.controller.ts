@@ -48,7 +48,6 @@ export class PagosController {
     if (!k.success) {
       throw new ErrorNegocio('GA_VALIDACION', 400, 'Falta la cabecera Idempotency-Key (UUID) o no es válida.');
     }
-    void res.header('cache-control', 'no-store');
     const r = await this.servicio.registrar(actor, reservaId, cuerpo, k.data);
     if (!r.creado) void res.status(200);
     return r.resultado;
@@ -65,9 +64,7 @@ export class PagosController {
     @Actor() actor: string,
     @Param('id', id) pagoId: string,
     @Body(new ZodPipe(anularPagoEsquema)) cuerpo: AnularPagoEntrada,
-    @Res({ passthrough: true }) res: FastifyReply,
   ): Promise<PagoConSaldoDto> {
-    void res.header('cache-control', 'no-store');
     return this.servicio.anular(actor, pagoId, cuerpo);
   }
 
@@ -81,9 +78,7 @@ export class PagosController {
     @Actor() actor: string,
     @Param('id', id) reservaId: string,
     @Body(new ZodPipe(reembolsoEsquema)) cuerpo: ReembolsoEntrada,
-    @Res({ passthrough: true }) res: FastifyReply,
   ): Promise<PagoConSaldoDto> {
-    void res.header('cache-control', 'no-store');
     return this.servicio.reembolsar(actor, reservaId, cuerpo);
   }
 
@@ -93,9 +88,7 @@ export class PagosController {
   listar(
     @Actor() actor: string,
     @Param('id', id) reservaId: string,
-    @Res({ passthrough: true }) res: FastifyReply,
   ): Promise<PagosReservaDto> {
-    void res.header('cache-control', 'no-store');
     return this.servicio.listar(actor, reservaId);
   }
 }

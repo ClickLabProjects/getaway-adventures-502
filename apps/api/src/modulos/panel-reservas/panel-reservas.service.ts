@@ -1,3 +1,4 @@
+import { celdaCsv } from '../../plataforma/csv';
 import { createHash } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { sql } from 'kysely';
@@ -14,7 +15,7 @@ import {
 import { PanelReservasRepo, aListaDto, type FilaLista, type ReservaBloqueada } from './panel-reservas.repo';
 
 const INTENTOS = 3;
-const TOPE_EXPORTACION = 10_000;
+export const TOPE_EXPORTACION = 10_000;
 
 interface ErrorPg { code?: string; constraint?: string }
 const errPg = (e: unknown) => (e ?? {}) as ErrorPg;
@@ -44,14 +45,6 @@ function decodificarCursor(c: string): { k: string; id: string } {
       && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(o.id)) return { k: o.k, id: o.id };
   } catch { /* cursor ilegible */ }
   throw new ErrorNegocio('GA_VALIDACION', 400, 'Datos inválidos en: cursor');
-}
-
-/** Celda de CSV: neutraliza fórmulas (= + - @ y control) y escapa comillas/separadores. */
-export function celdaCsv(v: string | number | null | undefined): string {
-  let s = v === null || v === undefined ? '' : String(v);
-  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
-  if (/[",\n\r]/.test(s)) s = `"${s.replace(/"/g, '""')}"`;
-  return s;
 }
 
 @Injectable()
@@ -193,7 +186,15 @@ export class PanelReservasService {
         throw new ErrorNegocio('GA_VALIDACION', 422, 'La salida de destino debe ser del mismo tour.');
       }
       await this.repo.cambiarSalida(tx, id, salidaId); // precio y descuento no cambian
-      return { ...(await this.detalleEn(tx, id)), cambio_tardio: r.cambio_tardio, cambios_previos: r.cambios_fecha };
+      const detalle = await this.detalleEn(tx, id);
+      // Decisión de la agencia (4.2): al cambiar de salida el precio de la reservación se MANTIENE. Si la salida
+      // destino tiene un precio propio distinto, se informa en `precio_salida_destino_q` (solo informativo).
+      const precioDestino = destino.precio_q === null ? null : Number(destino.precio_q);
+      const distinto = precioDestino !== null && precioDestino !== Number(r.precio_unitario_q);
+      return {
+        ...detalle, cambio_tardio: r.cambio_tardio, cambios_previos: r.cambios_fecha,
+        ...(distinto ? { precio_salida_destino_q: precioDestino } : {}),
+      };
     });
   }
 

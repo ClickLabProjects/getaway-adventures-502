@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { celdaCsv } from '../../plataforma/csv';
 import { DbService } from '../../plataforma/db/db.service';
 import { ErrorNegocio } from '../../plataforma/errores/error-negocio';
 import type {
@@ -6,12 +7,9 @@ import type {
 } from './clientes.dto';
 import { aDto, ClientesRepo } from './clientes.repo';
 
-/** Neutraliza fórmulas de hoja de cálculo (= + - @, tab, CR) y cita lo que lleve coma, comillas o saltos. */
-export function celdaCsv(valor: string | number | boolean | null | undefined): string {
-  let s = valor === null || valor === undefined ? '' : String(valor);
-  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
-  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-}
+// Misma forma ISO (microsegundos, UTC) que el cursor de reservas.
+const ISO_MICROS = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{6}Z$/;
+const TOPE_EXPORTACION = 10_000; // igual que la exportación de reservas
 
 @Injectable()
 export class ClientesService {
@@ -22,7 +20,7 @@ export class ClientesService {
     if (f.cursor) {
       try {
         const c = JSON.parse(Buffer.from(f.cursor, 'base64url').toString('utf8')) as { u?: unknown; e?: unknown };
-        if (typeof c.u !== 'string' || typeof c.e !== 'string' || Number.isNaN(Date.parse(c.u))) throw new Error('x');
+        if (typeof c.u !== 'string' || typeof c.e !== 'string' || !ISO_MICROS.test(c.u)) throw new Error('x');
         cursor = { u: c.u, e: c.e };
       } catch {
         throw new ErrorNegocio('GA_VALIDACION', 400, 'Datos inválidos en: cursor');
@@ -51,18 +49,18 @@ export class ClientesService {
 
   exportarCsv(actor: string): Promise<string> {
     return this.db.enTransaccion(actor, async (tx) => {
-      const filas = await this.repo.todos(tx);
+      const filas = await this.repo.todos(tx, TOPE_EXPORTACION + 1);
+      if (filas.length > TOPE_EXPORTACION) {
+        throw new ErrorNegocio('GA_VALIDACION', 422, `Hay más de ${TOPE_EXPORTACION} filas; acota los filtros.`);
+      }
       await this.repo.auditarExportacion(tx, actor, filas.length);
       const enc = ['email', 'nombre', 'telefono', 'reservas', 'reservas_activas', 'viajeros', 'total_q', 'pagado_q', 'acepta_promos', 'ultimo_viaje', 'tours'];
       const lineas = filas.map((f) =>
         [f.email, f.nombre, f.telefono, f.reservas, f.reservas_activas, f.viajeros, f.total_q, f.pagado_q, f.acepta_promos, f.ultimo_viaje, f.tours.join('; ')]
-          .map((v, i) => (i >= 3 && i <= 7 ? celdaNumero(v) : celdaCsv(v as string)))
+          .map((v) => celdaCsv(v as string))
           .join(','),
       );
       return `﻿${[enc.join(','), ...lineas].join('\r\n')}\r\n`;
     });
   }
 }
-
-/** Números y booleanos van tal cual (un monto negativo no es una fórmula). */
-const celdaNumero = (v: unknown) => String(v);

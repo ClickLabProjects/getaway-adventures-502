@@ -18,6 +18,7 @@ class PruebaModule {}
 
 async function app() {
   const m = await Test.createTestingModule({ imports: [PruebaModule] }).compile();
+  m.useLogger(false); // el 500 es intencional en esta prueba
   const a = m.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
   await a.init();
   await a.getHttpAdapter().getInstance().ready();

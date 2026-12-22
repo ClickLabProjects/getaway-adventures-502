@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { crearApp } from './ayudas';
+import { crearApp, dbSimulada } from './ayudas';
 import { MATRIZ_AUTORIZACION } from './matriz-autorizacion';
 
 // Respuesta real de la guarda por ruta: sin token 401; guía y usuario sin rol 403; un rol permitido no recibe 401/403.
@@ -15,6 +15,7 @@ describe('matriz de autorización: respuestas reales', () => {
 
   it('sin token 401; guía 403; autenticado sin rol 403; rol permitido nunca 401/403', async () => {
     const app = await crearApp({
+      db: dbSimulada,
       roles: { 'u-dueno': 'dueno', 'u-admin': 'admin', 'u-personal': 'personal', 'u-guia': 'guia' },
     });
     try {
@@ -31,7 +32,7 @@ describe('matriz de autorización: respuestas reales', () => {
         expect((await pedir(r, 'u-sin-rol')).statusCode, `${r.clave} sin rol`).toBe(403);
         for (const rol of ['dueno', 'admin', 'personal'] as const) {
           const s = (await pedir(r, `u-${rol}`)).statusCode;
-          if (r.roles.includes(rol)) expect([401, 403], `${r.clave} ${rol} debería pasar la guarda`).not.toContain(s);
+          if (r.roles.includes(rol)) expect([401, 403, 500], `${r.clave} ${rol} debería pasar la guarda sin 500`).not.toContain(s);
           else expect(s, `${r.clave} ${rol} debería ser 403`).toBe(403);
         }
       }

@@ -8,7 +8,7 @@ import { PREFIJO_GLOBAL } from '../src/openapi';
 import type { Rol } from '../src/plataforma/auth/decoradores';
 import { USUARIOS_PANEL } from '../src/plataforma/auth/usuarios-panel.service';
 import { VERIFICADOR_TOKEN } from '../src/plataforma/auth/verificador-token';
-import { celdaCsv } from '../src/modulos/panel-reservas/panel-reservas.service';
+import { celdaCsv } from '../src/plataforma/csv';
 import { borrarUsuariosPanel } from './dueno-prueba';
 import { Entorno, hayBaseLista, prepararSuite, URL_APP, URL_DEV } from './ayudas-db';
 import { usuariosFalsos, verificadorFalso } from './ayudas';
@@ -318,6 +318,17 @@ describe('POST /panel/reservas/:id/cambiar-salida', () => {
     expect(r1.json()).toMatchObject({ cambio_tardio: false, cambios_previos: 0, total_q: 200, salida: { id: s2 } });
     const r2 = await post('personal', `/reservas/${a.id}/cambiar-salida`, { salida_id: s3 });
     expect(r2.json()).toMatchObject({ cambios_previos: 1, cambios_fecha: 2 });
+    expect(r1.json()).not.toHaveProperty('precio_salida_destino_q'); // misma tarifa: no se informa
+  });
+
+  it('si la salida destino tiene otro precio, se mantiene el de la reserva y se informa precio_salida_destino_q', async () => {
+    const e = await escenario();
+    const s2 = await env.salida(e.tourId, 10, (await env.dev.query(`select (ga.hoy_gt() + 20)::text as f`)).rows[0].f);
+    await env.dev.query(`update ga.salidas set precio_q = 999 where id = $1`, [s2]);
+    const a = await crear(e.salidaId);
+    const r = await post('personal', `/reservas/${a.id}/cambiar-salida`, { salida_id: s2 });
+    expect(r.statusCode, r.body).toBe(200);
+    expect(r.json()).toMatchObject({ total_q: 200, precio_salida_destino_q: 999 });
   });
 
   it('cambio_tardio si faltan menos de 48 h; otro tour 422; guía 403; misma salida 400', async () => {

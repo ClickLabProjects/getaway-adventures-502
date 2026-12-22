@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+/** Solo https: (nada de http:, javascript:, data:). */
+const urlHttps = z.string().max(500).url().refine((u) => u.toLowerCase().startsWith('https://'), 'Debe ser https');
+
 const HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 const hora = z.string().regex(HORA, 'HH:MM');
@@ -13,7 +16,7 @@ const camposTour = {
   nombre: texto(200).min(1),
   destino: texto(200).min(1),
   descripcion: texto(5000),
-  imagen_url: z.string().url().max(500).nullable(),
+  imagen_url: urlHttps.nullable(),
   precio_q: dinero,
   duracion: texto(100).min(1),
   incluye: z.array(texto(200).min(1)).max(50),
@@ -21,7 +24,7 @@ const camposTour = {
   activo: z.boolean(),
   orden: z.number().int().min(-10_000).max(10_000),
   horario: texto(200).nullable(),
-  galeria: z.array(z.string().url().max(500)).max(30),
+  galeria: z.array(urlHttps).max(30),
   lat: z.number().min(13).max(18.5).nullable(),
   lng: z.number().min(-92.5).max(-88).nullable(),
   nombre_en: texto(200).nullable(),

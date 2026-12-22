@@ -1,6 +1,7 @@
-import { Body, Controller, Get, HttpCode, Post, Query, Res } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Post, Query, Res, UseGuards } from '@nestjs/common';
 import { ApiBody, ApiOkResponse, ApiProduces, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { FastifyReply } from 'fastify';
+import { LimitePanelGuard } from '../../plataforma/limite/limite-panel.guard';
 import { Actor, Roles } from '../../plataforma/auth/decoradores';
 import { ZodPipe } from '../../plataforma/validacion/zod.pipe';
 import {
@@ -17,6 +18,7 @@ export class ClientesController {
 
   @Get()
   @Roles('dueno', 'admin', 'personal')
+  @UseGuards(LimitePanelGuard)
   @ApiOkResponse({ type: ClientesPaginaDto })
   listar(@Query(new ZodPipe(listarClientesEsquema)) q: ListarClientesEntrada): Promise<ClientesPaginaDto> {
     return this.servicio.listar(q);
@@ -52,7 +54,6 @@ export class ClientesController {
     const csv = await this.servicio.exportarCsv(actor);
     void res.header('content-type', 'text/csv; charset=utf-8');
     void res.header('content-disposition', 'attachment; filename="clientes.csv"');
-    void res.header('cache-control', 'no-store');
     return csv;
   }
 }

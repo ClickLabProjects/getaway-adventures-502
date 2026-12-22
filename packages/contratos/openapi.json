@@ -2687,6 +2687,10 @@
           "cambios_previos": {
             "type": "number",
             "description": "Cambios de fecha que ya tenía antes de este"
+          },
+          "precio_salida_destino_q": {
+            "type": "number",
+            "description": "Precio propio de la salida destino, solo si difiere del precio de la reservación (que se mantiene)"
           }
         },
         "required": [

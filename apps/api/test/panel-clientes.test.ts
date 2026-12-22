@@ -8,7 +8,7 @@ import { PREFIJO_GLOBAL } from '../src/openapi';
 import type { Rol } from '../src/plataforma/auth/decoradores';
 import { USUARIOS_PANEL } from '../src/plataforma/auth/usuarios-panel.service';
 import { VERIFICADOR_TOKEN } from '../src/plataforma/auth/verificador-token';
-import { celdaCsv } from '../src/modulos/clientes/clientes.service';
+import { celdaCsv } from '../src/plataforma/csv';
 import { conDuenosActivos } from './dueno-prueba';
 import { verificadorFalso } from './ayudas';
 import { Entorno, hayBaseLista, prepararSuite, URL_APP } from './ayudas-db';

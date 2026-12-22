@@ -31,7 +31,7 @@ export class ClientesRepo {
     if (cursor) cond.push(sql`(ultima_reserva, email) < (${cursor.u}::timestamptz, ${cursor.e}::text)`);
     const r = await sql<Fila>`
       select email, nombre, telefono, reservas, reservas_activas, viajeros, total_q::text, pagado_q::text, acepta_promos,
-             primera_reserva::text, ultima_reserva::text, ultimo_viaje::text, tours, ultima_reserva::text as ultima_txt
+             primera_reserva::text, ultima_reserva::text, ultimo_viaje::text, tours, to_char(ultima_reserva at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as ultima_txt
         from ga.clientes where ${sql.join(cond, sql` and `)}
        order by ultima_reserva desc, email desc limit ${f.limite + 1}`.execute(this.db.kysely);
     return { filas: r.rows, limite: f.limite };
@@ -52,11 +52,11 @@ export class ClientesRepo {
     return r.rows[0]!.n;
   }
 
-  async todos(tx: Tx): Promise<Fila[]> {
+  async todos(tx: Tx, limite: number): Promise<Fila[]> {
     const r = await sql<Fila>`
       select email, nombre, telefono, reservas, reservas_activas, viajeros, total_q::text, pagado_q::text, acepta_promos,
-             primera_reserva::text, ultima_reserva::text, ultimo_viaje::text, tours, ultima_reserva::text as ultima_txt
-        from ga.clientes order by ultima_reserva desc, email desc`.execute(tx);
+             primera_reserva::text, ultima_reserva::text, ultimo_viaje::text, tours, to_char(ultima_reserva at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as ultima_txt
+        from ga.clientes order by ultima_reserva desc, email desc limit ${limite}`.execute(tx);
     return r.rows;
   }
 

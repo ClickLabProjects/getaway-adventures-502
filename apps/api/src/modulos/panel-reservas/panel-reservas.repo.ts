@@ -180,8 +180,8 @@ export class PanelReservasRepo {
               where id = ${id}`.execute(tx);
   }
 
-  async salidaDestino(tx: Tx, id: string): Promise<{ tour_id: string } | null> {
-    const r = await sql<{ tour_id: string }>`select tour_id from salidas where id = ${id}`.execute(tx);
+  async salidaDestino(tx: Tx, id: string): Promise<{ tour_id: string; precio_q: string | null } | null> {
+    const r = await sql<{ tour_id: string; precio_q: string | null }>`select tour_id, precio_q::text from salidas where id = ${id}`.execute(tx);
     return r.rows[0] ?? null;
   }
 

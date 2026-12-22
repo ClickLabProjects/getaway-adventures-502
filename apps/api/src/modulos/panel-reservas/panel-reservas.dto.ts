@@ -163,6 +163,7 @@ export class CancelacionDto extends ReservaDetalleDto {
 export class CambioSalidaDto extends ReservaDetalleDto {
   @ApiProperty({ description: 'Faltaban menos de 48 h para la salida original (el recargo se cobra fuera del sistema)' }) cambio_tardio!: boolean;
   @ApiProperty({ description: 'Cambios de fecha que ya tenía antes de este' }) cambios_previos!: number;
+  @ApiProperty({ required: false, description: 'Precio propio de la salida destino, solo si difiere del precio de la reservación (que se mantiene)' }) precio_salida_destino_q?: number;
 }
 
 export class ViajeroDto {
