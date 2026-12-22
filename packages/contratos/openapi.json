@@ -3792,6 +3792,92 @@
           "panel-config"
         ]
       }
+    },
+    "/api/v1/panel/imagenes/subida": {
+      "post": {
+        "operationId": "ImagenesController_subida",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubidaEntradaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubidaDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Petición inválida (GA_VALIDACION | GA_PETICION_INVALIDA | GA_CAPTCHA)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (GA_NO_AUTENTICADO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso para este rol (GA_SIN_PERMISO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (GA_ERROR_INTERNO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "GA_SERVICIO_NO_DISPONIBLE (subida de imágenes sin configurar)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "imagenes"
+        ]
+      }
     }
   },
   "info": {
@@ -6868,6 +6954,72 @@
           "rol",
           "activo",
           "creado_en"
+        ]
+      },
+      "SubidaEntradaDto": {
+        "type": "object",
+        "properties": {
+          "tipo_contenido": {
+            "type": "string",
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "image/webp"
+            ]
+          },
+          "tamano_bytes": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 5242880,
+            "description": "Tamaño exacto del archivo en bytes"
+          },
+          "proposito": {
+            "type": "string",
+            "enum": [
+              "tour"
+            ]
+          }
+        },
+        "required": [
+          "tipo_contenido",
+          "tamano_bytes",
+          "proposito"
+        ]
+      },
+      "SubidaDto": {
+        "type": "object",
+        "properties": {
+          "url_subida": {
+            "type": "string",
+            "description": "URL a la que se envía el formulario multipart (POST) con `campos` y el archivo al final"
+          },
+          "campos": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Campos del formulario, tal cual y antes del campo `file`"
+          },
+          "url_publica": {
+            "type": "string",
+            "description": "URL pública definitiva de la imagen (usar en imagen_url/galeria)"
+          },
+          "clave": {
+            "type": "string",
+            "description": "Clave del objeto en S3"
+          },
+          "expira_en": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Instante en que caduca la subida"
+          }
+        },
+        "required": [
+          "url_subida",
+          "campos",
+          "url_publica",
+          "clave",
+          "expira_en"
         ]
       },
       "Problema": {

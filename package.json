@@ -3,7 +3,10 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "workspaces": ["apps/*", "packages/*"],
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
     "dev": "npm run dev -w @ga/web",
     "build": "npm run build -w @ga/web",
@@ -26,10 +29,13 @@
     "db:local:status": "node scripts/db-local.mjs status",
     "db:local:reset": "docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U ga_dev -d postgres -c \"drop database if exists ga_dev with (force)\" -c \"create database ga_dev\"",
     "db:local:roles": "docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U ga_dev -d ga_dev -v pass_migrator=ga_migrator_local_falsa -v pass_app=ga_app_local_falsa -v pass_lectura=ga_lectura_local_falsa < db/bootstrap/roles.sql",
-    "db:local:seed": "cat db/datos/catalogo-tours.sql db/seed/local.sql | docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -v actualizar_tours=1 -U ga_dev -d ga_dev"
+    "db:local:seed": "cat db/datos/catalogo-tours.sql db/seed/local.sql | docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -v actualizar_tours=1 -U ga_dev -d ga_dev",
+    "contratos:tipos": "openapi-typescript packages/contratos/openapi.json -o packages/contratos/src/api.d.ts",
+    "web:test": "npm run test -w @ga/web"
   },
   "devDependencies": {
     "dbmate": "^2.38.2",
+    "openapi-typescript": "^7.13.0",
     "pg": "^8.23.1"
   }
 }

@@ -62,3 +62,26 @@ Solo entran **443** y **80** (80 solo para redirigir/ACME). Cierra 22 salvo desd
 ## Límite de peticiones
 `RATE_LIMIT_RESERVAS_MAX` (10) y `RATE_LIMIT_RESERVAS_VENTANA_MS` (60000). El contador está en memoria: con más de una
 instancia de la API hace falta un store compartido (Redis).
+
+## Subida de imágenes (S3)
+
+`POST /api/v1/panel/imagenes/subida` (roles dueño y admin) devuelve un POST prefirmado de S3 para subir una imagen
+de tour directo desde el navegador. Cuerpo: `{tipo_contenido: image/jpeg|image/png|image/webp, tamano_bytes: 1..5 MB, proposito: "tour"}`.
+La API elige la clave (`tours/<uuid>.<ext>`), nunca el nombre del cliente. La política exige el `Content-Type` exacto
+y `content-length-range` de 1 byte hasta el tamaño declarado (máximo 5 MB); caduca a los 5 minutos. Cada subida
+queda en `ga.auditoria` (acción `subir_imagen`, solo la clave).
+
+Variables (las tres son necesarias; si falta alguna el endpoint responde 503 `GA_SERVICIO_NO_DISPONIBLE` y la API arranca igual):
+`S3_BUCKET_IMAGENES`, `S3_REGION`, `IMAGENES_URL_BASE` (https, p. ej. el dominio de CloudFront; `url_publica` = base + clave).
+Credenciales: cadena por defecto del SDK, es decir el rol de la instancia (permiso `s3:PutObject` sobre `tours/*` del bucket).
+El bucket debe permitir CORS desde el origen del panel para el POST del formulario (configuración del bucket, no de la API).
+`IMAGENES_HOSTS_PERMITIDOS` (opcional, hostnames separados por comas): si se define, `imagen_url` y `galeria`
+de tours y promociones solo aceptan esos hosts (siempre https).
+
+## CORS
+
+`CORS_ORIGENES` (lista de orígenes exactos separados por comas, p. ej. `https://clicklabprojects.github.io`).
+Vacía por defecto: no se registra CORS (diseño final: sitio y API en el mismo dominio detrás de CloudFront).
+Con orígenes: métodos GET, POST y PATCH; cabeceras `Authorization`, `Content-Type`, `Idempotency-Key`, `If-Match`;
+se expone `ETag`; sin credenciales (cookies). Se rechaza `*`, rutas y comodines; en producción solo `https`.
+Usar solo en staging/pruebas con el sitio en otro dominio.

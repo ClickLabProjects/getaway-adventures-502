@@ -8,4 +8,8 @@ export default defineConfig({
   base: process.env.BASE_PATH ?? '/',
   plugins: [react()],
   envDir: fileURLToPath(new URL('../..', import.meta.url)),
+  // En local, /api se reenvía a la API (VITE_API_PROXY, por defecto http://localhost:3000)
+  server: {
+    proxy: { '/api': { target: process.env.VITE_API_PROXY ?? 'http://localhost:3000', changeOrigin: true } },
+  },
 });

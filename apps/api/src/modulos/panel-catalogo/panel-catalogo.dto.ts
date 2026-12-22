@@ -1,8 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { z } from 'zod';
+import { urlImagen } from '../../plataforma/config/hosts-imagenes';
 
-/** Solo https: (nada de http:, javascript:, data:). */
-const urlHttps = z.string().max(500).url().refine((u) => u.toLowerCase().startsWith('https://'), 'Debe ser https');
+/** Solo https: (nada de http:, javascript:, data:) y, si hay IMAGENES_HOSTS_PERMITIDOS, solo esos hosts. */
+const urlHttps = urlImagen;
 
 const HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;

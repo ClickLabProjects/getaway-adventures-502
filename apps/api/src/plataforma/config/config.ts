@@ -17,6 +17,11 @@ const esquema = z.object({
   RATE_LIMIT_RESERVAS_VENTANA_MS: z.coerce.number().int().min(1000).default(60_000),
   RATE_LIMIT_PANEL_MAX: z.coerce.number().int().min(1).default(120),
   RATE_LIMIT_PANEL_VENTANA_MS: z.coerce.number().int().min(1000).default(60_000),
+  S3_BUCKET_IMAGENES: z.string().min(1).optional(),
+  S3_REGION: z.string().min(1).optional(),
+  IMAGENES_URL_BASE: z.string().min(1).optional(),
+  IMAGENES_HOSTS_PERMITIDOS: z.string().optional(),
+  CORS_ORIGENES: z.string().optional(),
 });
 
 export type Config = {
@@ -39,6 +44,12 @@ export type Config = {
   limiteReservas: { max: number; ventanaMs: number };
   /** Límite por usuario (sub) de las listas del panel (reservas y clientes). */
   limitePanel: { max: number; ventanaMs: number };
+  /** Subida de imágenes a S3. Ausente si falta alguna de S3_BUCKET_IMAGENES, S3_REGION o IMAGENES_URL_BASE (el endpoint responde 503). */
+  imagenes?: { bucket: string; region: string; urlBase: string };
+  /** Hosts permitidos para imagen_url/galeria (vacío = cualquier host https). */
+  imagenesHostsPermitidos: string[];
+  /** Orígenes CORS exactos. Vacío = sin CORS (mismo dominio). */
+  corsOrigenes: string[];
 };
 
 export const CONFIG = Symbol('CONFIG');
@@ -78,6 +89,9 @@ export function cargarConfig(env: NodeJS.ProcessEnv = process.env): Config {
   if (e.NODE_ENV === 'test' && e.TURNSTILE_SECRET) {
     throw new Error('Configuración inválida. TURNSTILE_SECRET no debe definirse con NODE_ENV=test');
   }
+  const hostsImagenes = parsearHostsImagenes(e.IMAGENES_HOSTS_PERMITIDOS);
+  const corsOrigenes = parsearCorsOrigenes(e.CORS_ORIGENES, e.NODE_ENV === 'production');
+  const urlBase = e.IMAGENES_URL_BASE ? parsearUrlBaseImagenes(e.IMAGENES_URL_BASE) : undefined;
   return {
     entorno: e.NODE_ENV,
     puerto: e.PORT,
@@ -92,7 +106,49 @@ export function cargarConfig(env: NodeJS.ProcessEnv = process.env): Config {
     trustProxy,
     limiteReservas: { max: e.RATE_LIMIT_RESERVAS_MAX, ventanaMs: e.RATE_LIMIT_RESERVAS_VENTANA_MS },
     limitePanel: { max: e.RATE_LIMIT_PANEL_MAX, ventanaMs: e.RATE_LIMIT_PANEL_VENTANA_MS },
+    ...(e.S3_BUCKET_IMAGENES && e.S3_REGION && urlBase
+      ? { imagenes: { bucket: e.S3_BUCKET_IMAGENES, region: e.S3_REGION, urlBase } }
+      : {}),
+    imagenesHostsPermitidos: hostsImagenes,
+    corsOrigenes,
   };
+}
+
+/** IMAGENES_URL_BASE: URL https sin parámetros; se guarda sin "/" final. */
+function parsearUrlBaseImagenes(valor: string): string {
+  try {
+    const u = new URL(valor.trim());
+    if (u.protocol === 'https:' && !u.search && !u.hash && !u.username && !u.password) return u.href.replace(/\/+$/, '');
+  } catch {
+    // cae al error común
+  }
+  throw new Error('Configuración inválida. Revisa las variables: IMAGENES_URL_BASE');
+}
+
+/** IMAGENES_HOSTS_PERMITIDOS: lista de hostnames (sin esquema, sin comodines). */
+export function parsearHostsImagenes(valor: string | undefined): string[] {
+  const hosts = (valor ?? '').split(',').map((h) => h.trim().toLowerCase()).filter(Boolean);
+  if (!hosts.every((h) => /^[a-z0-9]([a-z0-9.-]*[a-z0-9])?(:\d{1,5})?$/.test(h))) {
+    throw new Error('Configuración inválida. Revisa las variables: IMAGENES_HOSTS_PERMITIDOS');
+  }
+  return hosts;
+}
+
+/** CORS_ORIGENES: orígenes exactos (esquema + host[:puerto], sin ruta). Se rechaza "*". En producción solo https. */
+export function parsearCorsOrigenes(valor: string | undefined, produccion: boolean): string[] {
+  const partes = (valor ?? '').split(',').map((o) => o.trim()).filter(Boolean);
+  const error = () => new Error('Configuración inválida. Revisa las variables: CORS_ORIGENES');
+  return partes.map((o) => {
+    let u: URL;
+    try {
+      u = new URL(o);
+    } catch {
+      throw error();
+    }
+    const https = u.protocol === 'https:';
+    if (!(https || (u.protocol === 'http:' && !produccion)) || u.origin !== o.replace(/\/$/, '') || o.endsWith('/') || o.includes('*')) throw error();
+    return u.origin;
+  });
 }
 
 /** En producción la conexión a la base exige TLS verificado. Nunca se muestra la URL. */

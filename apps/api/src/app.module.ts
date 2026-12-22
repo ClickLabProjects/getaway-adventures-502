@@ -17,10 +17,11 @@ import { PanelPromocionesModule } from './modulos/panel-promociones/panel-promoc
 import { ClientesModule } from './modulos/clientes/clientes.module';
 import { DashboardModule } from './modulos/dashboard/dashboard.module';
 import { PanelConfigModule } from './modulos/panel-config/panel-config.module';
+import { ImagenesModule } from './modulos/imagenes/imagenes.module';
 
 @Module({
   imports: [ConfigModule, DbModule, RelojModule, ErroresModule, AuthModule, SaludModule, CatalogoModule, PromocionesModule, ReservasModule,
-    PanelReservasModule, PagosModule, PanelCatalogoModule, PanelPromocionesModule, ClientesModule, DashboardModule, PanelConfigModule],
+    PanelReservasModule, PagosModule, PanelCatalogoModule, PanelPromocionesModule, ClientesModule, DashboardModule, PanelConfigModule, ImagenesModule],
   providers: [{ provide: APP_INTERCEPTOR, useClass: SinCachePanelInterceptor }],
 })
 export class AppModule {}

@@ -47,6 +47,7 @@ export const MATRIZ_AUTORIZACION: Record<string, Rol[]> = {
   'GET /api/v1/panel/configuracion/historial': ['dueno', 'admin'],
   'GET /api/v1/panel/usuarios': ['dueno'],
   'POST /api/v1/panel/usuarios/:sub/desactivar': ['dueno'],
+  'POST /api/v1/panel/imagenes/subida': ['dueno', 'admin'],
 };
 
 /** Rutas públicas conocidas (sin token). `rutas-publicas.test.ts` comprueba que sean @Publico() y que no haya otras. */
