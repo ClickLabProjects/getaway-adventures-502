@@ -1,5 +1,5 @@
 import { Controller, Get, HttpCode, Param, Post } from '@nestjs/common';
-import { ApiBearerAuth, ApiOkResponse, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOkResponse, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Actor, Roles } from '../../plataforma/auth/decoradores';
 import { DbService } from '../../plataforma/db/db.service';
 import { ErrorNegocio } from '../../plataforma/errores/error-negocio';
@@ -39,6 +39,7 @@ export class PanelConfigController {
   @Post('usuarios/:sub/desactivar')
   @Roles('dueno')
   @HttpCode(200)
+  @ApiParam({ name: 'sub', description: 'Identificador (sub de Cognito) del usuario' })
   @ApiOkResponse({ type: UsuarioPanelDto })
   @ApiResponse({ status: 409, description: 'GA_ULTIMO_DUENO' })
   async desactivar(

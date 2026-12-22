@@ -3730,7 +3730,15 @@
     "/api/v1/panel/usuarios/{sub}/desactivar": {
       "post": {
         "operationId": "PanelConfigController_desactivar",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "sub",
+            "required": true,
+            "in": "path",
+            "description": "Identificador (sub de Cognito) del usuario",
+            "schema": {}
+          }
+        ],
         "responses": {
           "200": {
             "description": "",
@@ -3738,6 +3746,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/UsuarioPanelDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Petición inválida (GA_VALIDACION | GA_PETICION_INVALIDA | GA_CAPTCHA)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
                 }
               }
             }
@@ -3754,6 +3772,16 @@
           },
           "403": {
             "description": "Sin permiso para este rol (GA_SIN_PERMISO)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No encontrado (GA_NO_ENCONTRADO)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4365,6 +4393,48 @@
           "expira_at"
         ]
       },
+      "SalidaRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fecha": {
+            "type": "string",
+            "example": "2030-06-15"
+          },
+          "hora": {
+            "type": "string",
+            "example": "06:00"
+          }
+        },
+        "required": [
+          "id",
+          "fecha",
+          "hora"
+        ]
+      },
+      "TourRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "nombre"
+        ]
+      },
       "ReservaListaDto": {
         "type": "object",
         "properties": {
@@ -4441,10 +4511,10 @@
             "nullable": true
           },
           "salida": {
-            "type": "object"
+            "$ref": "#/components/schemas/SalidaRefDto"
           },
           "tour": {
-            "type": "object"
+            "$ref": "#/components/schemas/TourRefDto"
           }
         },
         "required": [
@@ -4487,6 +4557,27 @@
         "required": [
           "items",
           "siguiente_cursor"
+        ]
+      },
+      "CortesiaDto": {
+        "type": "object",
+        "properties": {
+          "motivo": {
+            "type": "string"
+          },
+          "por": {
+            "type": "string",
+            "nullable": true
+          },
+          "en": {
+            "type": "string",
+            "description": "ISO 8601 (UTC)"
+          }
+        },
+        "required": [
+          "motivo",
+          "por",
+          "en"
         ]
       },
       "PagoPanelDto": {
@@ -4573,7 +4664,8 @@
             "type": "string"
           },
           "cambios": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           },
           "motivo": {
             "type": "string",
@@ -4668,10 +4760,10 @@
             "nullable": true
           },
           "salida": {
-            "type": "object"
+            "$ref": "#/components/schemas/SalidaRefDto"
           },
           "tour": {
-            "type": "object"
+            "$ref": "#/components/schemas/TourRefDto"
           },
           "idioma": {
             "type": "string",
@@ -4726,8 +4818,13 @@
             "type": "number"
           },
           "cortesia": {
+            "nullable": true,
             "type": "object",
-            "nullable": true
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CortesiaDto"
+              }
+            ]
           },
           "pagos": {
             "type": "array",
@@ -4780,6 +4877,60 @@
           "cortesia",
           "pagos",
           "historial"
+        ]
+      },
+      "SalidaViajerosDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fecha": {
+            "type": "string",
+            "example": "2030-06-15"
+          },
+          "hora": {
+            "type": "string",
+            "example": "06:00"
+          },
+          "cupo": {
+            "type": "number"
+          },
+          "activo": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "fecha",
+          "hora",
+          "cupo",
+          "activo"
+        ]
+      },
+      "TourViajerosDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "unidad_cupo": {
+            "type": "string",
+            "enum": [
+              "personas",
+              "vehiculos"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "nombre",
+          "unidad_cupo"
         ]
       },
       "ViajeroDto": {
@@ -4840,10 +4991,10 @@
         "type": "object",
         "properties": {
           "salida": {
-            "type": "object"
+            "$ref": "#/components/schemas/SalidaViajerosDto"
           },
           "tour": {
-            "type": "object"
+            "$ref": "#/components/schemas/TourViajerosDto"
           },
           "ocupados": {
             "type": "number"
@@ -5056,10 +5207,10 @@
             "nullable": true
           },
           "salida": {
-            "type": "object"
+            "$ref": "#/components/schemas/SalidaRefDto"
           },
           "tour": {
-            "type": "object"
+            "$ref": "#/components/schemas/TourRefDto"
           },
           "idioma": {
             "type": "string",
@@ -5114,8 +5265,13 @@
             "type": "number"
           },
           "cortesia": {
+            "nullable": true,
             "type": "object",
-            "nullable": true
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CortesiaDto"
+              }
+            ]
           },
           "pagos": {
             "type": "array",
@@ -5282,10 +5438,10 @@
             "nullable": true
           },
           "salida": {
-            "type": "object"
+            "$ref": "#/components/schemas/SalidaRefDto"
           },
           "tour": {
-            "type": "object"
+            "$ref": "#/components/schemas/TourRefDto"
           },
           "idioma": {
             "type": "string",
@@ -5340,8 +5496,13 @@
             "type": "number"
           },
           "cortesia": {
+            "nullable": true,
             "type": "object",
-            "nullable": true
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CortesiaDto"
+              }
+            ]
           },
           "pagos": {
             "type": "array",
@@ -5516,7 +5677,7 @@
             ]
           },
           "anula_pago_id": {
-            "type": "object",
+            "type": "string",
             "format": "uuid",
             "nullable": true
           },
@@ -5530,14 +5691,14 @@
             "type": "number"
           },
           "tipo_cambio": {
-            "type": "object",
+            "type": "number",
             "nullable": true
           },
           "monto_q": {
             "type": "number"
           },
           "referencia": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           },
           "recibido_el": {
@@ -5545,7 +5706,7 @@
             "format": "date"
           },
           "motivo": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           },
           "registrado_por": {
@@ -6875,7 +7036,8 @@
           },
           "valor": {
             "type": "object",
-            "description": "Valor JSON"
+            "description": "Valor JSON (cualquier tipo JSON)",
+            "additionalProperties": true
           },
           "descripcion": {
             "type": "string"
@@ -6902,10 +7064,12 @@
             "type": "string"
           },
           "valor_anterior": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           },
           "valor_nuevo": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": true
           },
           "cambiado_en": {
             "type": "string"

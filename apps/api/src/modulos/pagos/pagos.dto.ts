@@ -65,15 +65,15 @@ export class PagoDto {
   @ApiProperty({ format: 'uuid' }) id!: string;
   @ApiProperty({ format: 'uuid' }) reservacion_id!: string;
   @ApiProperty({ enum: ['pago', 'reembolso', 'anulacion'] }) tipo!: string;
-  @ApiProperty({ format: 'uuid', nullable: true }) anula_pago_id!: string | null;
+  @ApiProperty({ format: 'uuid', nullable: true, type: String }) anula_pago_id!: string | null;
   @ApiProperty() metodo!: string;
   @ApiProperty() moneda!: string;
   @ApiProperty() monto!: number;
-  @ApiProperty({ nullable: true }) tipo_cambio!: number | null;
+  @ApiProperty({ nullable: true, type: Number }) tipo_cambio!: number | null;
   @ApiProperty() monto_q!: number;
-  @ApiProperty({ nullable: true }) referencia!: string | null;
+  @ApiProperty({ nullable: true, type: String }) referencia!: string | null;
   @ApiProperty({ format: 'date' }) recibido_el!: string;
-  @ApiProperty({ nullable: true }) motivo!: string | null;
+  @ApiProperty({ nullable: true, type: String }) motivo!: string | null;
   @ApiProperty() registrado_por!: string;
   @ApiProperty({ format: 'date-time' }) creado_en!: string;
 }

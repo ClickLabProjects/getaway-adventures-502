@@ -6,24 +6,17 @@ type S = components['schemas'];
 
 export type EstadoReserva = 'pendiente' | 'confirmada' | 'pagada' | 'cancelada' | 'vencida';
 
-// Los DTO declaran `salida`, `tour` y `cortesia` como objetos sin forma; aquí se tipan según lo que devuelve la API.
-export interface SalidaRef { id: string; fecha: string; hora: string }
-export interface TourRef { id: string; slug: string; nombre: string }
-export interface Cortesia { motivo: string; por: string | null; en: string }
+export type SalidaRef = S['SalidaRefDto'];
+export type TourRef = S['TourRefDto'];
+export type Cortesia = S['CortesiaDto'];
 export type PagoPanel = S['PagoPanelDto'];
-export interface HistorialItem extends Omit<S['HistorialPanelDto'], 'cambios'> { cambios: Record<string, unknown> }
-export interface ReservaLista extends Omit<S['ReservaListaDto'], 'salida' | 'tour'> { salida: SalidaRef; tour: TourRef }
-export interface ReservaDetalle extends Omit<S['ReservaDetalleDto'], 'salida' | 'tour' | 'cortesia' | 'historial'> {
-  salida: SalidaRef; tour: TourRef; cortesia: Cortesia | null; historial: HistorialItem[];
-}
+export type HistorialItem = S['HistorialPanelDto'];
+export type ReservaLista = S['ReservaListaDto'];
+export type ReservaDetalle = S['ReservaDetalleDto'];
 export interface Cancelacion extends ReservaDetalle { reembolso_sugerido_pct: 100 | null }
 export interface CambioSalida extends ReservaDetalle { cambio_tardio: boolean; cambios_previos: number; precio_salida_destino_q?: number }
 export type Viajero = S['ViajeroDto'];
-export interface ViajerosSalida {
-  salida: { id: string; fecha: string; hora: string; cupo: number; activo: boolean };
-  tour: { id: string; nombre: string; unidad_cupo: 'personas' | 'vehiculos' };
-  ocupados: number; disponibles: number; viajeros: Viajero[];
-}
+export type ViajerosSalida = S['ViajerosSalidaDto'];
 
 /** Una pendiente cuya expiración ya pasó se trata como vencida (la lista de la API ya lo hace; el detalle no siempre). */
 export function estadoEfectivo(estado: string, expiraAt: string | null | undefined, ahora: number = Date.now()): EstadoReserva {

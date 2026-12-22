@@ -778,6 +778,20 @@ export interface components {
             /** @description ISO 8601 (UTC) */
             expira_at: string | null;
         };
+        SalidaRefDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example 2030-06-15 */
+            fecha: string;
+            /** @example 06:00 */
+            hora: string;
+        };
+        TourRefDto: {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            nombre: string;
+        };
         ReservaListaDto: {
             /** Format: uuid */
             id: string;
@@ -804,12 +818,18 @@ export interface components {
             creado_en: string;
             confirmada_en: string | null;
             expira_at: string | null;
-            salida: Record<string, never>;
-            tour: Record<string, never>;
+            salida: components["schemas"]["SalidaRefDto"];
+            tour: components["schemas"]["TourRefDto"];
         };
         PaginaReservasDto: {
             items: components["schemas"]["ReservaListaDto"][];
             siguiente_cursor: string | null;
+        };
+        CortesiaDto: {
+            motivo: string;
+            por: string | null;
+            /** @description ISO 8601 (UTC) */
+            en: string;
         };
         PagoPanelDto: {
             /** Format: uuid */
@@ -834,7 +854,9 @@ export interface components {
             id: string;
             actor: string;
             accion: string;
-            cambios: Record<string, never>;
+            cambios: {
+                [key: string]: unknown;
+            };
             motivo: string | null;
             creado_en: string;
         };
@@ -864,8 +886,8 @@ export interface components {
             creado_en: string;
             confirmada_en: string | null;
             expira_at: string | null;
-            salida: Record<string, never>;
-            tour: Record<string, never>;
+            salida: components["schemas"]["SalidaRefDto"];
+            tour: components["schemas"]["TourRefDto"];
             /** @enum {string|null} */
             idioma: "es" | "en" | null;
             notas: string | null;
@@ -881,9 +903,26 @@ export interface components {
             motivo_cancelacion: string | null;
             nota_cancelacion: string | null;
             cambios_fecha: number;
-            cortesia: Record<string, never> | null;
+            cortesia: components["schemas"]["CortesiaDto"] | null;
             pagos: components["schemas"]["PagoPanelDto"][];
             historial: components["schemas"]["HistorialPanelDto"][];
+        };
+        SalidaViajerosDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example 2030-06-15 */
+            fecha: string;
+            /** @example 06:00 */
+            hora: string;
+            cupo: number;
+            activo: boolean;
+        };
+        TourViajerosDto: {
+            /** Format: uuid */
+            id: string;
+            nombre: string;
+            /** @enum {string} */
+            unidad_cupo: "personas" | "vehiculos";
         };
         ViajeroDto: {
             /** Format: uuid */
@@ -900,8 +939,8 @@ export interface components {
             estado_pago: "sin_pago" | "parcial" | "pagado";
         };
         ViajerosSalidaDto: {
-            salida: Record<string, never>;
-            tour: Record<string, never>;
+            salida: components["schemas"]["SalidaViajerosDto"];
+            tour: components["schemas"]["TourViajerosDto"];
             ocupados: number;
             disponibles: number;
             viajeros: components["schemas"]["ViajeroDto"][];
@@ -967,8 +1006,8 @@ export interface components {
             creado_en: string;
             confirmada_en: string | null;
             expira_at: string | null;
-            salida: Record<string, never>;
-            tour: Record<string, never>;
+            salida: components["schemas"]["SalidaRefDto"];
+            tour: components["schemas"]["TourRefDto"];
             /** @enum {string|null} */
             idioma: "es" | "en" | null;
             notas: string | null;
@@ -984,7 +1023,7 @@ export interface components {
             motivo_cancelacion: string | null;
             nota_cancelacion: string | null;
             cambios_fecha: number;
-            cortesia: Record<string, never> | null;
+            cortesia: components["schemas"]["CortesiaDto"] | null;
             pagos: components["schemas"]["PagoPanelDto"][];
             historial: components["schemas"]["HistorialPanelDto"][];
             /**
@@ -1027,8 +1066,8 @@ export interface components {
             creado_en: string;
             confirmada_en: string | null;
             expira_at: string | null;
-            salida: Record<string, never>;
-            tour: Record<string, never>;
+            salida: components["schemas"]["SalidaRefDto"];
+            tour: components["schemas"]["TourRefDto"];
             /** @enum {string|null} */
             idioma: "es" | "en" | null;
             notas: string | null;
@@ -1044,7 +1083,7 @@ export interface components {
             motivo_cancelacion: string | null;
             nota_cancelacion: string | null;
             cambios_fecha: number;
-            cortesia: Record<string, never> | null;
+            cortesia: components["schemas"]["CortesiaDto"] | null;
             pagos: components["schemas"]["PagoPanelDto"][];
             historial: components["schemas"]["HistorialPanelDto"][];
             /** @description Faltaban menos de 48 h para la salida original (el recargo se cobra fuera del sistema) */
@@ -1090,16 +1129,16 @@ export interface components {
             /** @enum {string} */
             tipo: "pago" | "reembolso" | "anulacion";
             /** Format: uuid */
-            anula_pago_id: Record<string, never> | null;
+            anula_pago_id: string | null;
             metodo: string;
             moneda: string;
             monto: number;
-            tipo_cambio: Record<string, never> | null;
+            tipo_cambio: number | null;
             monto_q: number;
-            referencia: Record<string, never> | null;
+            referencia: string | null;
             /** Format: date */
             recibido_el: string;
-            motivo: Record<string, never> | null;
+            motivo: string | null;
             registrado_por: string;
             /** Format: date-time */
             creado_en: string;
@@ -1431,16 +1470,22 @@ export interface components {
         };
         ConfiguracionDto: {
             clave: string;
-            /** @description Valor JSON */
-            valor: Record<string, never>;
+            /** @description Valor JSON (cualquier tipo JSON) */
+            valor: {
+                [key: string]: unknown;
+            };
             descripcion: string;
             pendiente_confirmar: boolean;
             actualizado_en: string;
         };
         ConfiguracionCambioDto: {
             clave: string;
-            valor_anterior: Record<string, never>;
-            valor_nuevo: Record<string, never>;
+            valor_anterior: {
+                [key: string]: unknown;
+            };
+            valor_nuevo: {
+                [key: string]: unknown;
+            };
             cambiado_en: string;
             cambiado_por: string | null;
         };
@@ -4219,7 +4264,10 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                /** @description Identificador (sub de Cognito) del usuario */
+                sub: unknown;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -4230,6 +4278,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UsuarioPanelDto"];
+                };
+            };
+            /** @description Petición inválida (GA_VALIDACION | GA_PETICION_INVALIDA | GA_CAPTCHA) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
                 };
             };
             /** @description No autenticado (GA_NO_AUTENTICADO) */
@@ -4243,6 +4300,15 @@ export interface operations {
             };
             /** @description Sin permiso para este rol (GA_SIN_PERMISO) */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No encontrado (GA_NO_ENCONTRADO) */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

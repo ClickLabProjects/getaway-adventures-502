@@ -123,6 +123,38 @@ export class CortesiaEntradaDto {
 
 // ---- Respuestas ----------------------------------------------------------------------------------------------
 
+export class SalidaRefDto {
+  @ApiProperty({ format: 'uuid' }) id!: string;
+  @ApiProperty({ example: '2030-06-15' }) fecha!: string;
+  @ApiProperty({ example: '06:00' }) hora!: string;
+}
+
+export class TourRefDto {
+  @ApiProperty({ format: 'uuid' }) id!: string;
+  @ApiProperty() slug!: string;
+  @ApiProperty() nombre!: string;
+}
+
+export class CortesiaDto {
+  @ApiProperty() motivo!: string;
+  @ApiProperty({ nullable: true, type: String }) por!: string | null;
+  @ApiProperty({ description: 'ISO 8601 (UTC)' }) en!: string;
+}
+
+export class SalidaViajerosDto {
+  @ApiProperty({ format: 'uuid' }) id!: string;
+  @ApiProperty({ example: '2030-06-15' }) fecha!: string;
+  @ApiProperty({ example: '06:00' }) hora!: string;
+  @ApiProperty() cupo!: number;
+  @ApiProperty() activo!: boolean;
+}
+
+export class TourViajerosDto {
+  @ApiProperty({ format: 'uuid' }) id!: string;
+  @ApiProperty() nombre!: string;
+  @ApiProperty({ enum: ['personas', 'vehiculos'] }) unidad_cupo!: string;
+}
+
 export class ReservaListaDto {
   @ApiProperty({ format: 'uuid' }) id!: string;
   @ApiProperty() codigo!: string;
@@ -142,8 +174,8 @@ export class ReservaListaDto {
   @ApiProperty({ description: 'ISO 8601 (UTC)' }) creado_en!: string;
   @ApiProperty({ nullable: true, type: String }) confirmada_en!: string | null;
   @ApiProperty({ nullable: true, type: String }) expira_at!: string | null;
-  @ApiProperty({ type: Object }) salida!: { id: string; fecha: string; hora: string };
-  @ApiProperty({ type: Object }) tour!: { id: string; slug: string; nombre: string };
+  @ApiProperty({ type: SalidaRefDto }) salida!: SalidaRefDto;
+  @ApiProperty({ type: TourRefDto }) tour!: TourRefDto;
 }
 
 export class PaginaReservasDto {
@@ -171,7 +203,7 @@ export class HistorialPanelDto {
   @ApiProperty({ format: 'uuid' }) id!: string;
   @ApiProperty() actor!: string;
   @ApiProperty() accion!: string;
-  @ApiProperty({ type: Object }) cambios!: Record<string, unknown>;
+  @ApiProperty({ type: 'object', additionalProperties: true }) cambios!: Record<string, unknown>;
   @ApiProperty({ nullable: true, type: String }) motivo!: string | null;
   @ApiProperty() creado_en!: string;
 }
@@ -191,7 +223,7 @@ export class ReservaDetalleDto extends ReservaListaDto {
   @ApiProperty({ nullable: true, type: String }) motivo_cancelacion!: string | null;
   @ApiProperty({ nullable: true, type: String }) nota_cancelacion!: string | null;
   @ApiProperty() cambios_fecha!: number;
-  @ApiProperty({ nullable: true, type: Object }) cortesia!: { motivo: string; por: string | null; en: string } | null;
+  @ApiProperty({ nullable: true, type: CortesiaDto }) cortesia!: CortesiaDto | null;
   @ApiProperty({ type: [PagoPanelDto] }) pagos!: PagoPanelDto[];
   @ApiProperty({ type: [HistorialPanelDto] }) historial!: HistorialPanelDto[];
 }
@@ -221,8 +253,8 @@ export class ViajeroDto {
 }
 
 export class ViajerosSalidaDto {
-  @ApiProperty({ type: Object }) salida!: { id: string; fecha: string; hora: string; cupo: number; activo: boolean };
-  @ApiProperty({ type: Object }) tour!: { id: string; nombre: string; unidad_cupo: string };
+  @ApiProperty({ type: SalidaViajerosDto }) salida!: SalidaViajerosDto;
+  @ApiProperty({ type: TourViajerosDto }) tour!: TourViajerosDto;
   @ApiProperty() ocupados!: number;
   @ApiProperty() disponibles!: number;
   @ApiProperty({ type: [ViajeroDto] }) viajeros!: ViajeroDto[];

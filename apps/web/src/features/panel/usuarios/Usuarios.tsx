@@ -20,7 +20,7 @@ export default function Usuarios() {
 
   const desactivar = useMutacion(async (u: UsuarioPanel) => {
     // El contrato OpenAPI no declara el parámetro {sub}; por eso el cast (pendiente de corregir en la API).
-    desenvolver(await api.POST('/api/v1/panel/usuarios/{sub}/desactivar', { params: { path: { sub: u.sub } } as never }));
+    desenvolver(await api.POST('/api/v1/panel/usuarios/{sub}/desactivar', { params: { path: { sub: u.sub } } }));
     return true;
   });
   const confirmar = async () => {
