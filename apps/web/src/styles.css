@@ -276,3 +276,37 @@ code { font-weight: 600; color: var(--orange-600); }
 
 /* Franja visible solo en el ambiente de pruebas (rama dev) */
 .env-banner { background: #b3261e; color: #fff; text-align: center; font-size: .8rem; font-weight: 600; letter-spacing: .03em; padding: 4px 16px; }
+
+/* Reserva: horarios, acompañantes, accesibilidad móvil */
+.booking input, .booking textarea, .booking select { font-size: 16px; }
+.booking .btn-sm, .booking .btn { min-height: 44px; }
+.stepper button { width: 44px; height: 44px; }
+.stepper button:disabled { opacity: .4; cursor: not-allowed; }
+.stepper > span { font-weight: 600; }
+.fecha, .chip-hora { min-height: 44px; }
+.fecha:focus-visible, .chip-hora:focus-visible, .stepper button:focus-visible,
+.booking .btn:focus-visible, .mas-personas:focus-visible, .consent input:focus-visible {
+  outline: 3px solid var(--orange); outline-offset: 2px;
+}
+.horarios { margin-top: 12px; }
+.horarios-titulo, .acompanantes-titulo { font-size: .88rem; font-weight: 600; margin: 0 0 6px; }
+.chips-hora { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip-hora {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 14px;
+  border-radius: 12px; border: 1.5px solid var(--line); background: #fff; cursor: pointer; font: inherit; font-weight: 600;
+}
+.chip-hora small { font-weight: 400; font-size: .76rem; color: var(--green-600); }
+.chip-hora small.low { color: var(--orange-600); font-weight: 600; }
+.chip-hora:hover:not(:disabled) { border-color: var(--orange); }
+.chip-hora.active { border-color: var(--orange); background: #f5e9da; }
+.chip-hora:disabled { opacity: .45; cursor: not-allowed; }
+.salida-elegida { margin: 10px 0 0; font-size: .9rem; font-weight: 600; text-transform: capitalize; }
+.mas-personas { display: inline-flex; align-items: center; min-height: 44px; font-size: .88rem; color: var(--orange-600); }
+.acompanantes { margin-top: 12px; }
+.fine.left { text-align: left; }
+.consent { min-height: 44px; align-items: center; }
+.consent input { width: 20px; height: 20px; flex: none; }
+.turnstile-wrap { margin-bottom: 14px; min-height: 0; }
+.alert p { margin: 0 0 8px; }
+.alert p:last-child { margin-bottom: 0; }
+.expira { background: #fdf3e3; border-radius: 10px; padding: 10px 14px; margin: 0 0 12px; }

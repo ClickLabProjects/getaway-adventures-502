@@ -1,5 +1,5 @@
 import type { Tour } from '../types';
-import { asset } from '../lib/supabase';
+import { asset } from '../lib/sitio';
 import { campo, useLang } from '../lib/i18n';
 
 /** Color de tema (HSL) y degradado de respaldo por tour */

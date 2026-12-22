@@ -31,7 +31,8 @@
     "db:local:roles": "docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U ga_dev -d ga_dev -v pass_migrator=ga_migrator_local_falsa -v pass_app=ga_app_local_falsa -v pass_lectura=ga_lectura_local_falsa < db/bootstrap/roles.sql",
     "db:local:seed": "cat db/datos/catalogo-tours.sql db/seed/local.sql | docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -v actualizar_tours=1 -U ga_dev -d ga_dev",
     "contratos:tipos": "openapi-typescript packages/contratos/openapi.json -o packages/contratos/src/api.d.ts",
-    "web:test": "npm run test -w @ga/web"
+    "web:test": "npm run test -w @ga/web",
+    "web:verificar-build": "node -e \"const fs=require('fs'),p=require('path');const w=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?w(p.join(d,e.name)):[p.join(d,e.name)]);const m=w('apps/web/dist').filter(f=>fs.readFileSync(f,'utf8').includes('dev-dueno'));if(m.length){console.error('dev-dueno en el build:',m);process.exit(1)}console.log('build limpio de modo dev')\""
   },
   "devDependencies": {
     "dbmate": "^2.38.2",

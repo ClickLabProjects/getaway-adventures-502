@@ -1,6 +1,7 @@
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
-import { INSTAGRAM_URL, LOGO, MAPS_URL, whatsappLink } from '../lib/supabase';
+import { INSTAGRAM_URL, LOGO, MAPS_URL } from '../lib/sitio';
+import { whatsappLink } from '../lib/formato';
 import { useLang, type Lang } from '../lib/i18n';
 
 function LangSwitch() {

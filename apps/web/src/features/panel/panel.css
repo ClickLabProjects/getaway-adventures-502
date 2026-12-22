@@ -153,3 +153,27 @@ tr.is-sel td { background: #f7eee2; }
 .wa-queue { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
 .wa-queue ul { list-style: none; padding: 0; margin: 8px 0 0; max-height: 260px; overflow-y: auto; }
 .wa-queue li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 5px 0; font-size: .88rem; }
+
+/* ---------- Base del panel nuevo ---------- */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.panel-centro { display: flex; justify-content: center; }
+.panel-tarjeta { width: min(440px, 100%); padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+.admin-tab { min-height: 44px; }
+.admin-user .btn { min-height: 44px; }
+.panel-error { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 12px 0; }
+.panel-error .btn, .row-actions .btn, .panel-mas { min-height: 44px; }
+.badge-info { background: #dbeafe; color: #1e40af; }
+.badge-warn { background: #ffedd5; color: #9a3412; }
+.dinero { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.row-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 12px; }
+
+.panel-tabla-scroll { overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
+.panel-tabla { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.panel-tabla th, .panel-tabla td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.panel-tabla th { font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); white-space: nowrap; }
+.panel-tabla tr:last-child td { border-bottom: 0; }
+.panel-mas { display: block; margin: 16px auto 0; }
+
+.panel-modal-fondo { position: fixed; inset: 0; background: rgba(20, 15, 10, .5); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+.panel-modal { width: min(480px, 100%); max-height: 90vh; overflow: auto; padding: 22px; }
+.panel-modal select, .panel-modal textarea, .panel-modal input { font-size: 16px; }

@@ -23,6 +23,11 @@ export interface Tour {
   punto_salida_en?: string | null;
   horario_en?: string | null;
   incluye_en?: string[];
+  /** Solo vienen de la API pública (el panel viejo no los usa). */
+  unidad_cupo?: 'personas' | 'vehiculos';
+  precio_acompanante_q?: number | null;
+  max_personas_web?: number;
+  pct_anticipo?: number;
 }
 
 export interface SalidaDisponible {

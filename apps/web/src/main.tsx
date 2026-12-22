@@ -1,12 +1,13 @@
-import { StrictMode } from 'react';
+import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
 import Home from './pages/Home';
 import TourPage from './pages/TourPage';
-import AdminApp from './pages/admin/AdminApp';
 import { LangProvider } from './lib/i18n';
 import './styles.css';
+
+const PanelApp = lazy(() => import('./features/panel/PanelApp'));
 
 // Ruta que manda .github/pages/404.html al recargar una página interna (p. ej. /tour/acatenango)
 const rutaGuardada = new URLSearchParams(window.location.search).get('p');
@@ -22,7 +23,7 @@ createRoot(document.getElementById('root')!).render(
           <Route element={<Layout />}>
             <Route index element={<Home />} />
             <Route path="tour/:slug" element={<TourPage />} />
-            <Route path="admin/:tab?" element={<AdminApp />} />
+            <Route path="admin/*" element={<Suspense fallback={<div className="container section"><div className="card skeleton tall" /></div>}><PanelApp /></Suspense>} />
             <Route path="*" element={<Home />} />
           </Route>
         </Routes>
