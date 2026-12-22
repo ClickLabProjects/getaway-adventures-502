@@ -7,5 +7,7 @@ export default defineConfig({
   test: {
     include: ['test/**/*.test.ts', 'src/**/*.test.ts'],
     environment: 'node',
+    // Las pruebas con base comparten estado global (dueños activos en ga.usuarios_panel): archivos en serie.
+    fileParallelism: false,
   },
 });

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { sql, type Kysely } from 'kysely';
 import { DbService } from '../../plataforma/db/db.service';
-import type { BaseDatos } from '../../plataforma/db/tipos';
+import type { BaseDatos, OrigenReservacion } from '../../plataforma/db/tipos';
 import type { ReservaDto } from './reservas.dto';
 
 export interface SalidaBloqueada {
@@ -64,6 +64,9 @@ export interface NuevaReserva {
   anticipoQ: number;
   clientRef: string;
   cuerpoHash: string;
+  /** Por omisión 'web' / 'pendiente' (la reserva en línea). */
+  origen?: OrigenReservacion;
+  estado?: 'pendiente' | 'confirmada';
 }
 
 export function aDto(f: ReservaFila): ReservaDto {
@@ -168,7 +171,8 @@ export class ReservasRepo {
         telefono: n.telefono,
         personas: n.personas,
         acompanantes: n.acompanantes,
-        origen: 'web',
+        origen: n.origen ?? 'web',
+        ...(n.estado ? { estado: n.estado } : {}),
         idioma: n.idioma,
         precio_unitario_q: n.precioUnitarioQ.toFixed(2),
         precio_acompanante_q: n.precioAcompananteQ === null ? null : n.precioAcompananteQ.toFixed(2),
@@ -190,10 +194,12 @@ export class ReservasRepo {
     return r.id;
   }
 
-  async insertarConsentimiento(tx: Kysely<BaseDatos>, email: string, reservacionId: string, versionAviso: string): Promise<void> {
+  async insertarConsentimiento(
+    tx: Kysely<BaseDatos>, email: string, reservacionId: string, versionAviso: string, origen: 'reserva' | 'panel' = 'reserva',
+  ): Promise<void> {
     await tx
       .insertInto('consentimientos')
-      .values({ email, acepta: true, origen: 'reserva', reservacion_id: reservacionId, version_aviso: versionAviso })
+      .values({ email, acepta: true, origen, reservacion_id: reservacionId, version_aviso: versionAviso })
       .execute();
   }
 

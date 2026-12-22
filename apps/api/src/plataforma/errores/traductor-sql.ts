@@ -24,6 +24,8 @@ export function traducirErrorSql(err: unknown): ErrorNegocio | null {
   if (err instanceof ErrorNegocio || typeof err !== 'object' || err === null) return null;
   const { code, detail } = err as { code?: unknown; detail?: unknown };
   if (typeof code !== 'string') return null;
+  if (code === '23505') return new ErrorNegocio('GA_DUPLICADO', 409, 'Ya existe un registro con ese valor.');
+  if (code === '23514') return new ErrorNegocio('GA_VALIDACION', 422, 'Los datos no cumplen las reglas de validación.');
   const e = TABLA[code];
   if (!e) return null;
   if (code === 'GA001') {

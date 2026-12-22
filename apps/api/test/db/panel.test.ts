@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { PoolClient } from 'pg';
 import { describe, expect, it } from 'vitest';
+import { conDuenosActivos, enTransaccionSinOtrosDuenos } from '../dueno-prueba';
 import { capturar, Entorno, prepararSuite, type ErrorPg } from '../ayudas-db';
 
 // Migración 20261222120000_panel_fase1: máquina de estados, cambio de salida, pagos, historial, auditoría,
@@ -31,25 +32,9 @@ describe('BD: panel fase 1', () => {
     await c.query(e ? 'rollback to savepoint sp' : 'release savepoint sp');
     return e;
   }
-  /** Crea un dueño activo (con el pool dev: ga_app ya no inserta en usuarios_panel). Se borra al terminar. */
+  /** Crea un usuario del panel (dueño activo por defecto); se borra al terminar. */
   async function conDueno<T>(fn: (actor: string, sub: string) => Promise<T>, opts: { activo?: boolean; rol?: string } = {}): Promise<T> {
-    const sub = `sub-dueno-${randomUUID()}`;
-    await env.dev.query(`insert into ga.usuarios_panel (cognito_sub, email, rol, activo) values ($1, $2, $3, $4)`,
-      [sub, `${sub}@prueba.test`, opts.rol ?? 'dueno', opts.activo ?? true]);
-    try {
-      return await fn(`panel:${sub}`, sub);
-    } finally {
-      // Triggers apagados: borrar al único dueño activo violaría GA013.
-      const c = await env.dev.connect();
-      try {
-        await c.query('begin');
-        await c.query(`set local session_replication_role = replica`);
-        await c.query(`delete from ga.usuarios_panel where cognito_sub = $1`, [sub]);
-        await c.query('commit');
-      } finally {
-        c.release();
-      }
-    }
+    return conDuenosActivos(env.dev, 1, ([sub]) => fn(`panel:${sub}`, sub!), opts);
   }
   /** Transacción de ga_app con un actor dado; confirma al terminar (para leer el resultado con otro pool). */
   async function comoActor<T>(actor: string, fn: (c: PoolClient) => Promise<T>): Promise<T> {
@@ -707,26 +692,14 @@ describe('BD: panel fase 1', () => {
       expect(codigo(await capturar(env.lectura.query(`insert into ga.auditoria (entidad, accion, actor) values ('x','y','z')`)))).toBe('42501');
     });
 
-    /** Transacción del dueño (superusuario local): se prueba solo si no hay dueños reales y siempre se revierte. */
+    /** Transacción que siempre se revierte y desactiva a los demás dueños (reales o de otras pruebas) antes de empezar. */
     async function conDuenos(fn: (c: PoolClient, a: string, b: string) => Promise<void>) {
-      const c = await env.dev.connect();
-      try {
-        await c.query('begin');
-        const hay = (await c.query(`select count(*)::int n from ga.usuarios_panel where rol = 'dueno' and activo`)).rows[0].n;
-        if (hay > 0) {
-          throw new Error(
-            `La base de pruebas tiene ${hay} dueño(s) activo(s) real(es) en ga.usuarios_panel: las pruebas de GA013 ` +
-              'necesitan una base sin dueños (use la base local de pruebas, no una con datos reales).',
-          );
-        }
+      await enTransaccionSinOtrosDuenos(env.dev, async (c) => {
         const a = `sub-a-${randomUUID()}`;
         const b = `sub-b-${randomUUID()}`;
         await c.query(`insert into ga.usuarios_panel (cognito_sub, email, rol) values ($1, $2, 'dueno')`, [a, `a-${a}@prueba.test`]);
         await fn(c, a, b);
-      } finally {
-        await c.query('rollback').catch(() => undefined);
-        c.release();
-      }
+      });
     }
 
     it('el único dueño activo no se puede desactivar, cambiar de rol ni borrar (GA013)', async () => {

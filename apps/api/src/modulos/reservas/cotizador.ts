@@ -53,3 +53,8 @@ export function cotizar(e: EntradaCotizacion): Cotizacion {
     totalQ: total / 100,
   };
 }
+
+/** Anticipo en quetzales: total * pct / 100 en centavos enteros, mitades hacia arriba (misma regla al crear y al recalcular). */
+export function anticipoDe(totalQ: number, pctAnticipo: number): number {
+  return Math.floor((Math.round(totalQ * 100) * Math.round(pctAnticipo * 100) * 2 + 10_000) / 20_000) / 100;
+}

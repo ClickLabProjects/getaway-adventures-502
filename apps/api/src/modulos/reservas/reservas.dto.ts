@@ -2,10 +2,10 @@ import { ApiProperty } from '@nestjs/swagger';
 import { z } from 'zod';
 
 // Sin caracteres de control (\p{Cc}) ni de formato Unicode (\p{Cf}: invisibles, bidi, etc.). En notas se permite \n.
-const sinControlNiFormato = (s: string) => !/[\p{Cc}\p{Cf}]/u.test(s);
-const sinControlSalvoSalto = (s: string) => !/[\p{Cf}]|(?![\n])\p{Cc}/u.test(s);
+export const sinControlNiFormato = (s: string) => !/[\p{Cc}\p{Cf}]/u.test(s);
+export const sinControlSalvoSalto = (s: string) => !/[\p{Cf}]|(?![\n])\p{Cc}/u.test(s);
 
-const normalizarCodigo = (s: string) => s.replace(/\s+/g, '').toUpperCase();
+export const normalizarCodigo = (s: string) => s.replace(/\s+/g, '').toUpperCase();
 
 /**
  * Cuerpo de POST /reservaciones. `.strict()`: si el cliente manda campos desconocidos (p. ej. precio_q, total_q,
