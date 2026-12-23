@@ -1,0 +1,66 @@
+#!/bin/bash
+# Primer arranque de Lightsail (ejecuta user_data como script de shell, no como cloud-config).
+# Docker + compose, /opt/ga con docker-compose.yml y Caddyfile. NO escribe secretos:
+# la persona crea /opt/ga/.env y /opt/ga/caddy.env a mano (ver infra/README.md).
+set -euo pipefail
+exec > >(tee -a /var/log/ga-arranque.log) 2>&1
+echo "== ga-arranque: inicio $(date -u +%FT%TZ) =="
+
+# 1. SSH primero, para poder entrar aunque falle lo demás.
+# Puerto 2222 (algunas redes bloquean el 22 de salida; el firewall lo abre solo a ssh_cidr) y el 22 se mantiene
+# para el SSH del navegador de Lightsail (alias lightsail-connect).
+mkdir -p /etc/ssh/sshd_config.d
+cat > /etc/ssh/sshd_config.d/10-puerto.conf <<'GA_EOF'
+Port 22
+Port 2222
+PasswordAuthentication no
+GA_EOF
+chmod 0644 /etc/ssh/sshd_config.d/10-puerto.conf
+# Ubuntu 24.04 activa sshd por socket: el generador lee Port del sshd_config.
+systemctl daemon-reload
+systemctl restart ssh.socket || echo "AVISO: no se pudo reiniciar ssh.socket; sigo"
+
+# 2. Paquetes.
+export DEBIAN_FRONTEND=noninteractive
+apt-get update
+apt-get -y -o Dpkg::Options::=--force-confold upgrade
+apt-get -y -o Dpkg::Options::=--force-confold install docker.io docker-compose-v2 jq curl unattended-upgrades
+systemctl enable --now docker
+usermod -aG docker ubuntu
+
+# 3. Archivos.
+mkdir -p /opt/ga
+echo '${compose_b64}' | base64 -d > /opt/ga/docker-compose.yml
+chmod 0644 /opt/ga/docker-compose.yml
+echo '${caddyfile_b64}' | base64 -d > /opt/ga/Caddyfile
+chmod 0644 /opt/ga/Caddyfile
+echo '${rangos_b64}' | base64 -d > /usr/local/sbin/ga-actualizar-rangos-cloudfront.sh
+chown root:root /usr/local/sbin/ga-actualizar-rangos-cloudfront.sh
+chmod 0755 /usr/local/sbin/ga-actualizar-rangos-cloudfront.sh
+echo '${caddy_env_b64}' | base64 -d > /opt/ga/caddy.env.example
+chmod 0644 /opt/ga/caddy.env.example
+echo '${env_example_b64}' | base64 -d > /opt/ga/.env.example
+chmod 0644 /opt/ga/.env.example
+mkdir -p /etc/cron.d
+cat > /etc/cron.d/ga-rangos-cloudfront <<'GA_EOF'
+# Los rangos de CloudFront cambian: se refrescan cada semana y Caddy recarga su configuración.
+17 4 * * 1 root (/usr/local/sbin/ga-actualizar-rangos-cloudfront.sh && cd /opt/ga && docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile) >> /var/log/ga-rangos.log 2>&1
+GA_EOF
+chmod 0644 /etc/cron.d/ga-rangos-cloudfront
+
+# 4. Directorios, dueño, swap y rangos de CloudFront.
+mkdir -p /opt/ga/rangos /opt/ga/ca
+chown -R ubuntu:ubuntu /opt/ga
+# Swap de 1 GB: el servidor tiene 1 GB de RAM.
+if [ ! -f /swapfile ]; then
+  fallocate -l 1G /swapfile
+  chmod 600 /swapfile
+  mkswap /swapfile
+  swapon /swapfile
+  echo '/swapfile none swap sw 0 0' >> /etc/fstab
+fi
+/usr/local/sbin/ga-actualizar-rangos-cloudfront.sh || echo "AVISO: falló la actualización de rangos de CloudFront; seguimos."
+
+# 5. Listo.
+touch /var/lib/ga-arranque-ok
+echo "== ga-arranque: fin $(date -u +%FT%TZ) =="

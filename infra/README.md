@@ -19,7 +19,7 @@ Login: Cognito (Hosted UI, código + PKCE, MFA TOTP).  Captcha: Cloudflare Turns
 | Carpeta | Para qué |
 |---|---|
 | `bootstrap/` | Bucket S3 del estado de Terraform. Se aplica **una vez**, con estado local. |
-| `modulos/servidor-api` | Instancia Lightsail Ubuntu 24.04 (1 GB), IP estática, firewall, llave SSH, cloud-init. |
+| `modulos/servidor-api` | Instancia Lightsail Ubuntu 24.04 (1 GB), IP estática, firewall, llave SSH, script de arranque (user_data en bash). |
 | `modulos/imagenes` | Bucket S3 privado + usuario IAM de la API (solo `s3:PutObject` en `tours/*`). |
 | `modulos/cdn` | CloudFront: `/*` → S3 (OAC), `/api/*` → servidor (HTTPS a `<ip>.sslip.io`, cabecera `X-Origin-Verify`). |
 | `modulos/cognito` | User pool del personal (sin registro público, MFA TOTP obligatorio) y app client PKCE. |
@@ -79,6 +79,7 @@ cp terraform.tfvars.example terraform.tfvars
 ```
 Todos los comandos de Terraform corren desde `infra/entornos/staging` (o `infra/bootstrap` en el paso 1).
 Edita `terraform.tfvars`:
+- SSH escucha en el puerto **2222** (no 22: algunas redes bloquean el 22 de salida). `desplegar.sh` lo usa por omisión (`SSH_PUERTO` para cambiarlo).
 - `ssh_cidr`: tu IP pública con `/32` (`curl -s https://checkip.amazonaws.com`). Si cambia tu IP, vuelve a aplicar.
 - `clave_publica_ssh`: el contenido de `~/.ssh/ga502-staging.pub`.
 - `prefijo_dominio_cognito`: único en la región (p. ej. `ga502-staging-7k3x9`).
@@ -146,15 +147,15 @@ La API en producción exige `sslmode=verify-full`. Con Supabase:
    Si falla por certificado, no sigas: la API no arrancaría en producción.
 
 **Base `bd-lightsail` (producción)**: es privada. Para llegar a ella hay que emparejar la VPC (`aws lightsail peer-vpc`) y, para migrar o crear roles
-desde tu equipo, abrir un túnel SSH a través del servidor (`ssh -N -L 15432:<bd_host>:5432 ubuntu@<ip_servidor>`) y usar `localhost:15432`
+desde tu equipo, abrir un túnel SSH a través del servidor (`ssh -p 2222 -N -L 15432:<bd_host>:5432 ubuntu@<ip_servidor>`) y usar `localhost:15432`
 (verifica con `sslrootcert` del CA de Lightsail y `sslmode=verify-full`, o `verify-ca` si el nombre no coincide con el túnel; decídelo con el líder).
 
 ## 7. Servidor: `/opt/ga/.env` y `/opt/ga/caddy.env`
 
-Espera 2-3 minutos tras el apply (cloud-init instala Docker y crea `/opt/ga`). Entra:
+Espera 2-3 minutos tras el apply (el script de arranque instala Docker y crea `/opt/ga`). Entra:
 ```
-ssh -i ~/.ssh/ga502-staging ubuntu@<ip_servidor>
-cloud-init status --wait            # debe decir: status: done
+ssh -p 2222 -i ~/.ssh/ga502-staging ubuntu@<ip_servidor>
+cat /var/log/ga-arranque.log; test -f /var/lib/ga-arranque-ok && echo LISTO   # debe imprimir LISTO
 cd /opt/ga
 cp .env.example .env && chmod 600 .env
 cp caddy.env.example caddy.env && chmod 600 caddy.env
@@ -188,7 +189,7 @@ infra/servidor/desplegar.sh <ip_servidor> ~/.ssh/ga502-staging
 Se niega a correr si `git status --porcelain` no está vacío. Construye `apps/api/Dockerfile` (`--platform linux/amd64`), guarda la imagen vigente del servidor como
 `ga-api:anterior`, copia la nueva por `docker save | ssh docker load`, sube `docker-compose.yml` y `Caddyfile`, genera los rangos de CloudFront si faltan,
 hace `docker compose up -d` y recarga Caddy si el `Caddyfile` cambió.
-Caddy tarda unos segundos en obtener el certificado la primera vez. Logs: `ssh ubuntu@<ip> 'cd /opt/ga && docker compose logs -f --tail=100'`.
+Caddy tarda unos segundos en obtener el certificado la primera vez. Logs: `ssh -p 2222 ubuntu@<ip> 'cd /opt/ga && docker compose logs -f --tail=100'`.
 
 ## 10. Primer usuario dueño
 
@@ -260,7 +261,7 @@ Con `crear_bd_lightsail = true` (producción) la base administrada suma ≈ 15. 
 
 - Nueva versión de la API: `infra/servidor/desplegar.sh <ip> <llave>`.
 - Los rangos de CloudFront de Caddy se refrescan solos cada lunes (cron `ga-rangos-cloudfront`); manual: `sudo /usr/local/sbin/ga-actualizar-rangos-cloudfront.sh`.
-- Retroceder una versión de la API: `ssh ubuntu@<ip> 'cd /opt/ga && docker tag ga-api:anterior ga-api:actual && docker compose up -d api'`
+- Retroceder una versión de la API: `ssh -p 2222 ubuntu@<ip> 'cd /opt/ga && docker tag ga-api:anterior ga-api:actual && docker compose up -d api'`
   (`desplegar.sh` deja la imagen previa como `ga-api:anterior`; solo hay un nivel de retroceso).
 - Rotar `ORIGIN_VERIFY`: `terraform apply -replace=module.cdn.random_password.origin_verify`, actualizar `caddy.env` y `docker compose up -d caddy`. Entre ambos pasos la API responde 403.
 - Los pools de Cognito tienen `deletion_protection`: para destruirlos hay que desactivarlo antes.

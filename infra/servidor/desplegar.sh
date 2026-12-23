@@ -8,7 +8,7 @@ set -euo pipefail
 servidor="${1:?Uso: $0 <ip-o-nombre-del-servidor> [ruta-llave-ssh]}"
 llave="${2:-}"
 raiz="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-ssh_opts=(-o StrictHostKeyChecking=accept-new)
+ssh_opts=(-o StrictHostKeyChecking=accept-new -o Port="${SSH_PUERTO:-2222}")
 [ -n "$llave" ] && ssh_opts+=(-i "$llave")
 destino="ubuntu@${servidor}"
 

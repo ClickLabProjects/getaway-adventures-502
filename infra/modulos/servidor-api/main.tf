@@ -48,7 +48,7 @@ locals {
   nombre_sslip   = "${local.ip_con_guiones}.sslip.io"
   dir_servidor   = "${path.module}/../../servidor"
 
-  cloud_init = templatefile("${path.module}/cloud-init.yaml.tftpl", {
+  arranque = templatefile("${path.module}/arranque.sh.tftpl", {
     compose_b64     = base64encode(file("${local.dir_servidor}/docker-compose.yml"))
     caddyfile_b64   = base64encode(file("${local.dir_servidor}/Caddyfile"))
     caddy_env_b64   = base64encode(replace(file("${local.dir_servidor}/caddy.env.example"), "__SITE_ADDRESS__", local.nombre_sslip))
@@ -64,7 +64,9 @@ resource "aws_lightsail_instance" "this" {
   bundle_id         = var.bundle_id
   ip_address_type   = "ipv4" # sin IPv6: el firewall solo gobierna IPv4
   key_pair_name     = aws_lightsail_key_pair.this.name
-  user_data         = local.cloud_init
+  # Lightsail antepone su propio script y ejecuta todo con /bin/sh (dash): el script bash se escribe a un
+  # archivo y se ejecuta con bash. Heredoc entre comillas: sin expansión.
+  user_data = "#!/bin/sh\ncat > /root/ga-arranque.sh <<'GA_ARRANQUE_FIN'\n${local.arranque}\nGA_ARRANQUE_FIN\nbash /root/ga-arranque.sh\n"
 
   # Copia de seguridad diaria automática (Lightsail conserva las últimas 7).
   add_on {
@@ -73,7 +75,7 @@ resource "aws_lightsail_instance" "this" {
     status        = "Enabled"
   }
 
-  # Cambiar el user_data no debe recrear el servidor (solo corre en el primer arranque).
+  # Cambiar el user_data no debe recrear el servidor (el script solo corre en el primer arranque).
   lifecycle {
     ignore_changes = [user_data]
   }
@@ -82,11 +84,23 @@ resource "aws_lightsail_instance" "this" {
 resource "aws_lightsail_static_ip_attachment" "this" {
   static_ip_name = aws_lightsail_static_ip.this.name
   instance_name  = aws_lightsail_instance.this.name
+
+  # Si la instancia se recrea, Lightsail vuelve al firewall por defecto (22 abierto a todo) y suelta la IP:
+  # se recrean también para volver a aplicar las reglas y la IP.
+  lifecycle {
+    replace_triggered_by = [aws_lightsail_instance.this.id]
+  }
 }
 
 # OJO: este recurso REEMPLAZA todos los puertos de la instancia; solo se abre lo listado.
 resource "aws_lightsail_instance_public_ports" "this" {
   instance_name = aws_lightsail_instance.this.name
+
+  # Si la instancia se recrea, Lightsail vuelve al firewall por defecto (22 abierto a todo) y suelta la IP:
+  # se recrean también para volver a aplicar las reglas y la IP.
+  lifecycle {
+    replace_triggered_by = [aws_lightsail_instance.this.id]
+  }
 
   port_info {
     protocol   = "tcp"
@@ -104,10 +118,18 @@ resource "aws_lightsail_instance_public_ports" "this" {
   }
   port_info {
     protocol   = "tcp"
-    from_port  = 22
-    to_port    = 22
+    from_port  = 2222
+    to_port    = 2222
     cidrs      = [var.ssh_cidr]
     ipv6_cidrs = []
+  }
+  # SSH del navegador de la consola de Lightsail (solo el servicio de AWS, no internet): acceso de emergencia.
+  port_info {
+    protocol          = "tcp"
+    from_port         = 22
+    to_port           = 22
+    cidr_list_aliases = ["lightsail-connect"]
+    ipv6_cidrs        = []
   }
 }
 
