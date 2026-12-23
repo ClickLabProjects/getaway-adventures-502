@@ -25,6 +25,11 @@ variable "region" {
 variable "nombre_bucket" {
   description = "Nombre GLOBALMENTE único del bucket de estado (p. ej. ga502-tfstate-<sufijo-aleatorio>)."
   type        = string
+
+  validation {
+    condition     = can(regex("^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$", var.nombre_bucket))
+    error_message = "Solo minúsculas, números y guiones (3 a 63 caracteres), sin guion al inicio ni al final."
+  }
 }
 
 resource "aws_s3_bucket" "estado" {
